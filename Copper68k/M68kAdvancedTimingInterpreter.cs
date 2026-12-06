@@ -10074,7 +10074,7 @@ namespace Copper68k
             _ = FetchWord();
             var value = (byte)FetchWord();
             var address = FetchLong();
-            PrefetchA1200MoveSuccessor();
+            PrefetchA1200Successor();
             WriteByte(address, value);
             State.SetNegativeZero(value, M68kOperandSize.Byte);
             State.SetFlag(M68kCpuState.Overflow, false);
@@ -10088,7 +10088,7 @@ namespace Copper68k
             _ = FetchWord();
             var destination = (opcode >> 9) & 7;
             var value = (byte)FetchWord();
-            PrefetchA1200MoveSuccessor();
+            PrefetchA1200Successor();
             WriteByte(State.A[destination], value);
             SetMoveFlags(value, M68kOperandSize.Byte);
             CompleteTiming(M68kInstructionTimingKey.MoveByteImmediateToAddressIndirect);
@@ -10101,7 +10101,7 @@ namespace Copper68k
             var destination = (opcode >> 9) & 7;
             var value = (byte)FetchWord();
             var address = State.A[destination];
-            PrefetchA1200MoveSuccessor();
+            PrefetchA1200Successor();
             WriteByte(address, value);
             WriteGeneralRegister(true, destination,
                 unchecked(address + M68kIntegerSemantics.AddressIncrement(destination, M68kOperandSize.Byte)));
@@ -10115,7 +10115,7 @@ namespace Copper68k
             _ = FetchWord();
             var value = FetchWord();
             var address = FetchLong();
-            PrefetchA1200MoveSuccessor();
+            PrefetchA1200Successor();
             WriteWord(address, value);
             State.SetNegativeZero(value, M68kOperandSize.Word);
             State.SetFlag(M68kCpuState.Overflow, false);
@@ -10129,7 +10129,7 @@ namespace Copper68k
             _ = FetchWord();
             var value = FetchLong();
             var address = FetchLong();
-            PrefetchA1200MoveSuccessor();
+            PrefetchA1200Successor();
             WriteLong(address, value);
             State.SetNegativeZero(value, M68kOperandSize.Long);
             State.SetFlag(M68kCpuState.Overflow, false);
@@ -10143,7 +10143,7 @@ namespace Copper68k
             _ = FetchWord();
             var value = FetchLong();
             var address = unchecked((uint)(int)(short)FetchWord());
-            PrefetchA1200MoveSuccessor();
+            PrefetchA1200Successor();
             WriteLong(address, value);
             SetMoveFlags(value, M68kOperandSize.Long);
             CompleteTiming(M68kInstructionTimingKey.MoveLongImmediateToAbsoluteLong);
@@ -10155,7 +10155,7 @@ namespace Copper68k
             _ = FetchWord();
             var destination = (opcode >> 9) & 7;
             var value = FetchLong();
-            PrefetchA1200MoveSuccessor();
+            PrefetchA1200Successor();
             WriteLong(State.A[destination], value);
             SetMoveFlags(value, M68kOperandSize.Long);
             CompleteTiming(M68kInstructionTimingKey.MoveLongImmediateToAddressIndirect);
@@ -10168,7 +10168,7 @@ namespace Copper68k
             var destination = (opcode >> 9) & 7;
             var value = FetchLong();
             var displacement = unchecked((int)(short)FetchWord());
-            PrefetchA1200MoveSuccessor();
+            PrefetchA1200Successor();
             WriteLong(unchecked((uint)(State.A[destination] + displacement)), value);
             SetMoveFlags(value, M68kOperandSize.Long);
             CompleteTiming(M68kInstructionTimingKey.MoveLongImmediateToAddressDisplacement);
@@ -10251,7 +10251,7 @@ namespace Copper68k
             var destination = (opcode >> 9) & 7;
             var value = FetchLong();
             var address = State.A[destination];
-            PrefetchA1200MoveSuccessor();
+            PrefetchA1200Successor();
             WriteLong(address, value);
             WriteGeneralRegister(true, destination, address + 4);
             SetMoveFlags(value, M68kOperandSize.Long);
@@ -10266,7 +10266,7 @@ namespace Copper68k
             var value = FetchLong();
             var address = unchecked(State.A[destinationRegister] - 4u);
             WriteGeneralRegister(true, destinationRegister, address);
-            PrefetchA1200MoveSuccessor();
+            PrefetchA1200Successor();
             WriteLong(address, value);
             SetMoveFlags(value, M68kOperandSize.Long);
             CompleteTiming(M68kInstructionTimingKey.MoveLongImmediateToPredecrement);
@@ -10368,7 +10368,7 @@ namespace Copper68k
             var addressRegister = (opcode >> 9) & 7;
             var value = (byte)FetchWord();
             var displacement = unchecked((int)(short)FetchWord());
-            PrefetchA1200MoveSuccessor();
+            PrefetchA1200Successor();
             WriteByte(unchecked((uint)(State.A[addressRegister] + displacement)), value);
             SetMoveFlags(value, M68kOperandSize.Byte);
             CompleteTiming(M68kInstructionTimingKey.MoveByteImmediateToAddressDisplacement);
@@ -10395,7 +10395,7 @@ namespace Copper68k
             var addressRegister = (opcode >> 9) & 7;
             var value = FetchWord();
             var displacement = unchecked((int)(short)FetchWord());
-            PrefetchA1200MoveSuccessor();
+            PrefetchA1200Successor();
             WriteWord(unchecked((uint)(State.A[addressRegister] + displacement)), value);
             SetMoveFlags(value, M68kOperandSize.Word);
             CompleteTiming(M68kInstructionTimingKey.MoveWordImmediateToAddressDisplacement);
@@ -10406,7 +10406,7 @@ namespace Copper68k
             BeginInstruction(opcode);
             _ = FetchWord();
             var value = FetchWord();
-            PrefetchA1200MoveSuccessor();
+            PrefetchA1200Successor();
             WriteWord(State.A[(opcode >> 9) & 7], value);
             SetMoveFlags(value, M68kOperandSize.Word);
             CompleteTiming(M68kInstructionTimingKey.MoveWordImmediateToAddressIndirect);
@@ -10641,7 +10641,7 @@ namespace Copper68k
             var destination = (opcode >> 9) & 7;
             var value = FetchWord();
             var address = State.A[destination];
-            PrefetchA1200MoveSuccessor();
+            PrefetchA1200Successor();
             WriteWord(address, value);
             WriteGeneralRegister(true, destination, unchecked(address + 2));
             SetMoveFlags(value, M68kOperandSize.Word);
@@ -10656,7 +10656,7 @@ namespace Copper68k
             var destination = (opcode >> 9) & 7;
             var address = unchecked(State.A[destination] - M68kIntegerSemantics.AddressIncrement(destination, M68kOperandSize.Byte));
             WriteGeneralRegister(true, destination, address);
-            PrefetchA1200MoveSuccessor();
+            PrefetchA1200Successor();
             WriteByte(address, value);
             SetMoveFlags(value, M68kOperandSize.Byte);
             CompleteTiming(M68kInstructionTimingKey.MoveByteImmediateToPredecrement);
@@ -10669,7 +10669,7 @@ namespace Copper68k
             var addressRegister = (opcode >> 9) & 7;
             var value = FetchWord();
             WriteGeneralRegister(true, addressRegister, unchecked(State.A[addressRegister] - 2u));
-            PrefetchA1200MoveSuccessor();
+            PrefetchA1200Successor();
             WriteWord(State.A[addressRegister], value);
             SetMoveFlags(value, M68kOperandSize.Word);
             CompleteTiming(M68kInstructionTimingKey.MoveWordImmediateToPredecrement);
@@ -10890,7 +10890,7 @@ namespace Copper68k
             var size = (opcode & 0x2000) == 0 ? M68kOperandSize.Byte : M68kOperandSize.Word;
             var value = FetchWord();
             var address = unchecked((uint)(int)(short)FetchWord());
-            PrefetchA1200MoveSuccessor();
+            PrefetchA1200Successor();
             WriteSized(address, value, size);
             SetMoveFlags(value, size);
             CompleteTiming(size == M68kOperandSize.Byte ? M68kInstructionTimingKey.MoveByteImmediateToAbsoluteWord :
@@ -18241,6 +18241,7 @@ namespace Copper68k
             _ = FetchWord();
             var source = FetchWord();
             var destination = State.D[opcode & 7] & 0xFFFF;
+            PrefetchA1200Successor(fillHoldingTail: true);
             SetCompareFlags(destination, source, M68kOperandSize.Word);
             CompleteTiming(M68kInstructionTimingKey.CmpiWordImmediateToData);
         }
@@ -19165,19 +19166,25 @@ namespace Copper68k
             }
         }
 
-        private void PrefetchA1200MoveSuccessor()
+        private void PrefetchA1200Successor(bool fillHoldingTail = false)
         {
             var address = State.ProgramCounter;
             if ((address & 1) != 0 || !_profile.UsesA1200InstructionPipeline(address)) return;
 
-            // The final extension has entered the execution stage. Advance the
-            // three-word instruction pipe before posting the operand store.
+            // Refill in address order so each aligned bus access supplies both words.
             if (!_instructionPipe.Contains(address)) _instructionPipe.Reset(address);
             while (_instructionPipe.Count < M68kAdvancedInstructionPipe.Capacity &&
                 _profile.UsesA1200InstructionPipeline(_instructionPipe.NextAddress))
             {
                 AppendInstructionPipeWord(_instructionPipe.NextAddress);
             }
+
+            // When the successor starts in the second word of a longword, its
+            // opcode shift can reach the holding register beyond the three queued words.
+            if (fillHoldingTail && (address & 2) != 0 &&
+                _instructionPipe.Count == M68kAdvancedInstructionPipe.Capacity &&
+                _profile.UsesA1200InstructionPipeline(_instructionPipe.NextAddress))
+                _timedBus.ReadInstructionFetchWordHot(_instructionPipe.NextAddress, out _, out _);
         }
 
         private bool AppendInstructionPipeWord(uint address)
@@ -19832,7 +19839,7 @@ namespace Copper68k
             if ((extension & 0x0100) == 0)
             {
                 var briefAddress = CalculateBriefIndexedAddress(baseAddress, extension, opcode);
-                if (prefetchMoveSuccessor) PrefetchA1200MoveSuccessor();
+                if (prefetchMoveSuccessor) PrefetchA1200Successor();
                 return briefAddress;
             }
 
@@ -19853,7 +19860,7 @@ namespace Copper68k
             var outerDisplacement = outerSize == 2 ? unchecked((uint)(int)(short)FetchWord()) : outerSize == 3 ? FetchLong() : 0u;
             var address = unchecked(((extension & 0x80) != 0 ? 0u : baseAddress) + baseDisplacement);
             // The last extension advances the instruction pipe before a memory-indirect read.
-            if (prefetchMoveSuccessor) PrefetchA1200MoveSuccessor();
+            if (prefetchMoveSuccessor) PrefetchA1200Successor();
             if (indirect == 0) return unchecked(address + index);
             // Both levels use ordinary timed data reads on the host's single bus clock.
             var pointer = ReadLongReadOnlyOperand(unchecked(address + (indirect < 4 ? index : 0u)));
