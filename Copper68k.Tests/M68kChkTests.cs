@@ -95,4 +95,39 @@ public sealed class M68kChkTests
 		Assert.Equal(0x3000u, cpu.State.A[7]);
 		Assert.Equal(M68kCpuState.Supervisor | 0x0200 | M68kCpuState.Extend, cpu.State.StatusRegister);
 	}
+
+	[Theory]
+	[InlineData(3, false)]
+	[InlineData(-1, true)]
+	public void ChkZeroInTheLowWordSetsTheZeroFlag(short bound, bool traps)
+	{
+		var bus = new Copper68kTestBus();
+		bus.WriteWords(0x1000, 0x43BC, unchecked((ushort)bound)); // CHK.W #bound,D1
+		bus.WriteLong(6 * 4, 0x2000);
+
+		var cpu = new M68kInterpreter(bus);
+		cpu.Reset(0x1000, 0x3000);
+		cpu.State.D[1] = 0x80000000;
+		cpu.State.StatusRegister = M68kCpuState.Supervisor | 0x0200 |
+			M68kCpuState.Extend | M68kCpuState.Negative | M68kCpuState.Overflow | M68kCpuState.Carry;
+
+		cpu.ExecuteInstruction();
+
+		var expectedStatus = M68kCpuState.Supervisor | 0x0200 |
+			M68kCpuState.Extend | M68kCpuState.Zero;
+		Assert.Equal(expectedStatus, cpu.State.StatusRegister);
+		if (traps)
+		{
+			Assert.Equal(0x2000u, cpu.State.ProgramCounter);
+			Assert.Equal(0x2FFAu, cpu.State.A[7]);
+			Assert.Equal(expectedStatus, bus.ReadWord(0x2FFA));
+			Assert.Equal(0x1004u, bus.ReadLong(0x2FFC));
+		}
+		else
+		{
+			Assert.Equal(0x1004u, cpu.State.ProgramCounter);
+			Assert.Equal(0x3000u, cpu.State.A[7]);
+		}
+	}
+
 }
