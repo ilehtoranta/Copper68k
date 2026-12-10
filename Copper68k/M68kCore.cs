@@ -11431,6 +11431,8 @@ namespace Copper68k
                 var value = (short)(ushort)(State.D[dataRegister] & 0xFFFF);
                 var status = (ushort)(State.StatusRegister &
                     unchecked((ushort)~(M68kCpuState.Negative | M68kCpuState.Zero | M68kCpuState.Overflow | M68kCpuState.Carry)));
+                // The checked word also determines Z on the exception path.
+                if (value == 0) status |= M68kCpuState.Zero;
                 State.StatusRegister = status;
                 var trapCycles = 38 + (ea.IsRegister ? 0 : ea.EaCycles);
                 if (value < 0)
