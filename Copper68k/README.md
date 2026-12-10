@@ -2,8 +2,12 @@
 
 Standalone source: https://github.com/ilehtoranta/Copper68k
 
-The repository migration candidate is unpublished; the release notes below
-retain the history of previously maintained versions.
+## Standalone release 1.5.34
+
+This is the first package built from the standalone Copper68k repository.
+It retains the 1.5.33 CPU implementation and public API, supports .NET 10 and
+.NET 11, and continues to depend on CopperFloat 1.0.0. Package repository metadata
+and Source Link point to the standalone source.
 
 ## Mainline release 1.5.33
 
