@@ -27,7 +27,7 @@ jobs:
         shell: pwsh
         run: ./scripts/nuget/pack-copper68k.ps1 -SkipTests
       - name: Validate API compatibility with published 1.5.33
-        run: dotnet pack Copper68k/Copper68k.csproj -c Release --no-restore -p:EnablePackageValidation=true -p:PackageValidationBaselineVersion=1.5.33 -o artifacts/compatibility
+        run: dotnet pack Copper68k/Copper68k.csproj -c Release -p:EnablePackageValidation=true -p:PackageValidationBaselineVersion=1.5.33 -o artifacts/compatibility
       - uses: actions/upload-artifact@v4
         if: always()
         with:
