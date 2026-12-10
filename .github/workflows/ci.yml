@@ -1,0 +1,35 @@
+name: Copper68k CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+      - name: Build standalone solution
+        run: dotnet build Copper68k.slnx -c Release
+      - name: Test CPU and JIT
+        env:
+          COPPER68K_SYNTHETIC_REPORT_DIR: ${{ github.workspace }}/artifacts/synthetic-suite
+        run: dotnet test Copper68k.Tests/Copper68k.Tests.csproj -c Release --no-build --logger "trx;LogFileName=cpu.trx" --results-directory artifacts/test-results
+      - name: Validate accepted synthetic coverage
+        shell: pwsh
+        run: ./scripts/test-copper68k-synthetic.ps1 -ValidateReportsOnly -OutputDirectory artifacts/synthetic-suite
+      - name: Pack and validate contents
+        shell: pwsh
+        run: ./scripts/nuget/pack-copper68k.ps1 -SkipTests
+      - name: Validate API compatibility with published 1.5.33
+        run: dotnet pack Copper68k/Copper68k.csproj -c Release --no-restore -p:EnablePackageValidation=true -p:PackageValidationBaselineVersion=1.5.33 -o artifacts/compatibility
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: copper68k-validation
+          path: artifacts/

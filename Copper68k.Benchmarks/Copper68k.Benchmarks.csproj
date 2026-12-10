@@ -11,7 +11,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Copper68k\Copper68k.csproj" />
-    <ProjectReference Include="..\CopperFloat\CopperFloat.csproj" />
+    <PackageReference Include="CopperFloat" Version="[1.0.0]" />
   </ItemGroup>
 
 </Project>

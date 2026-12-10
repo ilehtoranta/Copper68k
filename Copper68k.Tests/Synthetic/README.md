@@ -8,7 +8,7 @@ decoders, arithmetic, effective-address or timing helpers to compute expectation
 
 ## Deterministic gate
 
-From the CopperMod root, run:
+From the Copper68k root, run:
 
 ```powershell
 ./scripts/test-copper68k-synthetic.ps1
@@ -1696,7 +1696,7 @@ or retiring additional tests. See the
 
 ### Maintained supplied-frame nested-writeback audit
 
-From the CopperMod root, run the complete 040 nested-writeback selection in a
+From the Copper68k root, run the complete 040 nested-writeback selection in a
 fresh directory. Python uses only its standard library; the command invokes
 the existing xUnit project and public CPU factory in an isolated source copy.
 

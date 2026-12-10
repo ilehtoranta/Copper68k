@@ -1,5 +1,10 @@
 # Copper68k
 
+Standalone source: https://github.com/ilehtoranta/Copper68k
+
+The repository migration candidate is unpublished; the release notes below
+retain the history of previously maintained versions.
+
 ## Mainline release 1.5.33
 
 Sample IPL before timed postincrement MOVEM loads and check 68EC020 SR privilege before fetching a logical immediate.

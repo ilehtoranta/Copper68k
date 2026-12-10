@@ -182,7 +182,7 @@ public sealed class M68kSingleStepConformanceTests
 		var directory = new DirectoryInfo(AppContext.BaseDirectory);
 		while (directory is not null)
 		{
-			if (File.Exists(Path.Combine(directory.FullName, "CopperMod.sln")))
+			if (File.Exists(Path.Combine(directory.FullName, "Copper68k.slnx")))
 			{
 				return directory.FullName;
 			}

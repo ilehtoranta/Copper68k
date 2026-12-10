@@ -1,0 +1,227 @@
+{
+  "copper68k-1.4.1-locality.1": {
+    "original": "b59985f682e342b9b830771c09f617bb547e4116",
+    "filtered": "02ea7eddc8a45ad7b4291484e03ec5a4c0a5a88d",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-1.4.1-trace.1": {
+    "original": "ada86020ad7a9b298cd7f689c3731d8d779684d1",
+    "filtered": "1ca203f2a7f13ad42acc5afbf548fdf92cc59039",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-1.5.4-nitro-dev.2": {
+    "original": "40207be34ac08dda76dd6f4ecfa915f3f8652332",
+    "filtered": "72c4766381153f00a4bb64f8077cab764b79c5a0",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-1.5.4-qualified-dev.1": {
+    "original": "5b849dbff704d5a339b64a9ceb46c39b66c5b74e",
+    "filtered": "11ead0b94128ec9ad566740a053efbff56eb79d2",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.4.1": {
+    "original": "8cd43bc1bcb67909543dc25aca68a81d27bd3964",
+    "filtered": "2ed5843c5f16ec9694da43bb317cc65d51f73985",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.4.1-retry-1": {
+    "original": "42fa343bfda89c87fa4312a335c4d5b11479729f",
+    "filtered": "8467923a057d4ebf5480c608b9822b3b3d76bf5c",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.4.1-retry-2": {
+    "original": "9e3ff4b638318751089da186e91f1c1e8b64b24f",
+    "filtered": "c5ed1bcca457a9dce3329d535ad3d4d047140537",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.4.1-retry-3": {
+    "original": "8fb826eacf8e9dc32948b482c878079448bd6e61",
+    "filtered": "5f06b1440b5c49c6be6a8b5ddb4e4fe8c5c0cc31",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.4.2-ocs020.52": {
+    "original": "7e2576b002a18bb2c1c3ccd406bec5d4e7f56b45",
+    "filtered": "c3941d6f1979f6344ae844e0124ef6143bcfc90c",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.4.2-ocs020.54": {
+    "original": "574e2b8c94c0417156c366e516378be4b5661d4c",
+    "filtered": "859dbd487a728552df7aa649303f1c863882d32a",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.0": {
+    "original": "fd12917a8c19c172071f8a3b5d8d75a9c1a2b8b5",
+    "filtered": "af4a4e750f08ec4e74f9202a0c83cf946ff45cdc",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.1": {
+    "original": "43a3a84f79657cb4c2b32bb58d8e510e3aec9c15",
+    "filtered": "43c0c019d740508253243f608437da7a1b24ce33",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.10": {
+    "original": "b385aeec21fa5caa0d8f9f78ed88f83276ebb26b",
+    "filtered": "cdf0777cda8d54df2102b0f6604cabccf7b67a7e",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.10-retry-1": {
+    "original": "3743d31972b6c1c9941688b2140bca177c762910",
+    "filtered": "f70e93ae4442eb0c6f32bb3e089455e50db6903e",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.11": {
+    "original": "185c025d341972587b0f2cf48e13214f4b73dfbb",
+    "filtered": "3343a8283f83e5ffdd2f99ccb97b150d545b0f88",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.12": {
+    "original": "51ff8bc673c93b90872ad39d01449c0f50d0161d",
+    "filtered": "f5a26d05b310f54a04f68b589027ecb89ad18f05",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.13": {
+    "original": "b12753f9b88b5c878b77aa0a718c2c32a888ecf0",
+    "filtered": "2c14127d3657b46b55bd8c4e45756586e84e9f6d",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.14": {
+    "original": "ac8b14bc63cfa7f8915f6c55fbd42c576843f6df",
+    "filtered": "d40acc57e5b9d0b6f1721da96187157662f1d146",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.15": {
+    "original": "c8a7331d3db6cce2d886aa15bbe2ff47826c29d5",
+    "filtered": "b2df28132776ffab379e8f145ab571f5e716ccbb",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.16": {
+    "original": "6d18999efa51f883d0176cd0ae03a863ceec3f63",
+    "filtered": "fd55b8f70fee927757d4533e777e86b1e05ca712",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.17": {
+    "original": "df21cdd351eacaf853c98797f369f55ef90daeeb",
+    "filtered": "0c9d3ca6dce97da06cf33e5752f6e9e8167419b9",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.17-retry-1": {
+    "original": "e872dc59f88d3b3b8053ee906e2b41eb0b6d82bb",
+    "filtered": "f44bbef98ab2b9c315b1165333e6fc6600823ed2",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.18": {
+    "original": "8c17133c612a973b2b7d31a4667ade065bb68b2b",
+    "filtered": "25ea0b72bdfd7a6498343800e2b605666a9070c4",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.19": {
+    "original": "f00320cacc6f8ad432292e98d2cde87ee4ff88c5",
+    "filtered": "cc870823aecc5fd9c2aca9153f31bc344b287c47",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.20": {
+    "original": "90c4c2ab875a5d885ac437ed12ec3506749f04c9",
+    "filtered": "7de70b6e27769677d713b8132edb70f5245f94e9",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.21": {
+    "original": "acc5739214014bf7998dd120263767a1c0e25848",
+    "filtered": "099f5a33e6131fbdf026d7d419651ab9f678a932",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.22": {
+    "original": "3342367b5da223caa25f07067e78d51555f794b2",
+    "filtered": "6e789063ddb5f4645e0fca02019a8d7e35fbb1d8",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.23": {
+    "original": "1e2b55cf18637ecfd59555951e76b99bc6bc520b",
+    "filtered": "85da79e72b2d3d092651df9983600ca8e14dd6e0",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.24": {
+    "original": "98a8924514706bb03398b59f34256ce4b066d9ab",
+    "filtered": "eb5d06d48d8ef451edac7493824e0341c474d73f",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.25": {
+    "original": "d3a45e5a3eae7369a23017028407963df4abee56",
+    "filtered": "951b94b0f57b2cc7346be27ac51014e411898bee",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.26": {
+    "original": "55ae881cfd6c39b2a501bd139f2c56dd5469b234",
+    "filtered": "2656c5f95680cf5e1fd25478de3cb51b69cfd491",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.27": {
+    "original": "c179e14b248bf9fc0423262c9d27fc865adfc3f0",
+    "filtered": "e215976752c63d16bcf553d3821c3476f21f38d5",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.28": {
+    "original": "9ee90e7d1a7686d95778ac43c531762bfef7f16c",
+    "filtered": "99e7870e6e689183bad240f281ea5c023fb82bbe",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.29": {
+    "original": "b2f903ccb8b24d0bd5239a4f13df8643cb229671",
+    "filtered": "ab0a68ec4111901a74bb30dea55fb87d3884f2a3",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.3": {
+    "original": "ddc753000b492a15048ba6c16a06e03c0c160a63",
+    "filtered": "5145527f40b454f1e3d87d2c07364e02ef66baf0",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.30": {
+    "original": "8afb637c12f9fd12684ce1ff6f342bc32c7d295f",
+    "filtered": "6f9e834651de85c900b0a4863c769a8f10dfafe8",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.31": {
+    "original": "954b86e38cbf09429eea116688a892d5ad984d38",
+    "filtered": "12d7ab6882dcb77f607e5986be35f20bb9b91864",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.32": {
+    "original": "ced60ee9f46c77bfcf89b6931ddbc20a8efb2407",
+    "filtered": "608be51f6cf20e4620599450c40b1a545dccebfb",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.33": {
+    "original": "d9796fad82c6301e67a60cf1a5b5f5d484efdcda",
+    "filtered": "98c4e54b72db08eaa76bfb94cf9b4d352da6740e",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.4": {
+    "original": "535e9ecfc543931b46f7c332d9593805382bd7cf",
+    "filtered": "13816ccf77e3bb7e4e91b8c5d6ccb1b3fca2a7dd",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.5": {
+    "original": "4778e0215cf888839f5f19f4cf246eadcf1284ec",
+    "filtered": "ac48a18fb0e6003f0b1ae5a8b8e4e50537bd9651",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.6": {
+    "original": "4c3ae33ba7863c956e057f898c22d701cd60cac6",
+    "filtered": "c9fe8e818b2009a57152bf6ec34df9f4948f2449",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.7": {
+    "original": "725b6f53ef84f1c87e562eb3cf0390fff9ae25d9",
+    "filtered": "ce1b5b692dfec80fc1a0b790bf38564373a76e94",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.8": {
+    "original": "a19a879da91e0df2ec56fe06a4c9cdb8567fbac9",
+    "filtered": "051506270cd953c10ee53832a9253aa6bb5c0f6a",
+    "tagTargetPrunedToEquivalentAncestor": false
+  },
+  "copper68k-v1.5.9": {
+    "original": "28d067329510f938628e9f75be435f40d8b615dd",
+    "filtered": "38036ff18d24830eaf1b29ee8ade11a64c63acdd",
+    "tagTargetPrunedToEquivalentAncestor": false
+  }
+}
