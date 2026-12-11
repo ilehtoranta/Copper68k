@@ -1724,7 +1724,7 @@ namespace Copper68k
             cacheHit = false;
             var cycle = GetBusRequestMachineCycle();
             var value = _m68040LogicalBus is { } logicalBus
-                ? logicalBus.CanUseDirectIdentityAccess(address, byteCount: 2)
+                ? logicalBus.CanUseTimedIdentityRead(address, byteCount: 2)
                     ? _m68040PhysicalBus!.ReadWord(
                         address,
                         ref cycle,
@@ -1870,7 +1870,7 @@ namespace Copper68k
         {
             var cycle = GetBusRequestMachineCycle();
             var value = _m68040LogicalBus is { } logicalBus &&
-                logicalBus.CanUseDirectIdentityAccess(address, byteCount: 4)
+                logicalBus.CanUseTimedIdentityRead(address, byteCount: 4)
                     ? _m68040PhysicalBus!.ReadLong(address, ref cycle, M68kBusAccessKind.CpuInstructionFetch)
                     : _bus.ReadLong(address, ref cycle, M68kBusAccessKind.CpuInstructionFetch);
             if (_hasInstructionFetchWaitStates)
@@ -1891,7 +1891,7 @@ namespace Copper68k
 
             var cycle = GetBusRequestMachineCycle();
             var value = _m68040LogicalBus is { } logicalBus
-                ? logicalBus.CanUseDirectIdentityAccess(address, byteCount: 4)
+                ? logicalBus.CanUseTimedIdentityRead(address, byteCount: 4)
                     ? _m68040PhysicalBus!.ReadLong(
                         address,
                         ref cycle,
@@ -1964,7 +1964,9 @@ namespace Copper68k
 
             cacheHit = false;
             var cycle = GetBusRequestMachineCycle();
-            var value = _bus.ReadWord(address, ref cycle, M68kBusAccessKind.CpuInstructionFetch);
+            var value = _m68040LogicalBus is { } logicalBus && logicalBus.CanUseTimedIdentityRead(address, 2)
+                ? _m68040PhysicalBus!.ReadWord(address, ref cycle, M68kBusAccessKind.CpuInstructionFetch)
+                : _bus.ReadWord(address, ref cycle, M68kBusAccessKind.CpuInstructionFetch);
             AddProfileWaitStates(address, M68020BusWidth.Word, ref cycle);
             _timing.RecordPostedBusCompletion(cycle);
             requiresSynchronization = true;
@@ -2089,7 +2091,9 @@ namespace Copper68k
             }
 
             var cycle = GetBusRequestMachineCycle();
-            var value = _bus.ReadLong(address, ref cycle, accessKind);
+            var value = _m68040LogicalBus is { } logicalBus && logicalBus.CanUseTimedIdentityRead(address, 4)
+                ? _m68040PhysicalBus!.ReadLong(address, ref cycle, accessKind)
+                : _bus.ReadLong(address, ref cycle, accessKind);
             AddProfileWaitStates(address, M68020BusWidth.Long, ref cycle);
             _timing.CompleteBlockingBusAccess(cycle);
             return value;
