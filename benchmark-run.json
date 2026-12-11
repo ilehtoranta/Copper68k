@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "measured_on": "2026-12-11",
+  "workloads": [
+    "register",
+    "ram"
+  ],
+  "cpu_model": "MC68040",
+  "memory": "One MiB of flat big-endian memory",
+  "iterations": 20000000,
+  "guest_instructions_per_sample": 60000005,
+  "trials_per_cell": 7,
+  "sample_count": 56,
+  "warmup": "One complete untimed execution per fresh engine instance; reset state and retain compiled code before timing",
+  "ordering": "Rotate engine order each trial and alternate workload order",
+  "timing": "Guest execution through the engine API; excludes process startup, engine setup, image loading and result checks",
+  "validation": [
+    "Final program counter",
+    "D0",
+    "D1",
+    "Long word at guest address 0x80000"
+  ],
+  "host": {
+    "cpu": "Intel Core i9-13950HX",
+    "os": "Windows 11 Enterprise x64 build 26200",
+    "power_plan": "Corporate Balanced",
+    "scheduling": "OS managed",
+    "dotnet_sdk": "11.0.101",
+    "dotnet_runtime": "11.0.1",
+    "python": "3.14.3"
+  },
+  "engines": {
+    "Copper68k": {
+      "revision": "6e6124313f2bafb7a792bdc0b667c829fda696ea",
+      "core_dll_sha256": "c5b7e0331e25a302eb784e64f9286021c1bc4c5355c258c301c37111552f669e",
+      "configuration": "Release, net11.0; InterpreterM68040 and JitM68040 benchmark backends"
+    },
+    "Musashi": {
+      "revision": "313ebf1bd9f4d0d93341eb5ce21fd8a119e9dbdd",
+      "compiler": "Zig 0.14.1 cc -O3 -DLSB_FIRST",
+      "configuration": "MC68040, default emulator options, flat memory callbacks"
+    },
+    "Unicorn": {
+      "version": "2.1.4",
+      "configuration": "Windows x64 wheel, M68040 model, native mapped memory, no per-instruction or memory hooks"
+    }
+  },
+  "results": {
+    "file": "results.csv",
+    "sha256": "06dc7ca2a80029882eb0952d39b69698a8d19a988c9bc0e5fe649fd95b8dfa39",
+    "aggregation": "Median of guest instructions / elapsed seconds / 1000000, rounded to one decimal place"
+  },
+  "scope": "Hot integer loops on one host. Device accesses, exceptions, cold starts, FPU/MMU workloads, whole-machine performance and timing accuracy require separate experiments."
+}

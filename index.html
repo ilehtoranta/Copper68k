@@ -26,12 +26,13 @@
 <p>How much does the destination of an add instruction matter? Each engine executes the same three-instruction loop 20 million times, incrementing either a data register or a long word in RAM.</p>
 <table><caption>Median throughput · million guest instructions per second</caption>
 <thead><tr><th scope="col">Engine</th><th scope="col">Register</th><th scope="col">RAM</th></tr></thead>
-<tbody><tr><th scope="row">Copper68k interpreter</th><td>24.6</td><td>17.4</td></tr>
-<tr><th scope="row">Copper68k JIT</th><td>536.9</td><td>276.2</td></tr>
-<tr><th scope="row">Musashi interpreter</th><td>197.5</td><td>173.0</td></tr>
-<tr><th scope="row">Unicorn JIT</th><td>1,757.6</td><td>88.4</td></tr></tbody></table>
+<tbody><tr><th scope="row">Copper68k interpreter</th><td>54.8</td><td>37.5</td></tr>
+<tr><th scope="row">Copper68k JIT</th><td>550.1</td><td>287.9</td></tr>
+<tr><th scope="row">Musashi interpreter</th><td>202.7</td><td>175.9</td></tr>
+<tr><th scope="row">Unicorn JIT</th><td>1,860.8</td><td>91.5</td></tr></tbody></table>
 <p class="details">11 December 2026 · Core i9-13950HX · Windows 11 x64 · Seven trials per cell after warm-up. Higher values indicate greater throughput.</p>
+<p class="details">Measured with optimized Copper68k source <a href="https://github.com/ilehtoranta/Copper68k/tree/6e6124313f2bafb7a792bdc0b667c829fda696ea">6e61243</a>, Musashi 313ebf1 and Unicorn 2.1.4. See the <a href="https://github.com/ilehtoranta/Copper68k/blob/6e6124313f2bafb7a792bdc0b667c829fda696ea/benchmarks/comparison/interpreter-profile/README.md">interpreter profiling and timing checks</a>.</p>
 <p>Unicorn uses a QEMU-derived JIT compiler. Musashi interprets guest instructions through generated opcode handlers. Unicorn led the register loop. Copper68k’s JIT led the RAM loop, which repeatedly updates one address on a flat bus. These timings describe hot integer code on this host. Device emulation, cold starts and timing accuracy need separate measurements.</p>
-<div class="actions"><a href="https://github.com/ilehtoranta/Copper68k/tree/b7dd36593e4c80c240e4ddfa235e068d101c102c/benchmarks/comparison">Method and reproduction steps</a><a href="results.csv" download>Download all 56 samples (CSV)</a></div></section>
+<div class="actions"><a href="https://github.com/ilehtoranta/Copper68k/blob/6e6124313f2bafb7a792bdc0b667c829fda696ea/benchmarks/comparison/run.py">Reproduction harness</a><a href="benchmark-run.json">Run details (JSON)</a><a href="results.csv" download>Download all 56 samples (CSV)</a></div></section>
 </main><footer><a href="https://github.com/ilehtoranta/Copper68k/blob/main/LICENSE">MIT license</a> · <a href="https://github.com/ilehtoranta/Copper68k/issues">Report an issue</a></footer>
 </body></html>
