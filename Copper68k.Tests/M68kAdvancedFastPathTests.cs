@@ -425,6 +425,100 @@ public sealed class M68kAdvancedFastPathTests
 		Assert.Equal(general.HotLoops, fast.HotLoops);
 	}
 
+	[Theory]
+	[InlineData(20, false)]
+	[InlineData(20, true)]
+	[InlineData(30, false)]
+	[InlineData(30, true)]
+	[InlineData(40, false)]
+	[InlineData(40, true)]
+	public void QuickLongHotBlocksMatchGeneralExecutionAtEveryBoundary(int model, bool cacheEnabled)
+	{
+		var profile = model switch
+		{
+			30 => M68020CpuProfile.Ocs68030Accelerator14Mhz,
+			40 => M68020CpuProfile.Ocs68040Accelerator25Mhz,
+			_ => M68020CpuProfile.OcsAccelerator14Mhz
+		};
+		uint[] values = [0, 1, 7, 8, 0x7fff_ffff, 0x8000_0000, 0xffff_fff8, 0xffff_ffff];
+		for (var immediate = 0; immediate < 8; immediate++)
+		{
+			for (var register = 0; register < 8; register++)
+			{
+				for (var instructionCount = 1; instructionCount <= 6; instructionCount++)
+				{
+					var value = values[(immediate + register) & 7];
+					var result = ExecuteBatchPair(
+						[
+							(ushort)(0x5180 | (immediate << 9) | register), // SUBQ.L #n,Dn
+							(ushort)(0x5090 | (immediate << 9) | register), // ADDQ.L #n,(An)
+							0x66FA // BNE.S first instruction
+						],
+						state =>
+						{
+							state.D[register] = value;
+							state.A[register] = 0x0008_0000;
+							state.StatusRegister |= 0x001f;
+							state.CacheControlRegister = cacheEnabled ? (model == 40 ? 0x8000u : 1u) : 0;
+						},
+						instructionCount: instructionCount,
+						configureBus: bus => bus.WriteLong(0x0008_0000, value),
+						profile: profile,
+						codeBase: CacheableCodeBase,
+						enableInstructionFrequency: true);
+
+					AssertEquivalent(result);
+					Assert.Equal(result.GeneralBoundaries!.Cycles, result.FastBoundaries!.Cycles);
+					Assert.Equal(result.GeneralBus.InstructionFetchWords, result.FastBus.InstructionFetchWords);
+					Assert.Equal(result.General.CaptureInstructionFrequency().Opcodes,
+						result.Fast.CaptureInstructionFrequency().Opcodes);
+				}
+			}
+		}
+	}
+
+	[Fact]
+	public void QuickLongMemoryHotBlockPreservesWaitStatesAndTargetCycle()
+	{
+		var profile = M68020CpuProfile.CreateForTesting(
+			"quick-long-wait-states",
+			M68kAcceleratorModel.M68040,
+			2,
+			new M68020BusTimingRule(M68020MemoryTarget.ChipRam, M68020BusWidth.Word, 3));
+		var result = ExecuteBatchPair(
+			[0x5290, 0x5380, 0x66FA],
+			state => { state.A[0] = 0x0008_0000; state.D[0] = 100; },
+			instructionCount: 300,
+			profile: profile,
+			targetCycle: 37);
+
+		AssertEquivalent(result);
+		Assert.Equal(result.GeneralBoundaries!.Cycles, result.FastBoundaries!.Cycles);
+		Assert.Equal(result.GeneralBus.InstructionFetchWords, result.FastBus.InstructionFetchWords);
+	}
+
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void QuickLongStoreChangingTheNextOpcodeMatchesGeneralFetchBehavior(bool cacheEnabled)
+	{
+		var result = ExecuteBatchPair(
+			[0x5290, 0x7000, 0xffff, 0x60fe],
+			state =>
+			{
+				state.A[0] = CacheableCodeBase + 2;
+				state.CacheControlRegister = cacheEnabled ? 0x8000u : 0;
+			},
+			instructionCount: 2,
+			profile: M68020CpuProfile.Ocs68040Accelerator25Mhz,
+			codeBase: CacheableCodeBase);
+
+		AssertEquivalent(result);
+		Assert.Equal(0x7001_0000u, result.FastBus.ReadLong(CacheableCodeBase + 2));
+		Assert.Equal(result.GeneralBoundaries!.Cycles, result.FastBoundaries!.Cycles);
+		Assert.Equal(result.GeneralBus.InstructionFetchWords, result.FastBus.InstructionFetchWords);
+	}
+
 	private static FastPathResult ExecutePair(
 		ushort[] program,
 		Action<M68kCpuState> configureState,

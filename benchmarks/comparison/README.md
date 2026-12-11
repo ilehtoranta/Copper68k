@@ -32,3 +32,5 @@ python -m venv ../bench-venv
 ```
 
 Use a clean Musashi checkout. The driver builds the native adapter in a temporary directory, builds the Copper68k benchmark executable and writes a new CSV once all 56 samples pass validation. For each workload and engine, take the median of `instructions / seconds / 1e6`. The output path must be new.
+
+The [interpreter profiling report](interpreter-profile/README.md) records a later optimization of the same two workloads, with alternating baseline/candidate measurements and differential timing checks.
