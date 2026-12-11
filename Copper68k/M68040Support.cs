@@ -1886,6 +1886,18 @@ namespace Copper68k
                 (uint)(byteCount - 1) <= uint.MaxValue - address &&
                 (byteCount != 4 || !NeedsLongwordFragments(address));
 
+        // With 040 paging off, every unlocked read resolves to its original
+        // physical address, whether a TTR matches or not. The TTR attributes
+        // must still be resolved for faults, but an entirely mapped bus
+        // cannot produce a logical map fault. Keep the actual timed transfer.
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal bool CanUseTimedIdentityRead(uint address, int byteCount)
+            => _allPhysicalAddressesMapped &&
+                (_mmu.DirectIdentityAccessEnabled ||
+                    (IsM68040 && !_mmu.Enabled && AlternateFunctionCode is null)) &&
+                (uint)(byteCount - 1) <= uint.MaxValue - address &&
+                (byteCount < 2 || (address & (uint)(byteCount - 1)) == 0);
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static bool NeedsLongwordFragments(uint address) => (address & 3) != 0;
 
@@ -2165,7 +2177,7 @@ namespace Copper68k
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private uint TranslateTimed(uint address, M68kBusAccessKind kind, bool write, int bytes, ref long cycle, uint? writeValue = null)
-            => CanUseDirectIdentityAccess(address, bytes)
+            => (write ? CanUseDirectIdentityAccess(address, bytes) : CanUseTimedIdentityRead(address, bytes))
                 ? address
                 : TranslateTimedSlow(address, kind, write, bytes, ref cycle, writeValue);
 

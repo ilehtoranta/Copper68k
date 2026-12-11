@@ -681,6 +681,93 @@ public sealed class M68040UncachedJitTests
         }
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(0xFFF)]
+    public void SerializedTtrPollKeepsTimedFetchAndDataTransfersAcrossABranchExit(int offset)
+    {
+        const uint code = 0x00500000, stack = 0x00700000;
+        uint operand = 0x00502000 + (uint)offset;
+        const uint initial = 0x1234ABCD;
+        var slowBus = new TimedTtrBus(fixedMap: false);
+        var fastBus = new TimedTtrBus(fixedMap: true);
+        foreach (var bus in new[] { slowBus, fastBus })
+        {
+            bus.Initialize(code, 0xB0AD, 2); // CMP.L -134(A5),D0
+            bus.Initialize(code + 2, 0xFF7A, 2);
+            bus.Initialize(code + 4, 0x67FA, 2); // BEQ.S code
+            bus.Initialize(code + 6, 0x4E71, 2);
+            bus.Initialize(operand, initial, 4);
+        }
+        var slow = new M68040Interpreter(slowBus, M68020CpuProfile.Ocs68040JitMaxSpeed);
+        using var fast = M68kJitCore.CreateM68040ForTesting(fastBus, enableV2: true);
+        foreach (var cpu in new IM68kCore[] { slow, fast })
+        {
+            cpu.Reset(code, stack);
+            cpu.State.A[5] = operand + 134;
+            cpu.State.D[0] = initial;
+            cpu.State.CacheControlRegister = 0x8000_8000;
+            cpu.State.M68040Mmu.InstructionTransparentTranslation0 = 0x00FF_C000;
+            cpu.State.M68040Mmu.DataTransparentTranslation0 = 0x0000_C040;
+        }
+        slowBus.TimedReads.Clear();
+        fastBus.TimedReads.Clear();
+        Assert.False(slow.LogicalBus.CanUseTimedIdentityRead(code, 2));
+        for (var i = 0; i < 98; i++)
+        {
+            if (i == 96)
+            {
+                Assert.Equal(code, slow.State.ProgramCounter);
+                slowBus.Initialize(operand, initial + 1, 4);
+                fastBus.Initialize(operand, initial + 1, 4);
+            }
+            Assert.Equal(slow.ExecuteInstruction(), fast.ExecuteInstruction());
+            Assert.Equal(slow.State.ProgramCounter, fast.State.ProgramCounter);
+            Assert.Equal(slow.State.NativeCycles, fast.State.NativeCycles);
+            Assert.Equal(slow.State.StatusRegister, fast.State.StatusRegister);
+        }
+        Assert.Equal(code + 6, fast.State.ProgramCounter);
+        Assert.Equal(slowBus.TimedReads, fastBus.TimedReads);
+        Assert.Contains(fastBus.TimedReads, x => x.Kind == M68kBusAccessKind.CpuInstructionFetch);
+        Assert.Contains(fastBus.TimedReads, x => x.Kind == M68kBusAccessKind.CpuDataRead);
+        Assert.Equal(0, fast.GetJitStatistics().CompiledInstructions);
+    }
+
+    private sealed class TimedTtrBus(bool fixedMap) : WritableCodeBus, IM68kBus, IM68kFixedPhysicalAddressMap
+    {
+        public readonly List<(uint Address, int Size, M68kBusAccessKind Kind, long Cycle)> TimedReads = [];
+
+        public bool IsCpuPhysicalAddressMapped(uint address, int bytes, M68kBusAccessKind kind) => true;
+
+        public bool TryGetCpuPhysicalAddressMappedRange(M68kBusAccessKind kind, out uint first, out uint last)
+        {
+            first = 0;
+            last = uint.MaxValue;
+            return fixedMap;
+        }
+
+        public new byte ReadByte(uint address, ref long cycle, M68kBusAccessKind kind)
+        {
+            TimedReads.Add((address, 1, kind, cycle));
+            cycle += 2;
+            return base.ReadByte(address, ref cycle, kind);
+        }
+
+        public new ushort ReadWord(uint address, ref long cycle, M68kBusAccessKind kind)
+        {
+            TimedReads.Add((address, 2, kind, cycle));
+            cycle += 4;
+            return base.ReadWord(address, ref cycle, kind);
+        }
+
+        public new uint ReadLong(uint address, ref long cycle, M68kBusAccessKind kind)
+        {
+            TimedReads.Add((address, 4, kind, cycle));
+            return base.ReadLong(address, ref cycle, kind);
+        }
+    }
+
     private class WritableCodeBus(uint codeBase = 0x00500000) : SparseRecordingBus, IM68kBus, IM68kCodeReader, IM68kJitBus
     {
         private uint _generation;
