@@ -1,0 +1,79 @@
+{
+  "dotnet_core_runtimes": [
+    "Microsoft.NETCore.App 8.0.21 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+    "Microsoft.NETCore.App 8.0.31 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+    "Microsoft.NETCore.App 10.0.12 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+    "Microsoft.NETCore.App 11.0.0 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]"
+  ],
+  "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Tasapainotettu)",
+  "processor_affinity": "0x300",
+  "warmup": 3000000,
+  "builds": {
+    "baseline": {
+      "core_sha256": "6F47B4F8F02D18931772FA6D7C1689F85F1410BAC676C6C7C8A9CB73FC95196E",
+      "benchmark_sha256": "9FF15903D188177D6878E7EF252FB4EB249D93BCEA535CAC23BF0D8C31334F77"
+    },
+    "candidate": {
+      "core_sha256": "6FCE9203EDBDB303809FC0F46A7E7005B67C2E82E3FCA40BB58E95504D5B117D",
+      "benchmark_sha256": "9FF15903D188177D6878E7EF252FB4EB249D93BCEA535CAC23BF0D8C31334F77"
+    }
+  },
+  "cpu": "AMD Ryzen 5 5600X 6-Core Processor             ",
+  "trials": 7,
+  "groups": [
+    {
+      "workloads": [
+        "register",
+        "conditional",
+        "conditional-uncached",
+        "promoted-loop",
+        "read",
+        "sequential",
+        "random",
+        "effective-address",
+        "mixed"
+      ],
+      "phase": "warm",
+      "count": 24000001
+    },
+    {
+      "workloads": [
+        "movem",
+        "call-return",
+        "fallback",
+        "self-modifying"
+      ],
+      "phase": "warm",
+      "count": 1500003
+    },
+    {
+      "workloads": [
+        "cache-misses"
+      ],
+      "phase": "cold",
+      "count": 256
+    },
+    {
+      "workloads": [
+        "register",
+        "conditional",
+        "conditional-uncached",
+        "promoted-loop",
+        "read",
+        "sequential",
+        "random",
+        "effective-address",
+        "mixed",
+        "movem",
+        "call-return",
+        "fallback",
+        "self-modifying"
+      ],
+      "phase": "cold",
+      "count": 20003
+    }
+  ],
+  "source_head": "98887732505beda30c4d9c377c585ae8a985d8b7",
+  "dotnet_sdk": "11.0.100",
+  "os": "Microsoft Windows 11 Home 10.0.26300"
+}

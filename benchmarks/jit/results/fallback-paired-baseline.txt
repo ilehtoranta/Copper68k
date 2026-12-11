@@ -1,0 +1,24 @@
+Top 15 Functions (Exclusive)                                                  Inclusive           Exclusive
+1.  Lock.TryEnterSlow(int32,int32)                                            32.94%              20.49%
+2.  WaitHandle.WaitForMultipleObjectsIgnoringSyncContext(int*,int32,bool,i    13.13%              13.13%
+    nt32,bool)
+3.  LowLevelSpinWaiter.Wait(int32,int32,bool)                                 12.45%              12.45%
+4.  M68kJitCore.ExecuteInstructions(int32,value class System.Nullable`1<in    48.18%              5.77%
+    t64>,class Copper68k.IM68kInstructionBoundary)
+5.  M68kJitCore.TryExecuteV2TraceBatch(class TraceEntry,int32,value class     10.9%               5.31%
+    System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary,bool
+    )
+6.  M68kAdvancedTimingInterpreter.ExecuteInstructionBody()                    13.02%              4.33%
+7.  M68kAdvancedTimingInterpreter.ExecuteMovec(unsigned int16)                6.1%                3.94%
+8.  M68kJitCore.DrainAsyncCompileResults()                                    7.25%               3.68%
+9.  M68kJitCore+M68kAsyncJitCompiler.WorkerLoop()                             48.77%              2.89%
+10. M68kJitCore.ObserveHotRoot(unsigned int32)                                4.73%               2.8%
+11. M68kJitCore.ExecuteFallbackInstruction(class Copper68k.IM68kInstructio    22.47%              2.36%
+    nBoundary,bool)
+12. M68kAdvancedTimingInterpreter.FetchWord()                                 2.16%               2.16%
+13. M68kJitCore.ExecuteV2PureTraceBatchChain(class TraceEntry,int32,int64,    5.59%               2.1%
+    class Copper68k.IM68kInstructionBoundary,class TraceEntry&,bool&)
+14. Buffer.BulkMoveWithWriteBarrier(unsigned int8&,unsigned int8&,unsigned    2.04%               2.04%
+     int)
+15. M68kJitCore.TryQueueV2BranchPressureTarget(unsigned int32,unsigned int    1.62%               1.62%
+    32,int32,bool)

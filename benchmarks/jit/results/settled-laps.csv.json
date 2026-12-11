@@ -1,0 +1,37 @@
+{
+  "trials": 3,
+  "processor_affinity": "0xC00",
+  "backend": "jit",
+  "warmup": 6000000,
+  "source_head": "5feecf84a97d4cbf8e75744baf0fd398c506bbcc",
+  "os": "Microsoft Windows 11 Home 10.0.26300",
+  "builds": {
+    "baseline": {
+      "benchmark_sha256": "A31253FDA1A45FFD60EE68FA1C32E9FBECA9F99ED18C2DC552627571FA18F5B8",
+      "core_sha256": "6F47B4F8F02D18931772FA6D7C1689F85F1410BAC676C6C7C8A9CB73FC95196E"
+    },
+    "candidate": {
+      "benchmark_sha256": "A31253FDA1A45FFD60EE68FA1C32E9FBECA9F99ED18C2DC552627571FA18F5B8",
+      "core_sha256": "AE71F971A93C6820B8DB28F0A4DD928AD73E404597B66313C33C5AA24EEC7A85"
+    }
+  },
+  "dotnet_core_runtimes": [
+    "Microsoft.NETCore.App 8.0.21 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+    "Microsoft.NETCore.App 8.0.31 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+    "Microsoft.NETCore.App 10.0.12 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+    "Microsoft.NETCore.App 11.0.0 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]"
+  ],
+  "dotnet_sdk": "11.0.100",
+  "cpu": "AMD Ryzen 5 5600X 6-Core Processor             ",
+  "groups": [
+    {
+      "workloads": [
+        "promoted-loop"
+      ],
+      "phase": "warm",
+      "count": 72000060
+    }
+  ],
+  "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Tasapainotettu)",
+  "above_normal_priority": true
+}

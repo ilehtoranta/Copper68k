@@ -1,0 +1,29 @@
+{
+  "order": "baseline, map, conditions, candidate, reversing on even trials",
+  "dotnet_runtime": "11.0.0",
+  "processor_affinity": "0xC00",
+  "instructions": 72000001,
+  "os": "Windows 11 Home x64 build 26300",
+  "trials": 7,
+  "cpu": "AMD Ryzen 5 5600X",
+  "builds": {
+    "baseline": {
+      "core_revision": "b7654b73728a546fd251dbc80f6cc971d8bd1fab",
+      "core_sha256": "6F47B4F8F02D18931772FA6D7C1689F85F1410BAC676C6C7C8A9CB73FC95196E"
+    },
+    "map": {
+      "core_revision": "2b110f3",
+      "core_sha256": "5AB972DC297AC5AB681FDC79CD62C49A7C3CB1B204471BD30A25419EC09B3B35"
+    },
+    "conditions": {
+      "core_revision": "ed4f7e1e32573d2126e9ab24a80124f12856c047",
+      "core_sha256": "247AEC01FB0681789DAAD49A17FE9D1BA2DB0538BE7422AAA2F13E62E04D6845"
+    },
+    "candidate": {
+      "core_revision": "98887732505beda30c4d9c377c585ae8a985d8b7",
+      "core_sha256": "ABC875931746A528142D85D2F9D31853134BDEFC76E6D3CEB7BC82421C6CA201"
+    }
+  },
+  "warmup": 6000000,
+  "process_priority": "AboveNormal"
+}

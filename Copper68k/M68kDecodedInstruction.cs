@@ -322,9 +322,7 @@ namespace Copper68k
                     return false;
                 }
 
-                if (opcode is 0x4E70 or 0x4E72 or 0x4E73 or 0x4E76 or 0x4E77 or 0x4E7A or 0x4E7B ||
-                    (opcode & 0xFFF0) == 0x4E40 ||
-                    (opcode & 0xFFF0) == 0x4E60)
+                if (IsInterpreterOnlySystemOpcode(opcode))
                 {
                     reason = M68kJitBailoutReason.SystemInstruction;
                     return false;
@@ -363,6 +361,10 @@ namespace Copper68k
                 return false;
             }
         }
+
+        internal static bool IsInterpreterOnlySystemOpcode(ushort opcode)
+            => opcode is 0x4E70 or 0x4E72 or 0x4E73 or 0x4E76 or 0x4E77 or 0x4E7A or 0x4E7B ||
+               (opcode & 0xFFF0) is 0x4E40 or 0x4E60;
 
         private static bool TryDecodeM68040LineF(
             uint pc,

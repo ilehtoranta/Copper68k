@@ -1,0 +1,38 @@
+{
+  "cpu": "AMD Ryzen 5 5600X 6-Core Processor             ",
+  "builds": {
+    "baseline": {
+      "core_sha256": "6F47B4F8F02D18931772FA6D7C1689F85F1410BAC676C6C7C8A9CB73FC95196E",
+      "benchmark_sha256": "C5D786D67C4A4BEB22E3B3076AC05EDB97A4EF0DD636C213CD25B1E2E902BE55"
+    },
+    "candidate": {
+      "core_sha256": "CA1DE9B75A0DA9D18FB4E05593DE3ADA443F5D1D644ABE1B38BCFAE6FBDFADB8",
+      "benchmark_sha256": "C5D786D67C4A4BEB22E3B3076AC05EDB97A4EF0DD636C213CD25B1E2E902BE55"
+    }
+  },
+  "trials": 11,
+  "dotnet_core_runtimes": [
+    "Microsoft.NETCore.App 8.0.21 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+    "Microsoft.NETCore.App 8.0.31 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+    "Microsoft.NETCore.App 10.0.12 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+    "Microsoft.NETCore.App 11.0.0 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]"
+  ],
+  "source_head": "0d0738effad7a0e467c39ac0c902ef193c897b14",
+  "dotnet_sdk": "11.0.100",
+  "warmup": 10000000,
+  "groups": [
+    {
+      "phase": "cold",
+      "count": 20003,
+      "workloads": [
+        "conditional",
+        "conditional-uncached"
+      ]
+    }
+  ],
+  "above_normal_priority": true,
+  "processor_affinity": "0xC00",
+  "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Tasapainotettu)",
+  "backend": "jit",
+  "os": "Microsoft Windows 11 Home 10.0.26300"
+}

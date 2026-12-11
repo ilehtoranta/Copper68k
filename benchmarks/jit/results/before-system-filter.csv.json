@@ -1,0 +1,79 @@
+{
+  "groups": [
+    {
+      "count": 60000001,
+      "phase": "warm",
+      "workloads": [
+        "register",
+        "conditional",
+        "conditional-uncached",
+        "promoted-loop",
+        "read",
+        "sequential",
+        "random",
+        "effective-address",
+        "mixed"
+      ]
+    },
+    {
+      "count": 1500003,
+      "phase": "warm",
+      "workloads": [
+        "movem",
+        "call-return",
+        "fallback",
+        "self-modifying"
+      ]
+    },
+    {
+      "count": 256,
+      "phase": "cold",
+      "workloads": [
+        "cache-misses"
+      ]
+    },
+    {
+      "count": 20003,
+      "phase": "cold",
+      "workloads": [
+        "register",
+        "conditional",
+        "conditional-uncached",
+        "promoted-loop",
+        "read",
+        "sequential",
+        "random",
+        "effective-address",
+        "mixed",
+        "movem",
+        "call-return",
+        "fallback",
+        "self-modifying"
+      ]
+    }
+  ],
+  "os": "Microsoft Windows 11 Home 10.0.26300",
+  "trials": 7,
+  "cpu": "AMD Ryzen 5 5600X 6-Core Processor             ",
+  "builds": {
+    "baseline": {
+      "benchmark_sha256": "1AFC6A6EF03C75CCA34252C3DCC68C6704D399E5B491BBE1A8828BE323870BB4",
+      "core_sha256": "6F47B4F8F02D18931772FA6D7C1689F85F1410BAC676C6C7C8A9CB73FC95196E"
+    },
+    "candidate": {
+      "benchmark_sha256": "1AFC6A6EF03C75CCA34252C3DCC68C6704D399E5B491BBE1A8828BE323870BB4",
+      "core_sha256": "EF521706A25C94547C148D6B3266DF793F26F83293FE3E2F5926DF25846F3FC0"
+    }
+  },
+  "warmup": 3000000,
+  "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Tasapainotettu)",
+  "dotnet_sdk": "11.0.100",
+  "source_head": "68e708f6d4890db559ea5227a0e622492cc6d05f",
+  "processor_affinity": "0xC00",
+  "dotnet_core_runtimes": [
+    "Microsoft.NETCore.App 8.0.21 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+    "Microsoft.NETCore.App 8.0.31 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+    "Microsoft.NETCore.App 10.0.12 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+    "Microsoft.NETCore.App 11.0.0 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]"
+  ]
+}
