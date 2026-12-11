@@ -9,6 +9,27 @@ using CopperFloat;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
 
+if (args is ["--compare-image", var file, var backendName, var budget])
+{
+    var bytes = File.ReadAllBytes(file);
+    var words = new ushort[bytes.Length / 2];
+    for (var i = 0; i < words.Length; i++)
+        words[i] = System.Buffers.Binary.BinaryPrimitives.ReadUInt16BigEndian(bytes.AsSpan(2 * i));
+
+    var workload = new BenchmarkWorkload("comparison", words, SetupNone, _ => { }, 1 << 20);
+    var backend = CreateBackends().Single(b => b.Name == backendName);
+    using var run = CreateRun(workload, backend);
+    var instructions = int.Parse(budget);
+    ExecuteMany(run.Cpu, instructions, false);
+    ResetForMeasurement(run, workload);
+    var start = Stopwatch.GetTimestamp();
+    ExecuteMany(run.Cpu, instructions, false);
+    var seconds = Stopwatch.GetElapsedTime(start).TotalSeconds;
+    var state = run.Cpu.State;
+    Console.WriteLine($"{seconds:R} {state.ProgramCounter} {state.D[0]} {state.D[1]} {run.Bus.ReadLongValue(0x80000)}");
+    return;
+}
+
 var options = BenchmarkOptions.Parse(args);
 if (options.DispatchReport)
 {
