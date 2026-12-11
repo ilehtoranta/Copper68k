@@ -34,3 +34,20 @@ python -m venv ../bench-venv
 Use a clean Musashi checkout. The driver builds the native adapter in a temporary directory, builds the Copper68k benchmark executable and writes a new CSV once all 56 samples pass validation. For each workload and engine, take the median of `instructions / seconds / 1e6`. The output path must be new.
 
 The [interpreter profiling report](interpreter-profile/README.md) records a later optimization of the same two workloads, with alternating baseline/candidate measurements and differential timing checks.
+
+## Optional system QEMU comparison
+
+Pass `--qemu` to include a native `qemu-system-m68k` executable:
+
+```powershell
+../bench-venv/Scripts/python benchmarks/comparison/run.py ../musashi-bench comparison-qemu.csv --qemu C:/qemu/qemu-system-m68k.exe
+```
+
+The adapter selects the `virt` machine, an MC68040, TCG and one MiB of
+RAM. The generic loader installs the same image at $1000. The adapter runs
+one warm pass, rewinds the PC and times continuation through a local GDB
+connection until a hardware breakpoint immediately after the completion
+store. It checks PC, D0, D1 and the RAM accumulator. Report these as
+system-level wall times. The timed interval includes debugger transport
+and breakpoint delivery, so it has a different boundary from the library
+calls above.

@@ -7,7 +7,8 @@ param(
     [int]$Warmup = 10000000,
     [int]$SlowInstructions = 200003,
     [int]$ColdInstructions = 20003,
-    [ValidateSet('warm', 'cold', 'all')][string]$Phase = 'all'
+    [ValidateSet('warm', 'cold', 'all')][string]$Phase = 'all',
+    [string[]]$Workload
 )
 
 $ErrorActionPreference = 'Stop'
@@ -25,7 +26,17 @@ if ($Phase -ne 'cold') {
     $groups += @{ phase = 'warm'; count = $SlowInstructions; workloads = $slow }
 }
 if ($Phase -ne 'warm') {
-    $groups += @{ phase = 'cold'; count = $ColdInstructions; workloads = @('cache-misses') + $fast + $slow }
+    $groups += @{ phase = 'cold'; count = 256; workloads = @('cache-misses') }
+    $groups += @{ phase = 'cold'; count = $ColdInstructions; workloads = $fast + $slow }
+}
+if ($Workload) {
+    foreach ($group in $groups) {
+        $group.workloads = @($group.workloads | Where-Object { $_ -in $Workload })
+    }
+    $groups = @($groups | Where-Object { $_.workloads.Count })
+    if (!$groups -or @($Workload | Where-Object { $_ -notin $groups.workloads }).Count) {
+        throw "The requested workload list contains an unknown workload or phase."
+    }
 }
 
 function Measure-Workloads($Dll, $Backend, $Group) {
@@ -40,14 +51,12 @@ if ((Test-Path -LiteralPath $Output) -or (Test-Path -LiteralPath "$Output.json")
     throw "Choose a new output path."
 }
 
-$runtime = & dotnet --info | Out-String
 $cpu = (Get-CimInstance Win32_Processor).Name
 $os = Get-CimInstance Win32_OperatingSystem
 $hashes = [ordered]@{}
 foreach ($build in $builds.Keys) {
     $dll = $builds[$build]
     $hashes[$build] = @{
-        path = $dll
         benchmark_sha256 = (Get-FileHash -LiteralPath $dll).Hash
         core_sha256 = (Get-FileHash -LiteralPath (Join-Path (Split-Path $dll) 'Copper68k.dll')).Hash
     }
@@ -56,7 +65,9 @@ $metadata = @{
     cpu = $cpu
     os = "$($os.Caption) $($os.Version)"
     power_plan = (& powercfg /getactivescheme | Out-String).Trim()
-    dotnet = $runtime.Trim()
+    dotnet_sdk = (& dotnet --version).Trim()
+    dotnet_core_runtimes = @(& dotnet --list-runtimes | Where-Object { $_ -like 'Microsoft.NETCore.App *' })
+    processor_affinity = '0x{0:X}' -f (Get-Process -Id $PID).ProcessorAffinity.ToInt64()
     source_head = (& git rev-parse HEAD).Trim()
     builds = $hashes
     trials = $Trials

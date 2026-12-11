@@ -61,7 +61,8 @@ internal static class JitStudy
         Console.WriteLine("workload,backend,phase,instructions,seconds,guest_mips,ns_per_instruction,cycles,cycles_per_second," +
             "allocated_bytes,allocated_bytes_per_second,compile_ms,worker_compile_bytes,compiled_traces," +
             "warming_compiled_traces,fallback_instructions,pure_instructions,bus_instructions,bound_lap_instructions," +
-            "invalidations,state_sha256,memory_sha256");
+            "invalidations,state_sha256,memory_sha256,fallback_percent,async_requests,failed_worker_compiles," +
+            "gen0_collections,gen1_collections,gen2_collections,gc_pause_ms");
         foreach (var workload in Workloads.Where(workload => names.Length == 0 || names.Contains(workload.Name)))
             Measure(workload, backend, phase, instructions, warmup);
     }
@@ -109,18 +110,27 @@ internal static class JitStudy
             SetupState(cpu.State, workload);
         }
 
+        var gen0 = GC.CollectionCount(0);
+        var gen1 = GC.CollectionCount(1);
+        var gen2 = GC.CollectionCount(2);
+        var paused = GC.GetTotalPauseDuration();
         var beforeBytes = GC.GetAllocatedBytesForCurrentThread();
         var start = Stopwatch.GetTimestamp();
         Execute(batch, bus, workload, instructions);
         var elapsed = Stopwatch.GetElapsedTime(start).TotalSeconds;
         var allocated = GC.GetAllocatedBytesForCurrentThread() - beforeBytes;
+        var pausedMilliseconds = (GC.GetTotalPauseDuration() - paused).TotalMilliseconds;
+        gen0 = GC.CollectionCount(0) - gen0;
+        gen1 = GC.CollectionCount(1) - gen1;
+        gen2 = GC.CollectionCount(2) - gen2;
         var counters = jit?.Counters ?? default;
         var statistics = jit?.GetJitStatistics() ?? default;
         var state = cpu.State;
         var registers = state.D.Concat(state.A).Concat(
             [state.ProgramCounter, state.StatusRegister, state.LastOpcode, state.LastInstructionProgramCounter,
              state.UserStackPointer, state.SupervisorStackPointer, state.MasterStackPointer, state.CacheControlRegister,
-             state.VectorBaseRegister, state.SourceFunctionCode, state.DestinationFunctionCode,
+             state.CacheAddressRegister, state.VectorBaseRegister, state.SourceFunctionCode, state.DestinationFunctionCode,
+             unchecked((uint)state.LastExceptionVector),
              state.Stopped ? 1u : 0u, state.Halted ? 1u : 0u]).ToArray();
         var stateHash = Convert.ToHexString(SHA256.HashData(MemoryMarshal.AsBytes(registers.AsSpan())));
         var memoryHash = Convert.ToHexString(SHA256.HashData(bus.CaptureSnapshot().Memory));
@@ -129,7 +139,9 @@ internal static class JitStudy
             $"{counters.SynchronousCompileMilliseconds + counters.AsyncWorkerCompileMilliseconds}," +
             $"{counters.AsyncWorkerCompileAllocatedBytes},{statistics.CompiledTraces},{warmingCompiled}," +
             $"{statistics.FallbackInstructions},{counters.PureTraceBatchInstructions},{counters.V2BusAccessBatchInstructions}," +
-            $"{counters.V2BoundLapInstructions},{statistics.Invalidations},{stateHash},{memoryHash}");
+            $"{counters.V2BoundLapInstructions},{statistics.Invalidations},{stateHash},{memoryHash}," +
+            $"{statistics.FallbackInstructions * 100.0 / instructions:F4},{counters.AsyncRequestsQueued}," +
+            $"{counters.AsyncWorkerCompilesFailed},{gen0},{gen1},{gen2},{pausedMilliseconds:F4}");
     }
 
     private static void SetupState(M68kCpuState state, Workload workload)

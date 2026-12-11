@@ -13,6 +13,8 @@ from unicorn import Uc, UC_ARCH_M68K, UC_MODE_BIG_ENDIAN
 from unicorn.m68k_const import (UC_CPU_M68K_M68040, UC_M68K_REG_PC,
                                 UC_M68K_REG_D0, UC_M68K_REG_D1)
 
+from qemu_m68k import sample as qemu_sample
+
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 MUSASHI = "313ebf1bd9f4d0d93341eb5ce21fd8a119e9dbdd"
@@ -63,11 +65,13 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("musashi", type=pathlib.Path)
     parser.add_argument("output", type=pathlib.Path)
+    parser.add_argument("--qemu", type=pathlib.Path, help="Optional qemu-system-m68k executable")
     args = parser.parse_args()
     dll = ROOT / "Copper68k.Benchmarks/bin/Release/net11.0/Copper68k.Benchmarks.dll"
     with tempfile.TemporaryDirectory() as temp:
         tmp = pathlib.Path(temp)
         exe = build(args.musashi.resolve(), tmp)
+        engines = ENGINES + (["QEMU-TCG-system"] if args.qemu else [])
         rows = []
         for trial in range(7):
             for workload in (["register", "ram"] if trial % 2 == 0 else ["ram", "register"]):
@@ -75,9 +79,12 @@ def main():
                 image = program(memory)
                 file = tmp / "guest.bin"
                 file.write_bytes(image)
-                for engine in ENGINES[trial % 4:] + ENGINES[:trial % 4]:
+                start = trial % len(engines)
+                for engine in engines[start:] + engines[:start]:
                     if engine == "Unicorn":
                         seconds, *state = unicorn_sample(image)
+                    elif engine == "QEMU-TCG-system":
+                        seconds, *state = qemu_sample(args.qemu.resolve(), file)
                     else:
                         cmd = ([exe, file] if engine == "Musashi" else
                                ["dotnet", dll, "--compare-image", file, engine, str(COUNT)])
