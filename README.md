@@ -8,7 +8,8 @@ CopperScreen use the same `Copper68k` NuGet package.
 [Project homepage](https://ilehtoranta.github.io/Copper68k/) · [MC68040 benchmarks against Musashi and Unicorn](benchmarks/comparison/)
 
 This repository preserves the CPU development history from CopperMod. See the
-[1.5.34 release notes](docs/RELEASE_1.5.34.md) for the first standalone release.
+[1.5.35 release notes](docs/RELEASE_1.5.35.md) and the
+[first standalone release notes](docs/RELEASE_1.5.34.md).
 
 ## Install from NuGet
 

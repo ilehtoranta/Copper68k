@@ -2,6 +2,15 @@
 
 Standalone source: https://github.com/ilehtoranta/Copper68k
 
+## Standalone release 1.5.35
+
+- MC68010 immediate `MOVE.L` through `An` refills the successor after both
+  destination writes.
+- MC68000 long `MOVE` retains operand-phase interrupt sampling during a waited
+  low-word store and samples at the last denied bus slot.
+- MC68040 translated interpreter dispatch, quick long arithmetic, and
+  identity-mapped transparent translation reads use faster paths.
+
 ## Standalone release 1.5.34
 
 This is the first package built from the standalone Copper68k repository.
