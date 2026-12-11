@@ -62,4 +62,12 @@ The original raw traces are retained in the task workspace under `work/interpret
 
 The new differential tests cover all eight quick-immediate encodings and all eight data/address registers, including zero, signed overflow and unsigned wraparound inputs. They compare execution prefixes of one through six instructions across 68020, 68030 and 68040 profiles with instruction caches enabled and disabled. This checks registers, flags, memory, final timing records, per-instruction cycle boundaries, native cycles, fetch counts and instruction-frequency recording. Additional cases check profile wait states, a cycle-budget stop and writes that change the next opcode.
 
-Full CPU-suite and synthetic-report validation results are recorded after completion.
+Validation on the integrated revision passed:
+
+- Release solution build for .NET 10 and .NET 11.
+- Full CPU suite: 7,368 passed, zero failed, 109 optional/deferred skips, in 31 minutes 14 seconds. Skipped tests remain unavailable coverage.
+- Accepted synthetic semantic gate: 86,663,530 required logical cases.
+- All 32 focused fast-path tests, including 2,304 comparisons of instruction prefixes and the added wait-state/code-mutation cases.
+- Package-content validation and public API compatibility against published Copper68k 1.5.33.
+
+The full test log, TRX and generated reports are retained in the task workspace. Software regression and differential checks preserve the existing qualification scope and its deferred areas.
