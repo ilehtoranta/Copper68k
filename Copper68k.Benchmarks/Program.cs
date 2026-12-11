@@ -1586,9 +1586,9 @@ internal sealed class BenchmarkBus :
     private readonly byte[] _memory;
     private readonly uint[] _codePageGenerations;
     private readonly uint[][] _fixedPlanRunWindowGenerations;
-    private readonly uint? _privateStackTop;
+    private readonly uint? _privateRamStart;
 
-    public BenchmarkBus(int memorySize, uint? privateStackTop = null)
+    public BenchmarkBus(int memorySize, uint? privateRamStart = null)
     {
         if (memorySize <= 0 || (memorySize & (memorySize - 1)) != 0)
         {
@@ -1596,7 +1596,7 @@ internal sealed class BenchmarkBus :
         }
 
         _memory = new byte[memorySize];
-        _privateStackTop = privateStackTop;
+        _privateRamStart = privateRamStart;
         _codePageGenerations = new uint[Math.Max(1, memorySize >> CodeGenerationPageShift)];
         _fixedPlanRunWindowGenerations = Enumerable.Range(
                 0,
@@ -1844,7 +1844,7 @@ internal sealed class BenchmarkBus :
     public bool IsJitReadOnlyCodeAddress(uint physicalAddress, int byteCount, M68kBusAccessKind accessKind)
     {
         _ = accessKind;
-        return !_privateStackTop.HasValue && IsRangeMapped(physicalAddress, byteCount);
+        return !_privateRamStart.HasValue && IsRangeMapped(physicalAddress, byteCount);
     }
 
     public ushort ReadJitCodeWord(uint physicalAddress)
@@ -1951,12 +1951,12 @@ internal sealed class BenchmarkBus :
         return TryGetJitMemory(physicalAddress, byteCount, out memory, out offset);
     }
 
-    public bool CanBindUnwatchedFastRam => _privateStackTop.HasValue;
+    public bool CanBindUnwatchedFastRam => _privateRamStart.HasValue;
 
     public bool TryGetJitUnwatchedFastRam(uint physicalAddress, int byteCount, out byte[] memory, out int offset)
     {
-        if (_privateStackTop is uint top && physicalAddress >= top - 4096 &&
-            (ulong)physicalAddress + (uint)byteCount <= top)
+        if (_privateRamStart is uint start && physicalAddress >= start &&
+            (ulong)physicalAddress + (uint)byteCount <= (ulong)start - (uint)Normalize(start) + (uint)_memory.Length)
             return TryGetJitMemory(physicalAddress, byteCount, out memory, out offset);
 
         memory = [];

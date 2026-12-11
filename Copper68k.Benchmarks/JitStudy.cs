@@ -68,7 +68,7 @@ internal static class JitStudy
 
     private static void Measure(Workload workload, string backend, string phase, int instructions, int warmup)
     {
-        var bus = new BenchmarkBus(MemorySize, privateStackTop: Stack);
+        var bus = new BenchmarkBus(MemorySize, privateRamStart: Data);
         for (var i = 0; i < workload.Words.Length; i++)
             bus.WriteWordValue(Entry + (uint)(2 * i), workload.Words[i]);
         for (var i = 0u; i < 0x1_0000; i += 4)

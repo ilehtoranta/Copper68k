@@ -6,6 +6,75 @@ namespace Copper68k.Tests;
 public sealed class M68040AcceleratedMovemTests
 {
     [Theory]
+    [InlineData(true, false, false)]
+    [InlineData(false, false, false)]
+    [InlineData(true, true, false)]
+    [InlineData(true, false, true)]
+    public void MovemStorePublishesOnlyAValidatedPrivateRange(bool privateRam, bool misaligned, bool rejectSecond)
+    {
+        const uint code = MovemBus.Code;
+        const uint destination = WritableMovemBus.Destination;
+        const uint handler = 0x1000;
+        uint address = destination + (misaligned ? 2u : 0u);
+        var bus = new WritableMovemBus { PrivateRam = privateRam };
+        bus.Initialize(code, 0x48D0, 2);      // MOVEM.L D0/D2/A0,(A0)
+        bus.Initialize(code + 2, 0x0105, 2);
+        bus.Initialize(code + 4, 0x60FA, 2);  // BRA.S code
+        bus.Initialize(8, handler, 4);
+        bus.Initialize(handler, 0x4E73, 2);
+        using var jit = M68kJitCore.CreateM68040ForTesting(bus, enableV2: true);
+        jit.Reset(code, 0x7800);
+        jit.State.CacheControlRegister = 0x8000;
+        jit.State.A[0] = destination;
+        var boundary = new Boundary();
+        Assert.Equal(300, jit.ExecuteInstructions(300, 10000, boundary));
+        Assert.True(jit.GetJitStatistics().CompiledInstructions > 0);
+
+        jit.ResetForBenchmark(code, 0x7800);
+        jit.State.CacheControlRegister = 0x8000;
+        jit.State.StatusRegister = 0x271A;
+        jit.State.D[0] = 0x12345678;
+        jit.State.D[2] = 0x89ABCDEF;
+        jit.State.A[0] = address;
+        for (var i = 0u; i < 16; i += 4)
+            bus.Initialize(destination + i, 0, 4);
+        bus.Publications.Clear();
+        bus.Accesses.Clear();
+        if (rejectSecond)
+            bus.Deny(address + 4, 4, M68kBusAccessKind.CpuDataWrite);
+
+        Assert.Equal(1, jit.ExecuteInstructions(400, 1, boundary));
+        Assert.True(jit.Counters.V2TraceHits > 0);
+        Assert.Equal(0x12345678u, bus.Peek(address, 4));
+        if (rejectSecond)
+        {
+            Assert.Empty(bus.Publications);
+            Assert.Equal(2, jit.State.LastExceptionVector);
+            Assert.Equal(handler, jit.State.ProgramCounter);
+            Assert.Equal(0u, bus.Peek(address + 4, 4));
+            Assert.Equal(0u, bus.Peek(address + 8, 4));
+            return;
+        }
+
+        Assert.Equal(0x89ABCDEFu, bus.Peek(address + 4, 4));
+        Assert.Equal(address, bus.Peek(address + 8, 4));
+        Assert.Equal(address, jit.State.A[0]);
+        Assert.Equal(code + 4, jit.State.ProgramCounter);
+        Assert.Equal(0x271A, jit.State.StatusRegister);
+        Assert.Equal(1, jit.State.Cycles);
+        if (privateRam && !misaligned)
+        {
+            Assert.Equal((destination, 12), Assert.Single(bus.Publications));
+            Assert.DoesNotContain(bus.Accesses, access => access.Write);
+        }
+        else
+        {
+            Assert.Empty(bus.Publications);
+            Assert.Contains(bus.Accesses, access => access.Write);
+        }
+    }
+
+    [Theory]
     [InlineData(true, 0)]
     [InlineData(false, 0)]
     [InlineData(true, 1)]
@@ -319,7 +388,14 @@ public sealed class M68040AcceleratedMovemTests
             return false;
         }
 
-        public void CompleteJitZeroWaitWrite(uint address, int count) { }
+        public virtual bool TryGetJitUnwatchedFastRam(uint address, int count, out byte[] memory, out int offset)
+        {
+            memory = [];
+            offset = 0;
+            return false;
+        }
+
+        public virtual void CompleteJitZeroWaitWrite(uint address, int count) { }
     }
 
     private class StableMovemBus(uint operand = MovemBus.Source) : MovemBus(0, operand), IM68kStablePhysicalAddressMap
@@ -336,6 +412,28 @@ public sealed class M68040AcceleratedMovemTests
         public bool IsCpuPhysicalAddressMapped(uint address, int count, M68kBusAccessKind kind)
             => _denied is not { } denied || kind != denied.Kind || unchecked(denied.Address - address) >= (uint)count ||
                 (count != denied.Width && count < 256);
+    }
+
+    private sealed class WritableMovemBus : StableMovemBus
+    {
+        internal const uint Destination = Source + 0x100;
+        private readonly byte[] _private = new byte[12];
+        internal readonly List<(uint Address, int Count)> Publications = [];
+        internal bool PrivateRam { get; set; }
+
+        public override bool TryGetJitUnwatchedFastRam(uint address, int count, out byte[] memory, out int offset)
+        {
+            memory = _private;
+            offset = 0;
+            return PrivateRam && address == Destination && count == _private.Length;
+        }
+
+        public override void CompleteJitZeroWaitWrite(uint address, int count)
+        {
+            Publications.Add((address, count));
+            for (var i = 0; i < count; i++)
+                Initialize(address + (uint)i, _private[i], 1);
+        }
     }
 
     private sealed class Move16Bus : StableMovemBus, IM68kBus, IM68kJitDirectRamBus
