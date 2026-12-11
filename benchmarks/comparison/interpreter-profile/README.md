@@ -1,13 +1,13 @@
 # MC68040 interpreter profiling and optimization
 
-Measured on 11 December 2026 on an Intel Core i9-13950HX, Windows 11 Enterprise x64 build 26200, Corporate Balanced power plan, .NET SDK 11.0.101 and runtime 11.0.1. Scheduling was managed by Windows. The baseline uses the CPU sources at `aaefcfb537bf7e3305e1f0310968333e004b0eed` and the comparison entry point introduced in PR #3.
+Measured on 11 December 2026 on an Intel Core i9-13950HX, Windows 11 Enterprise x64 build 26200, Corporate Balanced power plan, .NET SDK 11.0.101 and runtime 11.0.1. Scheduling was managed by Windows. The paired throughput baseline is `ce0f202afba51ac79f34a7aa2e288ad9ccd62b10`, including the comparison entry point from PR #3 and the concurrent MC68040 bus/timing changes. The optimized source is `cef853cfff47a18324000e9f99e3972d03f5467e`.
 
 ## Result
 
 | Published guest workload | Baseline median guest MIPS | Optimized median guest MIPS | Speedup |
 | --- | ---: | ---: | ---: |
-| Register increment loop | 24.848 | 55.526 | 2.23× |
-| RAM increment loop | 18.136 | 37.317 | 2.06× |
+| Register increment loop | 25.207 | 54.747 | 2.17× |
+| RAM increment loop | 18.023 | 37.381 | 2.07× |
 
 The [28 individual measurements](throughput.csv) alternate baseline and candidate order over seven trials per workload. Both builds run the same 60,000,005-instruction images as the [comparison with established alternatives](../README.md). Each sample has its own process and a full untimed execution before measurement. Every sample checks the final PC, D0, D1 and RAM accumulator. Guest image hashes and the exact measured core DLL hashes are included in the CSV.
 
@@ -15,7 +15,7 @@ These are same-host hot-loop throughput measurements. The original published com
 
 ## Profile
 
-The Windows `dotnet-trace` tool, version 9.0.661903, collected `dotnet-sampled-thread-time` stacks. Each profile executes the same guest workload with the loop count extended to 200,000,000 iterations, for 600,000,005 guest instructions per pass. The trace spans process startup, the untimed pass and the timed pass. The sampling reports are separate from the uninstrumented throughput measurements above.
+The Windows `dotnet-trace` tool, version 9.0.661903, collected `dotnet-sampled-thread-time` stacks. The captures investigated the original published CPU sources at `aaefcfb537bf7e3305e1f0310968333e004b0eed` and this arithmetic optimization before integration of the concurrent MC68040 bus/timing changes. Each profile executes the same guest workload with the loop count extended to 200,000,000 iterations, for 600,000,005 guest instructions per pass. The trace spans process startup, the untimed pass and the timed pass. The sampling reports are separate from the final uninstrumented throughput measurements above.
 
 | Exclusive sampled share before the change | Register | RAM |
 | --- | ---: | ---: |
@@ -36,7 +36,7 @@ The four full top-function reports are [register baseline](register-before-top.t
 Use the Python environment described in the [comparison instructions](../README.md). From the candidate repository root, build the comparison entry point from PR #3 in a separate baseline checkout and build this change:
 
 ```powershell
-git worktree add ../interpreter-baseline b7dd36593e4c80c240e4ddfa235e068d101c102c
+git worktree add ../interpreter-baseline ce0f202afba51ac79f34a7aa2e288ad9ccd62b10
 dotnet build ../interpreter-baseline/Copper68k.Benchmarks -c Release
 dotnet build Copper68k.Benchmarks -c Release
 python benchmarks/comparison/compare_interpreters.py ../interpreter-baseline/Copper68k.Benchmarks/bin/Release/net11.0/Copper68k.Benchmarks.dll Copper68k.Benchmarks/bin/Release/net11.0/Copper68k.Benchmarks.dll comparison-local.csv
