@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Copper68k · Motorola 68k CPU emulator and MC68040 JIT for .NET</title>
+  <meta name="description" content="Embed a Motorola 68000-family CPU in C# and .NET. Explore the host bus API and compare MC68040 throughput with Musashi and Unicorn.">
+  <link rel="canonical" href="https://ilehtoranta.github.io/Copper68k/">
+  <link rel="icon" href="copper68k.svg" type="image/svg+xml"><link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><a class="brand" href="./"><img src="copper68k.svg" width="32" height="32" alt="">Copper68k</a>
+<nav aria-label="Project"><a href="#integration">Integration</a><a href="#benchmarks">Benchmarks</a><a href="https://github.com/ilehtoranta/Copper68k">GitHub</a></nav></header>
+<main>
+<section class="hero"><div><h1>Copper68k</h1>
+<p class="lead">A Motorola 68k CPU emulator for C# and .NET, with cycle-aware interpreters and an opt-in MC68040 JIT compiler.</p>
+<div class="actions"><a class="button" href="https://github.com/ilehtoranta/Copper68k/blob/main/Copper68k/README.md#quick-start">Quick start</a><a href="https://www.nuget.org/packages/Copper68k">Get the NuGet package</a></div>
+</div><img src="copper68k.svg" width="256" alt="" style="height:auto"></section>
+
+<section id="integration"><h2>Embed the CPU</h2>
+<p><code>dotnet add package Copper68k</code></p>
+<p>Your host supplies memory and devices through a bus interface. Choose an interpreter for the MC68000, MC68010, 68EC020, MC68020, MC68030, MC68040 or MC68060. For MC68040 dynamic recompilation, the bus also identifies executable memory and signals code changes.</p>
+<p><a href="https://github.com/ilehtoranta/Copper68k/blob/main/Copper68k/README.md#mc68040-jit">Configure the JIT</a> · <a href="https://github.com/ilehtoranta/Copper68k/blob/main/docs/COPPER68K_REFERENCE_QUALIFICATION.md">CPU qualification record</a></p>
+<p class="details">Used by <a href="https://github.com/ilehtoranta/CopperMod">CopperMod</a> for music replay and <a href="https://github.com/ilehtoranta/CopperScreen">CopperScreen</a> for Amiga emulation.</p></section>
+
+<section id="benchmarks"><h2>MC68040 benchmarks</h2>
+<p>How much does the destination of an add instruction matter? Each engine executes the same three-instruction loop 20 million times, incrementing either a data register or a long word in RAM.</p>
+<table><caption>Median throughput · million guest instructions per second</caption>
+<thead><tr><th scope="col">Engine</th><th scope="col">Register</th><th scope="col">RAM</th></tr></thead>
+<tbody><tr><th scope="row">Copper68k interpreter</th><td>24.6</td><td>17.4</td></tr>
+<tr><th scope="row">Copper68k JIT</th><td>536.9</td><td>276.2</td></tr>
+<tr><th scope="row">Musashi</th><td>197.5</td><td>173.0</td></tr>
+<tr><th scope="row">Unicorn</th><td>1,757.6</td><td>88.4</td></tr></tbody></table>
+<p class="details">11 December 2026 · Core i9-13950HX · Windows 11 x64 · Seven trials per cell after warm-up. Higher values indicate greater throughput.</p>
+<p>Unicorn led the register loop. Copper68k’s JIT led the RAM loop, which repeatedly updates one address on a flat bus. These timings describe hot integer code on this host. Device emulation, cold starts and timing accuracy need separate measurements.</p>
+<div class="actions"><a href="https://github.com/ilehtoranta/Copper68k/tree/4f75aa83b55f26400d1368ee16a87a4ece1bf8c5/benchmarks/comparison">Method and reproduction steps</a><a href="results.csv" download>Download all 56 samples (CSV)</a></div></section>
+</main><footer><a href="https://github.com/ilehtoranta/Copper68k/blob/main/LICENSE">MIT license</a> · <a href="https://github.com/ilehtoranta/Copper68k/issues">Report an issue</a></footer>
+</body></html>
