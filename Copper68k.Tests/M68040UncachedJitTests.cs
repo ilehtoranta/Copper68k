@@ -269,6 +269,53 @@ public sealed class M68040UncachedJitTests
     }
 
     [Theory]
+    [InlineData(true, 0x6602, 0x112200FFu, 0x2700)]
+    [InlineData(true, 0x6702, 0x112200FFu, 0x2700)]
+    [InlineData(false, 0x6602, 0x11220000u, 0x2704)]
+    [InlineData(false, 0x6702, 0x11220000u, 0x2700)]
+    [InlineData(true, 0x6602, 0x1122007Fu, 0x2704)]
+    [InlineData(true, 0x6702, 0x1122007Fu, 0x2704)]
+    public void CompiledZeroBranchesPreservePartialResultsAndFlagsAtCycleExits(
+        bool pending, ushort branch, uint initialD0, ushort status)
+    {
+        const uint code = 0x00500000;
+        const uint stack = 0x00700000;
+        var bus = new WritableCodeBus();
+        ushort[] words = [pending ? (ushort)0x5200 : (ushort)0x4E71, branch, 0x7201, 0x7402, 0x4E71];
+        var instructions = new M68kDecodedInstruction[words.Length];
+        for (var index = 0; index < words.Length; index++)
+        {
+            var pc = code + (uint)(index * 2);
+            bus.Initialize(pc, words[index], 2);
+            Assert.True(M68kDecoder.TryDecode(bus, pc, out instructions[index], out _, M68kJitCpuModel.M68040));
+        }
+
+        var trace = CompileV2ForTest(code, instructions, "Tier3", pureCpu: true);
+        using var compiled = M68kJitCore.CreateM68040ForTesting(bus, enableV2: true);
+        using var reference = M68kJitCore.CreateM68040ForTesting(bus, enableV2: false);
+        var boundary = new Boundary();
+        for (var deadline = 1L; deadline <= 4; deadline++)
+        {
+            foreach (var cpu in new[] { compiled, reference })
+            {
+                cpu.Reset(code, stack);
+                cpu.State.D[0] = initialD0;
+                cpu.State.D[1] = 0x92;
+                cpu.State.StatusRegister = status;
+            }
+
+            var expected = reference.ExecuteInstructions(8, deadline, boundary);
+            Assert.Equal(expected, (int)trace.DynamicInvoke(compiled, 8, deadline, boundary)!);
+            Assert.Equal(reference.State.D, compiled.State.D);
+            Assert.Equal(reference.State.A, compiled.State.A);
+            Assert.Equal(reference.State.StatusRegister, compiled.State.StatusRegister);
+            Assert.Equal(reference.State.ProgramCounter, compiled.State.ProgramCounter);
+            Assert.Equal(reference.State.LastOpcode, compiled.State.LastOpcode);
+            Assert.Equal(reference.State.Cycles, compiled.State.Cycles);
+        }
+    }
+
+    [Theory]
     [InlineData("Tier1", false, 0xE188, 0u)]  // LSL.L #8,D0
     [InlineData("Tier3", true, 0xE1A8, 0u)]   // LSL.L D0,D0 with zero count
     [InlineData("Tier3", false, 0xE1A8, 40u)]

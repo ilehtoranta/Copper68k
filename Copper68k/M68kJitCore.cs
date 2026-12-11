@@ -240,6 +240,8 @@ namespace Copper68k
         private static readonly MethodInfo CheckV2ConditionFromPendingFlagsMethod =
             typeof(M68kJitCore).GetMethod(nameof(CheckV2ConditionFromPendingFlags), BindingFlags.Instance | BindingFlags.NonPublic) ??
             throw new MissingMethodException(typeof(M68kJitCore).FullName, nameof(CheckV2ConditionFromPendingFlags));
+        private static readonly MethodInfo CheckV2ZeroConditionMethod = GetInstanceMethod(nameof(CheckV2ZeroCondition));
+        private static readonly MethodInfo RecordV2BranchFlagCheckMethod = GetInstanceMethod(nameof(RecordV2BranchFlagCheck));
         private static readonly MethodInfo ShiftV2RegisterMethod =
             typeof(M68kIntegerSemantics).GetMethod(
                 nameof(M68kIntegerSemantics.ShiftRegister),
@@ -11034,6 +11036,28 @@ namespace Copper68k
             return M68kIntegerSemantics.EvaluateCondition(c, z, n, v, condition);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private bool CheckV2ZeroCondition(int status, int kind, uint result, int size)
+        {
+            if (kind == (int)V2PendingFlags.None)
+            {
+                _counters.V2BranchStatusFlagChecks++;
+                return (status & M68kCpuState.Zero) != 0;
+            }
+
+            _counters.V2BranchPendingFlagChecks++;
+            return (result & M68kCpuState.Mask((M68kOperandSize)size)) == 0;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void RecordV2BranchFlagCheck(int kind)
+        {
+            if (kind == (int)V2PendingFlags.None)
+                _counters.V2BranchStatusFlagChecks++;
+            else
+                _counters.V2BranchPendingFlagChecks++;
+        }
+
         private static void EmitV2MoveToStatus(
             ILGenerator il,
             V2EmitContext context,
@@ -17616,6 +17640,31 @@ namespace Copper68k
 
             public void EmitCheckCondition(int condition)
             {
+                if (MinimalCycleTiming && condition is 0 or 1)
+                {
+                    _il.Emit(OpCodes.Ldarg_0);
+                    _il.Emit(OpCodes.Ldloc, PendingKind);
+                    _il.Emit(OpCodes.Call, RecordV2BranchFlagCheckMethod);
+                    _il.Emit(condition == 0 ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
+                    return;
+                }
+
+                if (MinimalCycleTiming && condition is 6 or 7)
+                {
+                    _il.Emit(OpCodes.Ldarg_0);
+                    _il.Emit(OpCodes.Ldloc, StatusRegister);
+                    _il.Emit(OpCodes.Ldloc, PendingKind);
+                    _il.Emit(OpCodes.Ldloc, PendingResult);
+                    _il.Emit(OpCodes.Ldloc, PendingSize);
+                    _il.Emit(OpCodes.Call, CheckV2ZeroConditionMethod);
+                    if (condition == 6)
+                    {
+                        _il.Emit(OpCodes.Ldc_I4_0);
+                        _il.Emit(OpCodes.Ceq);
+                    }
+                    return;
+                }
+
                 _il.Emit(OpCodes.Ldarg_0);
                 _il.Emit(OpCodes.Ldloc, StatusRegister);
                 _il.Emit(OpCodes.Ldloc, PendingKind);
