@@ -325,6 +325,35 @@ public sealed class M68000MoveIplTests
     }
 
     [Theory]
+    [InlineData(0x20BC, false)] // MOVE.L #imm,(A0)
+    [InlineData(0x20FC, true)]  // MOVE.L #imm,(A0)+
+    public void M68010ImmediateLongToIndirectRefillsAfterBothDestinationWrites(
+        ushort opcode, bool postincrement)
+    {
+        var bus = new WaitedWriteBus { WriteWait = 0 };
+        bus.Words[0x1000] = 0x6002;
+        bus.Words[0x1004] = opcode;
+        bus.Words[0x1006] = 0x1234;
+        bus.Words[0x1008] = 0xABCD;
+        bus.Words[0x100A] = 0x4E71;
+        bus.Words[0x100C] = 0x4E71;
+        using var cpu = new M68010Interpreter(bus);
+        cpu.Reset(0x1000, 0x3000);
+        cpu.State.A[0] = 0x2000;
+        cpu.State.StatusRegister = M68kCpuState.Supervisor;
+        cpu.ExecuteInstruction();
+        bus.Accesses.Clear();
+
+        cpu.ExecuteInstruction();
+
+        Assert.Equal(new uint[] { 0x1008, 0x100A, 0x2000, 0x2002, 0x100C },
+            bus.Accesses.Select(access => access.Address));
+        Assert.Equal((ushort)0x1234, bus.Words[0x2000]);
+        Assert.Equal((ushort)0xABCD, bus.Words[0x2002]);
+        Assert.Equal(postincrement ? 0x2004u : 0x2000u, cpu.State.A[0]);
+    }
+
+    [Theory]
     [InlineData(0, 0x156B)]
     [InlineData(1, 0x156B)]
     [InlineData(2, 0x156B)]
@@ -375,6 +404,49 @@ public sealed class M68000MoveIplTests
         cpu.ExecuteInstruction();
 
         Assert.True(recognition.HasRecognizedInterrupt(1, pinChange, 0));
+    }
+
+    [Theory]
+    [InlineData(0, 0, 0)]
+    [InlineData(0, 2, 0)]
+    [InlineData(0, 20, 0)]
+    [InlineData(1, 20, 0)]
+    [InlineData(2, 20, 0)]
+    [InlineData(1, 20, 2)]
+    public void IndexedLongToIndirectSamplesIplDuringWaitedLowWrite(
+        int dispatch, int writeWait, int pinDelay)
+    {
+        const uint destination = 0x2000;
+        var bus = new WaitedWriteBus { WaitedAddress = destination + 2, WriteWait = writeWait };
+        bus.Words[0x1000] = 0x6002; // Taken branch fills the opcode queue.
+        bus.Words[0x1004] = 0x2CB0; // MOVE.L (A0,D1.L),(A6)
+        bus.Words[0x1006] = 0x1800;
+        bus.Words[0x1008] = 0x4E71;
+        bus.Words[0x100A] = 0x4E71;
+        bus.Words[0x2104] = 0x017D;
+        bus.Words[0x2106] = 0xBC16;
+        using var cpu = new M68kInterpreter(bus, (M68kOpcodePlanDispatch)dispatch);
+        cpu.Reset(0x1000, 0x3000);
+        cpu.State.A[0] = 0x2100;
+        cpu.State.D[1] = 4;
+        cpu.State.A[6] = destination;
+        cpu.State.StatusRegister = M68kCpuState.Supervisor;
+        cpu.ExecuteInstruction();
+        bus.Accesses.Clear();
+
+        cpu.ExecuteInstruction();
+
+        var highWrite = Assert.Single(bus.Accesses, access => access.Address == destination);
+        var lowWrite = Assert.Single(bus.Accesses, access => access.Address == destination + 2);
+        var refill = Assert.Single(bus.Accesses, access => access.Address == 0x100A);
+        Assert.Equal((ushort)0x017D, bus.Words[destination]);
+        Assert.Equal((ushort)0xBC16, bus.Words[destination + 2]);
+        Assert.Equal(highWrite.Cycle + 4 + writeWait, lowWrite.Cycle);
+        Assert.True(lowWrite.Cycle < refill.Cycle);
+        var sample = writeWait == 0 ? highWrite.Cycle : lowWrite.Cycle - 4;
+        var recognition = (IM68000InterruptRecognition)cpu;
+        Assert.Equal(sample, recognition.LastInterruptSampleCycle);
+        Assert.Equal(pinDelay == 0, recognition.HasRecognizedInterrupt(3, sample + pinDelay, 0));
     }
 
     private sealed class WaitedWriteBus : IM68kBus, IM68000BusCycleTiming
