@@ -28,10 +28,10 @@
 <thead><tr><th scope="col">Engine</th><th scope="col">Register</th><th scope="col">RAM</th></tr></thead>
 <tbody><tr><th scope="row">Copper68k interpreter</th><td>24.6</td><td>17.4</td></tr>
 <tr><th scope="row">Copper68k JIT</th><td>536.9</td><td>276.2</td></tr>
-<tr><th scope="row">Musashi</th><td>197.5</td><td>173.0</td></tr>
-<tr><th scope="row">Unicorn</th><td>1,757.6</td><td>88.4</td></tr></tbody></table>
+<tr><th scope="row">Musashi interpreter</th><td>197.5</td><td>173.0</td></tr>
+<tr><th scope="row">Unicorn JIT</th><td>1,757.6</td><td>88.4</td></tr></tbody></table>
 <p class="details">11 December 2026 · Core i9-13950HX · Windows 11 x64 · Seven trials per cell after warm-up. Higher values indicate greater throughput.</p>
-<p>Unicorn led the register loop. Copper68k’s JIT led the RAM loop, which repeatedly updates one address on a flat bus. These timings describe hot integer code on this host. Device emulation, cold starts and timing accuracy need separate measurements.</p>
+<p>Unicorn uses a QEMU-derived JIT compiler. Musashi interprets guest instructions through generated opcode handlers. Unicorn led the register loop. Copper68k’s JIT led the RAM loop, which repeatedly updates one address on a flat bus. These timings describe hot integer code on this host. Device emulation, cold starts and timing accuracy need separate measurements.</p>
 <div class="actions"><a href="https://github.com/ilehtoranta/Copper68k/tree/4f75aa83b55f26400d1368ee16a87a4ece1bf8c5/benchmarks/comparison">Method and reproduction steps</a><a href="results.csv" download>Download all 56 samples (CSV)</a></div></section>
 </main><footer><a href="https://github.com/ilehtoranta/Copper68k/blob/main/LICENSE">MIT license</a> · <a href="https://github.com/ilehtoranta/Copper68k/issues">Report an issue</a></footer>
 </body></html>
