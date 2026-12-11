@@ -172,6 +172,13 @@ replaced. The .NET 10 smoke run matched the interpreter across all 14
 workloads. The Release package built for .NET 10 and .NET 11, and local
 package-content and API validation against 1.5.33 passed.
 
+The final focused JIT and interrupt run passed 259 tests. GitHub CI ran
+the full Release suite against the submitted CPU and test sources, with
+7,390 passes, zero failures and 109 skips. The accepted synthetic validator
+verified 86,663,530 logical cases. CI also passed package-content and API
+validation. Later commits update the benchmark driver, data and documentation.
+[Hosted verification run](https://github.com/ilehtoranta/Copper68k/actions/runs/48825237751).
+
 ## Remaining work
 
 Use consumer-scale traces to determine whether short-call dispatch, guarded
