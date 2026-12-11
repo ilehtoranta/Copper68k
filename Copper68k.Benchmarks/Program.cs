@@ -9,6 +9,12 @@ using CopperFloat;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
 
+if (args is ["--jit-study", .. var studyArgs])
+{
+    JitStudy.Run(studyArgs);
+    return;
+}
+
 if (args is ["--compare-image", var file, var backendName, var budget])
 {
     var bytes = File.ReadAllBytes(file);
@@ -1580,8 +1586,9 @@ internal sealed class BenchmarkBus :
     private readonly byte[] _memory;
     private readonly uint[] _codePageGenerations;
     private readonly uint[][] _fixedPlanRunWindowGenerations;
+    private readonly uint? _privateStackTop;
 
-    public BenchmarkBus(int memorySize)
+    public BenchmarkBus(int memorySize, uint? privateStackTop = null)
     {
         if (memorySize <= 0 || (memorySize & (memorySize - 1)) != 0)
         {
@@ -1589,6 +1596,7 @@ internal sealed class BenchmarkBus :
         }
 
         _memory = new byte[memorySize];
+        _privateStackTop = privateStackTop;
         _codePageGenerations = new uint[Math.Max(1, memorySize >> CodeGenerationPageShift)];
         _fixedPlanRunWindowGenerations = Enumerable.Range(
                 0,
@@ -1836,7 +1844,7 @@ internal sealed class BenchmarkBus :
     public bool IsJitReadOnlyCodeAddress(uint physicalAddress, int byteCount, M68kBusAccessKind accessKind)
     {
         _ = accessKind;
-        return IsRangeMapped(physicalAddress, byteCount);
+        return !_privateStackTop.HasValue && IsRangeMapped(physicalAddress, byteCount);
     }
 
     public ushort ReadJitCodeWord(uint physicalAddress)
@@ -1876,7 +1884,7 @@ internal sealed class BenchmarkBus :
         for (var i = 0; i < pages.Length; i++)
         {
             var page = startPage + i;
-            pages[i] = (uint)(page * CodeGenerationPageSize);
+            pages[i] = (physicalRoot & ~(uint)(CodeGenerationPageSize - 1)) + (uint)(i * CodeGenerationPageSize);
             generations[i] = _codePageGenerations[page];
         }
 
@@ -1943,6 +1951,19 @@ internal sealed class BenchmarkBus :
         return TryGetJitMemory(physicalAddress, byteCount, out memory, out offset);
     }
 
+    public bool CanBindUnwatchedFastRam => _privateStackTop.HasValue;
+
+    public bool TryGetJitUnwatchedFastRam(uint physicalAddress, int byteCount, out byte[] memory, out int offset)
+    {
+        if (_privateStackTop is uint top && physicalAddress >= top - 4096 &&
+            (ulong)physicalAddress + (uint)byteCount <= top)
+            return TryGetJitMemory(physicalAddress, byteCount, out memory, out offset);
+
+        memory = [];
+        offset = 0;
+        return false;
+    }
+
     public bool TryGetJitZeroWaitWriteMemory(
         uint physicalAddress,
         int byteCount,
@@ -1956,10 +1977,17 @@ internal sealed class BenchmarkBus :
 
     public bool TryGetJitDirectRamMap(out M68kJitDirectRamMap map)
     {
-        const int bankShift = 20;
+        var bankShift = Math.Min(20, System.Numerics.BitOperations.Log2((uint)_memory.Length));
+        if (bankShift == 0)
+        {
+            map = default;
+            return false;
+        }
         var bankKinds = new byte[1 << (24 - bankShift)];
         var bankOffsets = new int[bankKinds.Length];
         Array.Fill(bankKinds, (byte)M68kJitDirectRamBankKind.RealFast);
+        for (var bank = 0; bank < bankOffsets.Length; bank++)
+            bankOffsets[bank] = Normalize((uint)bank << bankShift);
         map = new M68kJitDirectRamMap(
             bankKinds,
             bankOffsets,
