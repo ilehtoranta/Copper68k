@@ -14435,9 +14435,10 @@ namespace Copper68k
             out int offset,
             out M68kJitDirectRamBankKind kind)
         {
-            var map = _directRamMap;
-            if (_directRamBus == null ||
-                !map.IsValid)
+            // The constructor validates the immutable map before publishing it.
+            ref readonly var map = ref _directRamMap;
+            var bankShift = map.BankShift;
+            if (bankShift == 0)
             {
                 memory = null!;
                 offset = 0;
@@ -14445,10 +14446,9 @@ namespace Copper68k
                 return false;
             }
 
-            var bankShift = map.BankShift;
-            var bankSize = 1 << bankShift;
-            var inBank = (int)(address & (uint)(bankSize - 1));
-            if (inBank > bankSize - byteCount)
+            var bankSize = 1u << bankShift;
+            var inBank = address & (bankSize - 1);
+            if ((ulong)inBank + (uint)byteCount > bankSize)
             {
                 memory = null!;
                 offset = 0;
@@ -14472,7 +14472,7 @@ namespace Copper68k
                 M68kJitDirectRamBankKind.RealFast => map.RealFastMemory,
                 _ => null!
             };
-            offset = map.BankOffsets[bank] + inBank;
+            offset = map.BankOffsets[bank] + (int)inBank;
             return memory != null &&
                 memory.Length >= byteCount &&
                 (uint)offset <= (uint)(memory.Length - byteCount);

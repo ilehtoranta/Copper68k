@@ -195,6 +195,41 @@ public sealed class M68040AcceleratedMovemTests
         Assert.Equal(0u, bus.Peek(destination + 12, 4));
     }
 
+    [Theory]
+    [InlineData(0x1FCu, true)]
+    [InlineData(0x200u, false)]
+    [InlineData(0x10000u, false)]
+    public void CompiledDirectLongReadHonorsBankAndBackingBounds(uint offset, bool direct)
+    {
+        const uint code = MovemBus.Code;
+        const uint value = 0xA1B2C3D4;
+        var address = MovemBus.Source + offset;
+        var bus = new Move16Bus();
+        bus.Initialize(code, 0x2010, 2);      // MOVE.L (A0),D0
+        bus.Initialize(code + 2, 0x60FC, 2);  // BRA.S code
+        if (direct)
+            bus.SeedLong(address, value);
+        else
+            bus.Initialize(address, value, 4);
+
+        using var jit = M68kJitCore.CreateM68040ForTesting(bus, enableV2: true);
+        jit.Reset(code, 0x7800);
+        jit.State.CacheControlRegister = 0x8000;
+        jit.State.A[0] = address;
+        var boundary = new Boundary();
+        Assert.Equal(300, jit.ExecuteInstructions(300, 10000, boundary));
+        jit.ResetForBenchmark(code, 0x7800);
+        jit.State.CacheControlRegister = 0x8000;
+        jit.State.A[0] = address;
+        Assert.Equal(1, jit.ExecuteInstructions(200, 1, boundary));
+        Assert.Equal(1, jit.GetJitStatistics().CompiledInstructions);
+        Assert.Equal(direct ? 1 : 0, jit.Counters.M68040DirectRealFastReads);
+        Assert.Equal(direct ? 0 : 1, jit.Counters.M68040DirectRamReadMisses);
+        Assert.Equal(value, jit.State.D[0]);
+        Assert.Equal(code + 2, jit.State.ProgramCounter);
+        Assert.Equal(1, jit.State.Cycles);
+    }
+
     private sealed class Boundary : IM68kBusAccessTraceBatchBoundary, IM68kPureCpuTraceBatchBoundary
     {
         public bool BeforeInstruction() => true;
