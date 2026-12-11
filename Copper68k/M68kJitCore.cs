@@ -1050,7 +1050,13 @@ namespace Copper68k
                 instructions < maxInstructions &&
                 (!targetCycle.HasValue || State.Cycles < targetCycle.Value))
             {
-                DrainAsyncCompileResults();
+                var translationDispatch = UsesM68040TranslationDispatch;
+                var interpreterOnlyTranslation = translationDispatch && !State.M68040Mmu.CanGuardIdentityAtc;
+                // This mapping cannot run translated compiled loops, and it
+                // queues no new hot roots. Publish completions at slice entry
+                // or when the guest returns to an eligible context.
+                if (!interpreterOnlyTranslation)
+                    DrainAsyncCompileResults();
                 if (State.Stopped)
                 {
                     if (!ExecuteStoppedInstruction(boundary, targetCycle, out var stoppedFastForwardedCycles))
@@ -1068,14 +1074,13 @@ namespace Copper68k
                     continue;
                 }
 
-                var translationDispatch = UsesM68040TranslationDispatch;
                 int traced;
                 try
                 {
                     // Only the Fast RAM loop tier can prove that every access
                     // in the slice is already covered by an identity ATC entry.
                     traced = translationDispatch
-                        ? TryExecuteMappedFastRamLoop(maxInstructions - instructions, targetCycle, boundary)
+                        ? (interpreterOnlyTranslation ? 0 : TryExecuteMappedFastRamLoop(maxInstructions - instructions, targetCycle, boundary))
                         : TryExecuteTrace(maxInstructions - instructions, targetCycle, boundary);
                 }
                 catch (M68040MmuFaultException ex) when (_cpuModel == M68kJitCpuModel.M68040)
@@ -2566,7 +2571,13 @@ namespace Copper68k
             // The 040 max-speed interpreter already publishes the fetched
             // opcode for uncached Fast RAM. Require a different prior PC so
             // a fetch fault cannot make stale instruction metadata look new.
-            var reuseFastRamOpcode = _cpuModel == M68kJitCpuModel.M68040 &&
+            var reuseTranslatedOpcode = translationDispatch &&
+                _fallback is M68040Interpreter &&
+                State.LastInstructionProgramCounter != root &&
+                State.ProgramCounter == root &&
+                State.M68040Mmu.TranslationControl == 0 &&
+                M68020CpuProfile.ClassifyTarget(root) == M68020MemoryTarget.RealFastRam;
+            var reuseFastRamOpcode = reuseTranslatedOpcode || _cpuModel == M68kJitCpuModel.M68040 &&
                 (State.CacheControlRegister & M68040InstructionCacheEnable) == 0 &&
                 State.M68040Mmu.DirectIdentityAccessEnabled &&
                 State.LastInstructionProgramCounter != root &&
