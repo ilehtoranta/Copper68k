@@ -92,8 +92,12 @@ internal static class JitStudy
             if (jit != null)
             {
                 var previous = JitCompilationSnapshot.Capture(jit);
-                for (var chunks = 0; chunks < 20; chunks++)
+                for (var chunks = 0; chunks < 40; chunks++)
                 {
+                    // Bound loops can retire a chunk before the worker gets
+                    // another timeslice. Let pending work finish during warmup.
+                    if (!workload.PatchCode && !jit.AsyncCompilationIdle)
+                        Thread.Sleep(5);
                     Execute(batch, bus, workload, 50_000);
                     var current = JitCompilationSnapshot.Capture(jit);
                     if (current == previous && jit.AsyncCompilationIdle)

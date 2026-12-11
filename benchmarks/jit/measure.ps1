@@ -8,6 +8,8 @@ param(
     [int]$SlowInstructions = 200003,
     [int]$ColdInstructions = 20003,
     [ValidateSet('warm', 'cold', 'all')][string]$Phase = 'all',
+    [ValidateSet('jit', 'interpreter')][string]$Backend = 'jit',
+    [switch]$AboveNormal,
     [string[]]$Workload
 )
 
@@ -40,8 +42,27 @@ if ($Workload) {
 }
 
 function Measure-Workloads($Dll, $Backend, $Group) {
-    $lines = & dotnet $Dll --jit-study $Backend $Group.phase $Group.count $Warmup @($Group.workloads)
-    if ($LASTEXITCODE -ne 0) { throw "Benchmark exited with code $LASTEXITCODE." }
+    $arguments = @($Dll, '--jit-study', $Backend, $Group.phase, $Group.count, $Warmup) + $Group.workloads
+    if ($AboveNormal) {
+        $process = [Diagnostics.Process]::new()
+        try {
+            $process.StartInfo.FileName = (Get-Command dotnet).Source
+            $process.StartInfo.UseShellExecute = $false
+            $process.StartInfo.CreateNoWindow = $true
+            $process.StartInfo.RedirectStandardOutput = $true
+            foreach ($argument in $arguments) { $process.StartInfo.ArgumentList.Add($argument) }
+            if (!$process.Start()) { throw "Could not start dotnet." }
+            $process.PriorityClass = 'AboveNormal'
+            $lines = $process.StandardOutput.ReadToEnd()
+            $process.WaitForExit()
+            if ($process.ExitCode -ne 0) { throw "Benchmark exited with code $($process.ExitCode)." }
+        } finally {
+            $process.Dispose()
+        }
+    } else {
+        $lines = & dotnet @arguments
+        if ($LASTEXITCODE -ne 0) { throw "Benchmark exited with code $LASTEXITCODE." }
+    }
     $rows = @($lines | ConvertFrom-Csv)
     if ($rows.Count -ne $Group.workloads.Count) { throw "Benchmark returned an incomplete group." }
     return $rows
@@ -68,8 +89,10 @@ $metadata = @{
     dotnet_sdk = (& dotnet --version).Trim()
     dotnet_core_runtimes = @(& dotnet --list-runtimes | Where-Object { $_ -like 'Microsoft.NETCore.App *' })
     processor_affinity = '0x{0:X}' -f (Get-Process -Id $PID).ProcessorAffinity.ToInt64()
+    above_normal_priority = [bool]$AboveNormal
     source_head = (& git rev-parse HEAD).Trim()
     builds = $hashes
+    backend = $Backend
     trials = $Trials
     warmup = $Warmup
     groups = $groups
@@ -87,7 +110,7 @@ foreach ($group in $groups) {
         $order = @($builds.Keys)
         if ($trial % 2 -eq 0) { [array]::Reverse($order) }
         foreach ($build in $order) {
-            foreach ($row in (Measure-Workloads $builds[$build] 'jit' $group)) {
+            foreach ($row in (Measure-Workloads $builds[$build] $Backend $group)) {
                 $reference = $expected[$row.workload]
                 if ($row.instructions -ne $reference.instructions -or $row.cycles -ne $reference.cycles -or
                     $row.state_sha256 -ne $reference.state_sha256 -or $row.memory_sha256 -ne $reference.memory_sha256) {
