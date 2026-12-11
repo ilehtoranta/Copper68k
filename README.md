@@ -5,14 +5,13 @@ library written in C# for .NET 10 and .NET 11. It provides cycle-aware
 interpreters and an opt-in MC68040 JIT dynamic recompiler. CopperMod and
 CopperScreen use the same `Copper68k` NuGet package.
 
-This repository is a history-preserving extraction from CopperMod. The current
-`1.5.34-migration.1` source is an **unpublished development candidate** with
-unchanged CPU behavior from 1.5.33. Existing NuGet releases remain immutable.
+This repository preserves the CPU development history from CopperMod. See the
+[1.5.34 release notes](docs/RELEASE_1.5.34.md) for the first standalone release.
 
-## Use the published package
+## Install from NuGet
 
 ```sh
-dotnet add package Copper68k --version 1.5.33
+dotnet add package Copper68k
 ```
 
 See the [integration example and bus contract](Copper68k/README.md#quick-start)
