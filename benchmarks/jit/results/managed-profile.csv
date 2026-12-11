@@ -1,0 +1,150 @@
+capture,function,managed_exclusive_percent,managed_inclusive_percent
+call-return-final.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteV2BusAccessTraceBatchChain(class TraceEntry,int32,int64,class Copper68k.IM68kBusAccessTraceBatchBoundary,int32&,int32&,bool&)",35.16,60.77
+call-return-final.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteInstructions(int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary)",18.02,95.96
+call-return-final.speedscope,"Copper68k!Copper68k.M68kJitCore.TryExecuteV2TraceBatch(class TraceEntry,int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary,bool)",7.60,71.24
+call-return-final.speedscope,Copper68k!Copper68k.M68kJitCore.DrainAsyncCompileResults(),4.91,4.91
+call-return-final.speedscope,"Copper68k!Copper68k.M68kJitCore.TryPushZeroWaitReturn(unsigned int32,unsigned int32)",4.05,5.89
+call-return-final.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_201000(pMT: 00007FF95865CAF8,int32,int64,pMT: 00007FF9586AE840)",3.80,9.69
+call-return-final.speedscope,System.Private.CoreLib.il!System.Collections.Generic.HashSet`1[System.UInt64].FindItemIndex(!0),3.18,3.18
+call-return-final.speedscope,"Copper68k!Copper68k.M68kJitCore.CanUseFastRamLoopAddress(unsigned int32,int32,value class Copper68k.M68kBusAccessKind)",3.11,3.11
+call-return-final.speedscope,"Copper68k!Copper68k.M68kJitCore.ProbeFastRamLoopEntry(unsigned int32,class Copper68k.IM68kBusAccessTraceBatchBoundary)",3.05,3.05
+call-return-final.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_201004(pMT: 00007FF95865CAF8,int32,int64,pMT: 00007FF9586AE840)",3.00,3.00
+call-return-final.speedscope,"Copper68k!Copper68k.M68kJitCore.TryExecuteV2BusAccessTraceBatch(class TraceEntry,int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary,class System.String&,bool&)",2.86,24.99
+call-return-final.speedscope,"Copper68k.Benchmarks!JitStudy.Measure(class Workload,class System.String,class System.String,int32,int32)",2.71,100.00
+call-return-final.speedscope,"Copper68k!dynamicClass.M68kV2Trace_Tier1_201002(pMT: 00007FF95865CAF8,int32,int64,pMT: 00007FF9586AE840)",2.16,3.59
+call-return-final.speedscope,"Copper68k.Benchmarks!BenchmarkBus.IsRangeMapped(unsigned int32,int32)",1.83,1.83
+call-return-final.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteFastShortUnconditionalBranch(unsigned int16),1.78,1.78
+call-return-paired-baseline.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteInstructions(int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary)",25.66,98.52
+call-return-paired-baseline.speedscope,"Copper68k!Copper68k.M68kJitCore.TryExecuteV2TraceBatch(class TraceEntry,int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary,bool)",13.63,54.61
+call-return-paired-baseline.speedscope,Copper68k!Copper68k.M68kJitCore.DrainAsyncCompileResults(),13.49,13.49
+call-return-paired-baseline.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteV2BusAccessTraceBatchChain(class TraceEntry,int32,int64,class Copper68k.IM68kBusAccessTraceBatchBoundary,int32&,int32&,bool&)",12.62,37.84
+call-return-paired-baseline.speedscope,"Copper68k!Copper68k.M68kJitCore.TryPushZeroWaitReturn(unsigned int32,unsigned int32)",5.87,5.87
+call-return-paired-baseline.speedscope,"Copper68k!Copper68k.M68kJitCore.ProbeFastRamLoopEntry(unsigned int32,class Copper68k.IM68kBusAccessTraceBatchBoundary)",5.07,5.07
+call-return-paired-baseline.speedscope,Copper68k!Copper68k.M68kCpuState.GetActiveM68020StackPointer(unsigned int16),4.89,4.89
+call-return-paired-baseline.speedscope,"System.Private.CoreLib.il!System.Collections.Generic.Dictionary`2[System.__Canon,System.Int64].TryInsert(!0,!1,value class System.Collections.Generic.InsertionBehavior)",3.14,3.14
+call-return-paired-baseline.speedscope,System.Private.CoreLib.il!System.Collections.Generic.HashSet`1[System.UInt32].FindItemIndex(!0),2.73,2.73
+call-return-paired-baseline.speedscope,"System.Private.CoreLib.il!System.Collections.Generic.Dictionary`2[System.UInt32,System.__Canon].FindValue(!0)",2.46,2.46
+call-return-paired-baseline.speedscope,Copper68k.Benchmarks!BenchmarkBus.ReadWordValue(unsigned int32),2.31,2.31
+call-return-paired-baseline.speedscope,"Copper68k!Copper68k.M68kJitCore.CompleteV2TraceExecution(class TraceEntry,int32)",1.87,1.87
+call-return-paired-baseline.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_201000(pMT: 00007FF95864CA98,int32,int64,pMT: 00007FF95869E840)",1.69,7.56
+call-return-paired-baseline.speedscope,"Copper68k!Copper68k.M68kJitCore.TryPullZeroWaitReturn(unsigned int32,unsigned int32&)",1.61,1.61
+call-return-paired-baseline.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_201004(pMT: 00007FF95864CA98,int32,int64,pMT: 00007FF95869E840)",1.49,7.99
+conditional-final.speedscope,"Copper68k!dynamicClass.M68kV2Trace_Tier1_201000(pMT: 00007FF95864CAF8,int32,int64,pMT: 00007FF95869E840)",87.18,87.18
+conditional-final.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteInstructions(int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary)",3.56,94.99
+conditional-final.speedscope,"Copper68k!Copper68k.M68kJitCore.TryProbeInstructionAddress(unsigned int32,unsigned int32&)",2.66,2.66
+conditional-final.speedscope,Copper68k!Copper68k.M68020OpcodeDispatchTable.CreateKinds(),2.15,2.15
+conditional-final.speedscope,"Copper68k.Benchmarks!JitStudy.Measure(class Workload,class System.String,class System.String,int32,int32)",0.99,99.38
+conditional-final.speedscope,System.Private.CoreLib.il!System.RuntimeTypeHandle.ConstructName(value class System.TypeNameFormatFlags),0.62,0.62
+conditional-final.speedscope,"Copper68k!Copper68k.M68kJitCore.TryExecuteTrace(int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary,bool)",0.45,86.56
+conditional-final.speedscope,System.Private.CoreLib.il!System.Environment.get_OSVersion(),0.43,0.43
+conditional-final.speedscope,Copper68k!Copper68k.M68kJitCore.InstallAsyncTraceResult(value class M68kJitCompileResult),0.41,0.74
+conditional-final.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.CompleteFastTiming(value class Copper68k.M68kInstructionTimingKey),0.40,0.40
+conditional-final.speedscope,"System.Private.CoreLib.il!System.Runtime.CompilerServices.InitHelpers.CallClassConstructor(void*,void*,class System.Exception*)",0.38,4.02
+conditional-final.speedscope,"Copper68k!Copper68k.M68kJitCore.AsyncTraceResultImprovesExistingTrace(class TraceEntry,class TraceEntry)",0.33,0.33
+conditional-final.speedscope,Copper68k!Copper68k.M68020OpcodeDispatchTable.CreateM68010Kinds(value class Copper68k.M68020OpcodeKind[]),0.25,0.25
+conditional-final.speedscope,"Copper68k!Copper68k.M68kInstructionPlan.CreateFlat(value class Copper68k.M68kInstructionTimingKey,class System.String,int32,value class Copper68k.M68kTimingBarrier)",0.19,0.19
+conditional-paired-baseline.speedscope,"Copper68k!dynamicClass.M68kV2Trace_Tier1_201000(pMT: 00007FF95863CA98,int32,int64,pMT: 00007FF95868E840)",86.50,91.96
+conditional-paired-baseline.speedscope,"Copper68k!Copper68k.M68kJitCore.CheckV2ConditionFromPendingFlags(int32,int32,unsigned int32,unsigned int32,unsigned int32,int32,int32)",5.46,5.46
+conditional-paired-baseline.speedscope,Copper68k!Copper68k.M68020OpcodeDispatchTable.CreateKinds(),1.81,1.81
+conditional-paired-baseline.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.TryExecuteFastInstruction(unsigned int16),1.73,1.73
+conditional-paired-baseline.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteDecodedInstruction(unsigned int16),1.07,2.80
+conditional-paired-baseline.speedscope,"Copper68k.Benchmarks!JitStudy.Measure(class Workload,class System.String,class System.String,int32,int32)",0.72,99.82
+conditional-paired-baseline.speedscope,"System.Private.CoreLib.il!System.Array.Copy(class System.Array,class System.Array,int32)",0.58,0.58
+conditional-paired-baseline.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteInstructions(int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary)",0.39,95.71
+conditional-paired-baseline.speedscope,System.Private.CoreLib.il!System.Collections.Generic.HashSet`1[System.UInt64].Add(!0),0.39,0.39
+conditional-paired-baseline.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.CreateFastKinds(value class Copper68k.M68020OpcodeKind[]),0.38,0.38
+conditional-paired-baseline.speedscope,Copper68k!Copper68k.M68020CpuProfile..cctor(),0.33,0.33
+conditional-paired-baseline.speedscope,Copper68k!Copper68k.M68kTimingFormula.CreateCompatibilityPlan(value class Copper68k.M68kTimingDescriptor),0.27,0.27
+conditional-paired-baseline.speedscope,System.Private.CoreLib.il!System.Collections.Generic.List`1[System.UInt16].Grow(int32),0.18,0.18
+conditional-paired-baseline.speedscope,"System.Private.CoreLib.il!Interop.GetRandomBytes(unsigned int8*,int32)",0.18,0.18
+fallback-final.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteInstructions(int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary)",22.08,98.70
+fallback-final.speedscope,Copper68k!Copper68k.M68kJitCore.DrainAsyncCompileResults(),11.51,13.25
+fallback-final.speedscope,"Copper68k!Copper68k.M68kJitCore.TryExecuteV2TraceBatch(class TraceEntry,int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary,bool)",10.20,24.68
+fallback-final.speedscope,Copper68k!Copper68k.M68kJitCore.ObserveHotRoot(unsigned int32),9.28,12.53
+fallback-final.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.FetchWord(),6.01,6.01
+fallback-final.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteV2PureTraceBatchChain(class TraceEntry,int32,int64,class Copper68k.IM68kInstructionBoundary,class TraceEntry&,bool&)",4.94,13.02
+fallback-final.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteInstructionWithTrace(),3.99,17.00
+fallback-final.speedscope,"Copper68k!Copper68k.M68kJitCore.CompleteV2TraceExecution(class TraceEntry,int32)",3.22,4.43
+fallback-final.speedscope,"System.Private.CoreLib.il!System.Collections.Generic.Dictionary`2[System.UInt32,System.__Canon].FindValue(!0)",3.06,3.06
+fallback-final.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteInstructionBody(),2.51,13.01
+fallback-final.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteInstructionCore(),2.43,19.43
+fallback-final.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteMovec(unsigned int16),2.03,9.57
+fallback-final.speedscope,"Copper68k!Copper68k.M68kJitCore.TryQueueV2BranchPressureTarget(unsigned int32,unsigned int32,int32,bool)",2.00,2.00
+fallback-final.speedscope,"System.Private.CoreLib.il!System.Buffer.BulkMoveWithWriteBarrier(unsigned int8&,unsigned int8&,unsigned int)",1.74,1.74
+fallback-final.speedscope,Copper68k!Copper68k.M68kJitCore.CanQueueAsyncTraceCompilation(unsigned int32),1.71,1.71
+fallback-paired-baseline.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteInstructions(int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary)",12.26,99.08
+fallback-paired-baseline.speedscope,"Copper68k!Copper68k.M68kJitCore.TryExecuteV2TraceBatch(class TraceEntry,int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary,bool)",11.61,23.82
+fallback-paired-baseline.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteInstructionBody(),9.46,27.69
+fallback-paired-baseline.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteMovec(unsigned int16),8.62,13.34
+fallback-paired-baseline.speedscope,Copper68k!Copper68k.M68kJitCore.DrainAsyncCompileResults(),8.04,14.35
+fallback-paired-baseline.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteFallbackInstruction(class Copper68k.IM68kInstructionBoundary,bool)",5.15,44.73
+fallback-paired-baseline.speedscope,Copper68k!Copper68k.M68kJitCore.ObserveHotRoot(unsigned int32),4.93,6.74
+fallback-paired-baseline.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.FetchWord(),4.72,4.72
+fallback-paired-baseline.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteV2PureTraceBatchChain(class TraceEntry,int32,int64,class Copper68k.IM68kInstructionBoundary,class TraceEntry&,bool&)",4.58,12.21
+fallback-paired-baseline.speedscope,"System.Private.CoreLib.il!System.Buffer.BulkMoveWithWriteBarrier(unsigned int8&,unsigned int8&,unsigned int)",4.47,4.47
+fallback-paired-baseline.speedscope,"Copper68k!Copper68k.M68kJitCore.TryQueueV2BranchPressureTarget(unsigned int32,unsigned int32,int32,bool)",3.55,3.55
+fallback-paired-baseline.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteInstructionWithTrace(),3.42,31.12
+fallback-paired-baseline.speedscope,"System.Private.CoreLib.il!System.Collections.Generic.Dictionary`2[System.UInt32,System.__Canon].FindValue(!0)",2.42,2.42
+fallback-paired-baseline.speedscope,"Copper68k!Copper68k.M68kJitCore.CompleteV2TraceExecution(class TraceEntry,int32)",2.21,4.08
+fallback-paired-baseline.speedscope,"Copper68k!Copper68k.M68kJitCore.GetNextV2PromotionTier(class TraceEntry,int32,int32,bool&)",1.88,1.88
+fallback-system-filter.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteInstructions(int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary)",18.31,98.92
+fallback-system-filter.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteV2PureTraceBatchChain(class TraceEntry,int32,int64,class Copper68k.IM68kInstructionBoundary,class TraceEntry&,bool&)",15.31,24.04
+fallback-system-filter.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteFallbackInstruction(class Copper68k.IM68kInstructionBoundary,bool)",8.90,38.80
+fallback-system-filter.speedscope,Copper68k!Copper68k.M68kJitCore.DrainAsyncCompileResults(),8.85,8.85
+fallback-system-filter.speedscope,"Copper68k!Copper68k.M68kJitCore.CompleteV2TraceExecution(class TraceEntry,int32)",6.23,6.48
+fallback-system-filter.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteMovec(unsigned int16),5.39,9.94
+fallback-system-filter.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteInstructionWithTrace(),4.57,21.09
+fallback-system-filter.speedscope,"Copper68k!Copper68k.M68kJitCore.TryReadInstructionWord(unsigned int32,unsigned int16&)",4.45,4.45
+fallback-system-filter.speedscope,"Copper68k!Copper68k.M68kJitCore.TryExecuteV2TraceBatch(class TraceEntry,int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary,bool)",3.57,27.60
+fallback-system-filter.speedscope,"System.Private.CoreLib.il!System.Collections.Generic.Dictionary`2[System.UInt32,System.__Canon].FindValue(!0)",3.10,4.17
+fallback-system-filter.speedscope,Copper68k!Copper68k.M68040Interpreter.ExecuteInstruction(),2.74,25.45
+fallback-system-filter.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.FetchWord(),2.34,3.58
+fallback-system-filter.speedscope,"Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteDispatchedInstruction(unsigned int16,value class Copper68k.M68020OpcodeKind)",2.21,12.16
+fallback-system-filter.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteInstructionBody(),2.05,16.53
+fallback-system-filter.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteInstructionCore(),1.62,22.71
+movem-final.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteMovem(value class Copper68k.M68kDecodedEa,value class Copper68k.M68kOperandSize,unsigned int16,bool,bool)",52.29,60.58
+movem-final.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_201000(pMT: 00007FF95865CAF8,int32,int64,pMT: 00007FF9586AE840)",22.73,88.71
+movem-final.speedscope,"Copper68k.Benchmarks!BenchmarkBus.IsRangeMapped(unsigned int32,int32)",8.29,8.29
+movem-final.speedscope,"Copper68k.Benchmarks!BenchmarkBus.WriteLongValue(unsigned int32,unsigned int32)",6.48,6.48
+movem-final.speedscope,Copper68k!Copper68k.M68kCpuState.SetStatusRegister(unsigned int16),5.40,5.40
+movem-final.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteFastShortUnconditionalBranch(unsigned int16),2.68,2.68
+movem-final.speedscope,Copper68k!Copper68k.M68020OpcodeDispatchTable.CreateKinds(),2.13,2.13
+movem-paired-baseline.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteMovem(value class Copper68k.M68kDecodedEa,value class Copper68k.M68kOperandSize,unsigned int16,bool,bool)",50.67,68.44
+movem-paired-baseline.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_201000(pMT: 00007FF95865CA98,int32,int64,pMT: 00007FF9586AE840)",21.29,94.02
+movem-paired-baseline.speedscope,"Copper68k.Benchmarks!BenchmarkBus.TryWriteJitZeroWaitMemory(unsigned int32,unsigned int32,value class Copper68k.M68kOperandSize)",10.41,14.03
+movem-paired-baseline.speedscope,Copper68k.Benchmarks!BenchmarkBus.ReadWordValue(unsigned int32),5.91,5.91
+movem-paired-baseline.speedscope,Copper68k!Copper68k.M68kCpuState.GetActiveM68020StackPointer(unsigned int16),4.29,4.29
+movem-paired-baseline.speedscope,"Copper68k.Benchmarks!BenchmarkBus.InvalidateCode(unsigned int32,int32)",3.62,3.62
+movem-paired-baseline.speedscope,"System.Private.CoreLib.il!System.Reflection.CustomAttribute.GetPropertyOrFieldData(class System.Reflection.RuntimeModule,int&,int,class System.String&,bool&,class System.RuntimeType&,class System.Object&)",1.80,1.80
+movem-paired-baseline.speedscope,Copper68k!Copper68k.M68020OpcodeDispatchTable.CreateKinds(),1.70,1.70
+movem-paired-baseline.speedscope,"Copper68k.Benchmarks!BenchmarkBus.TryReadJitZeroWaitMemory(unsigned int32,value class Copper68k.M68kOperandSize,unsigned int32&)",0.30,3.74
+read-final.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_201000(pMT: 00007FF95865CAF8,int32,int64,pMT: 00007FF9586AE840)",85.53,85.53
+read-final.speedscope,Copper68k!Copper68k.M68040MmuState.get_DirectIdentityAccessEnabled(),3.01,3.01
+read-final.speedscope,Copper68k!Copper68k.M68020OpcodeDispatchTable.CreateKinds(),2.69,2.69
+read-final.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteInstructionCore(),1.81,5.03
+read-final.speedscope,"Copper68k!Copper68k.M68kJitCore+M68kJitHostAdapter.IsJitCodeAddress(unsigned int32,int32,value class Copper68k.M68kBusAccessKind)",1.71,1.71
+read-final.speedscope,System.Console.il!System.Console.CreateOutputWriter(class System.IO.Stream),0.98,0.98
+read-final.speedscope,"Copper68k.Benchmarks!JitStudy.Measure(class Workload,class System.String,class System.String,int32,int32)",0.94,97.28
+read-final.speedscope,System.Private.CoreLib.il!System.Globalization.CultureData.get_Invariant(),0.70,0.70
+read-final.speedscope,"System.Private.CoreLib.il!System.Reflection.MethodInvokerCommon.DetermineStrategy_ObjSpanArgs(value class InvokerStrategy&,class InvokeFunc_ObjSpanArgs&,class System.Reflection.MethodBase,bool,bool)",0.46,0.46
+read-final.speedscope,System.Private.CoreLib.il!System.Runtime.CompilerServices.RuntimeHelpers.<GetHashCode>g__GetHashCodeWorker|15_0(class System.Object),0.44,0.44
+read-final.speedscope,Copper68k!Copper68k.M68040FpuState.Reset(),0.37,0.37
+read-final.speedscope,"Copper68k!Copper68k.M68kJitCore+M68kAsyncJitCompiler..ctor(int32,int32)",0.34,0.34
+read-final.speedscope,"Copper68k!Copper68k.M68kJitCore.CacheV2HandoffTrace(unsigned int32,unsigned int32,class TraceEntry)",0.28,0.28
+read-final.speedscope,Copper68k!Copper68k.M68040Interpreter.ExecuteInstruction(),0.23,5.26
+read-final.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteDecodedInstruction(unsigned int16),0.21,3.22
+read-paired-baseline.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_201000(pMT: 00007FF95863CA98,int32,int64,pMT: 00007FF95868E840)",86.78,86.78
+read-paired-baseline.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteInstructionBody(),3.12,6.22
+read-paired-baseline.speedscope,Copper68k!Copper68k.M68020OpcodeDispatchTable.CreateKinds(),1.80,1.80
+read-paired-baseline.speedscope,Copper68k!Copper68k.M68kTimingEngine.CompleteFlatInstruction(value class Copper68k.M68kInstructionPlan),1.63,1.63
+read-paired-baseline.speedscope,"Copper68k.Benchmarks!JitStudy.Measure(class Workload,class System.String,class System.String,int32,int32)",1.24,98.10
+read-paired-baseline.speedscope,"Copper68k!Copper68k.M68kAdvancedTimingInterpreter.TryPeekOpcode(unsigned int32,unsigned int16&)",1.04,1.04
+read-paired-baseline.speedscope,"System.Private.CoreLib.il!System.Collections.Generic.Dictionary`2[System.UInt32,System.__Canon].set_Item(!0,!1)",0.56,0.56
+read-paired-baseline.speedscope,"Copper68k!Copper68k.M68kJitCore..ctor(class Copper68k.IM68kBus,class Copper68k.M68kJitOptions)",0.52,2.31
+read-paired-baseline.speedscope,"System.Private.CoreLib.il!System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(class System.Object,value class System.Span`1<class System.Object>,value class System.Reflection.BindingFlags)",0.48,0.48
+read-paired-baseline.speedscope,"Copper68k!Copper68k.M68kJitCore.Reset(unsigned int32,unsigned int32)",0.44,0.44
+read-paired-baseline.speedscope,System.Console.il!System.Console.get_OutputEncoding(),0.34,0.34
+read-paired-baseline.speedscope,"System.Private.CoreLib.il!System.Runtime.CompilerServices.GenericsHelpers.ClassWithSlotAndModule(int,value class GenericHandleArgs*)",0.31,0.31
+read-paired-baseline.speedscope,"System.Private.CoreLib.il!System.RuntimeType.GetPropertyCandidates(class System.String,value class System.Reflection.BindingFlags,class System.Type[],bool)",0.29,0.29
+read-paired-baseline.speedscope,"System.Private.CoreLib.il!System.Reflection.CustomAttribute.GetCustomAttributes(class System.Reflection.RuntimeMethodInfo,class System.RuntimeType,bool)",0.26,0.92
+read-paired-baseline.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteInstructions(int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary)",0.25,94.11

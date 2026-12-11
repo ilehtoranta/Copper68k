@@ -1,0 +1,21 @@
+Top 15 Functions (Exclusive)                                                  Inclusive           Exclusive
+1.  Lock.TryEnterSlow(int32,int32)                                            40.5%               30.42%
+2.  M68kJitCore.ExecuteInstructions(int32,value class System.Nullable`1<in    48.6%               10.81%
+    t64>,class Copper68k.IM68kInstructionBoundary)
+3.  LowLevelSpinWaiter.Wait(int32,int32,bool)                                 10.08%              10.08%
+4.  WaitHandle.WaitForMultipleObjectsIgnoringSyncContext(int*,int32,bool,i    7.29%               7.29%
+    nt32,bool)
+5.  M68kJitCore.DrainAsyncCompileResults()                                    6.23%               5.41%
+6.  M68kJitCore.TryExecuteV2TraceBatch(class TraceEntry,int32,value class     11.61%              4.8%
+    System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary,bool
+    )
+7.  M68kJitCore.ObserveHotRoot(unsigned int32)                                7.42%               4.36%
+8.  M68kAdvancedTimingInterpreter.FetchWord()                                 2.82%               2.82%
+9.  M68kJitCore.ExecuteV2PureTraceBatchChain(class TraceEntry,int32,int64,    6.12%               2.32%
+    class Copper68k.IM68kInstructionBoundary,class TraceEntry&,bool&)
+10. M68kAdvancedTimingInterpreter.ExecuteInstructionWithTrace()               8.22%               1.88%
+11. M68kJitCore.CompleteV2TraceExecution(class TraceEntry,int32)              2.09%               1.52%
+12. __Canon].FindValue(!0)                                                    1.44%               1.44%
+13. M68kAdvancedTimingInterpreter.ExecuteInstructionBody()                    6.35%               1.18%
+14. M68kAdvancedTimingInterpreter.ExecuteInstructionCore()                    9.36%               1.14%
+15. M68kAdvancedTimingInterpreter.ExecuteMovec(unsigned int16)                4.5%                0.96%

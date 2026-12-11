@@ -1,0 +1,23 @@
+Top 15 Functions (Exclusive)                                                  Inclusive           Exclusive
+1.  WaitHandle.WaitForMultipleObjectsIgnoringSyncContext(int*,int32,bool,i    64.67%              64.67%
+    nt32,bool)
+2.  M68kJitCore.ExecuteInstructions(int32,value class System.Nullable`1<in    32.84%              6.59%
+    t64>,class Copper68k.IM68kInstructionBoundary)
+3.  M68kJitCore.ExecuteV2PureTraceBatchChain(class TraceEntry,int32,int64,    7.84%               4.85%
+    class Copper68k.IM68kInstructionBoundary,class TraceEntry&,bool&)
+4.  M68kJitCore.ExecuteFallbackInstruction(class Copper68k.IM68kInstructio    12.78%              2.81%
+    nBoundary,bool)
+5.  M68kJitCore.DrainAsyncCompileResults()                                    2.81%               2.79%
+6.  M68kJitCore.CompleteV2TraceExecution(class TraceEntry,int32)              2.04%               1.96%
+7.  M68kAdvancedTimingInterpreter.ExecuteMovec(unsigned int16)                3.13%               1.7%
+8.  M68kAdvancedTimingInterpreter.ExecuteInstructionWithTrace()               6.65%               1.44%
+9.  M68kJitCore.TryReadInstructionWord(unsigned int32,unsigned int16&)        1.4%                1.4%
+10. M68kJitCore.TryExecuteV2TraceBatch(class TraceEntry,int32,value class     8.97%               1.12%
+    System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary,bool
+    )
+11. __Canon].FindValue(!0)                                                    1.32%               0.98%
+12. M68040Interpreter.ExecuteInstruction()                                    8.02%               0.86%
+13. Thread.StartCore()                                                        0.78%               0.78%
+14. M68kAdvancedTimingInterpreter.FetchWord()                                 1.13%               0.74%
+15. M68kAdvancedTimingInterpreter.ExecuteDispatchedInstruction(unsigned in    3.83%               0.7%
+    t16,value class Copper68k.M68020OpcodeKind)
