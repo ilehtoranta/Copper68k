@@ -4075,6 +4075,8 @@ namespace Copper68k
         AddLongDataToData,
         SubLongDataToData,
         AddqLongData,
+        SubqLongData,
+        AddqLongAddressIndirect,
         CmpLongDataToData,
         ExtLongData,
         SwapData,
@@ -4330,6 +4332,8 @@ namespace Copper68k
                     M68020OpcodeKind.AddLongDataToData => M68kAdvancedFastKind.AddLongDataToData,
                     M68020OpcodeKind.SubLongDataToData => M68kAdvancedFastKind.SubLongDataToData,
                     M68020OpcodeKind.AddqLongData => M68kAdvancedFastKind.AddqLongData,
+                    M68020OpcodeKind.SubqLongData => M68kAdvancedFastKind.SubqLongData,
+                    M68020OpcodeKind.AddqLongAddressIndirect => M68kAdvancedFastKind.AddqLongAddressIndirect,
                     M68020OpcodeKind.CmpLongDataToData => M68kAdvancedFastKind.CmpLongDataToData,
                     M68020OpcodeKind.ExtLongData => M68kAdvancedFastKind.ExtLongData,
                     M68020OpcodeKind.SwapData => M68kAdvancedFastKind.SwapData,
@@ -5250,6 +5254,12 @@ namespace Copper68k
                 case M68kAdvancedFastKind.AddqLongData:
                     ExecuteFastAddqLongData(opcode);
                     return;
+                case M68kAdvancedFastKind.SubqLongData:
+                    ExecuteFastSubqLongData(opcode);
+                    return;
+                case M68kAdvancedFastKind.AddqLongAddressIndirect:
+                    ExecuteFastAddqLongAddressIndirect(opcode);
+                    return;
                 case M68kAdvancedFastKind.CmpLongDataToData:
                     ExecuteFastCmpLongDataToData(opcode);
                     return;
@@ -5317,6 +5327,12 @@ namespace Copper68k
 
                 case M68kAdvancedFastKind.AddqLongData:
                     ExecuteFastAddqLongData(opcode);
+                    return true;
+                case M68kAdvancedFastKind.SubqLongData:
+                    ExecuteFastSubqLongData(opcode);
+                    return true;
+                case M68kAdvancedFastKind.AddqLongAddressIndirect:
+                    ExecuteFastAddqLongAddressIndirect(opcode);
                     return true;
 
                 case M68kAdvancedFastKind.CmpLongDataToData:
@@ -5473,6 +5489,43 @@ namespace Copper68k
             State.D[destinationRegister] = result;
             SetFastLongAddFlags(destination, source, result);
             CompleteFastTiming(M68kInstructionTimingKey.AddLongDataToData);
+        }
+
+        private void ExecuteFastSubqLongData(ushort opcode)
+        {
+            BeginInstruction(opcode);
+            ConsumeFastOpcode(opcode);
+            var destinationRegister = opcode & 7;
+            var source = (uint)((opcode >> 9) & 7);
+            if (source == 0)
+            {
+                source = 8;
+            }
+
+            var destination = State.D[destinationRegister];
+            var result = destination - source;
+            State.D[destinationRegister] = result;
+            SetFastLongSubtractFlags(destination, source, result);
+            CompleteFastTiming(M68kInstructionTimingKey.SubLongDataToData);
+        }
+
+        private void ExecuteFastAddqLongAddressIndirect(ushort opcode)
+        {
+            BeginInstruction(opcode);
+            ConsumeFastOpcode(opcode);
+            var source = (uint)((opcode >> 9) & 7);
+            if (source == 0)
+            {
+                source = 8;
+            }
+
+            var address = State.A[opcode & 7];
+            var destination = ReadLong(address);
+            var result = destination + source;
+            WriteLong(address, result);
+            SetFastLongAddFlags(destination, source, result);
+            // Memory operands retain the general timing path, including bus barriers.
+            CompleteTiming(M68kInstructionTimingKey.AddqLongAddressIndirect);
         }
 
         private void ExecuteFastCmpLongDataToData(ushort opcode)

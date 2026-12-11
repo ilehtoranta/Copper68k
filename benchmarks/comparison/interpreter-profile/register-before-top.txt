@@ -1,0 +1,26 @@
+Top 15 Functions (Exclusive)                                                  Inclusive           Exclusive
+1.  M68kAdvancedTimingInterpreter.TryExecuteHotBlock(int32,value class Sys    56.21%              46.34%
+    tem.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary,int32&,
+    bool&)
+2.  M68kAdvancedTimingInterpreter.ExecuteDispatchedInstruction(unsigned in    21.21%              18.56%
+    t16,value class Copper68k.M68020OpcodeKind)
+3.  M68kAdvancedTimingInterpreter.ExecuteInstructionBody()                    33.18%              11.13%
+4.  M68kAdvancedTimingInterpreter.ExecuteInstructionWithTrace()               39.1%               5.92%
+5.  M68kAdvancedTimingInterpreter.BuildHotBlock(int32,unsigned int32)         4.82%               4.81%
+6.  M68kAdvancedTimingInterpreter.ExecuteInstructions(int32,value class Sy    99.91%              3.9%
+    stem.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary)
+7.  M68kAdvancedTimingInterpreter.CompleteTiming(value class Copper68k.M68    3.52%               3.5%
+    kInstructionTimingKey,int64,int64)
+8.  M68kAdvancedTimingInterpreter.ExecuteFastByteBranch(unsigned int16)       1.37%               1.35%
+9.  M68kAdvancedTimingInterpreter.TryExecuteShortSelfBranchBlock(int32,val    1.03%               1.03%
+    ue class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoun
+    dary,int32,value class Copper68k.M68kAdvancedHotBlock&,value class Cop
+    per68k.M68kAdvancedHotInstruction,int32&,bool&)
+10. M68kAdvancedTimingInterpreter.ExecuteFastAddqLongData(unsigned int16)     0.9%                0.89%
+11. M68kAdvancedTimingInterpreter.FetchWord()                                 0.85%               0.85%
+12. M68kAdvancedTimingInterpreter.TryExecuteExtendedSystem(unsigned int16)    0.8%                0.8%
+
+13. M68kAdvancedTimingInterpreter.ExecuteInstructionCore()                    39.8%               0.7%
+14. M68020OpcodeDispatchTable.CreateKinds()                                   0.02%               0.02%
+15. Environment.CallEntryPoint(int,class System.String[]*,int32*,bool,clas    99.97%              0.01%
+    s System.Exception*)

@@ -1,0 +1,27 @@
+Top 15 Functions (Exclusive)                                                  Inclusive           Exclusive
+1.  M68kAdvancedTimingInterpreter.ExecuteAddqLongAddressIndirect(unsigned     29.29%              27.28%
+    int16)
+2.  M68kAdvancedTimingInterpreter.TryExecuteHotBlock(int32,value class Sys    31.15%              22.48%
+    tem.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary,int32&,
+    bool&)
+3.  M68kAdvancedTimingInterpreter.ExecuteDispatchedInstruction(unsigned in    50.51%              18.29%
+    t16,value class Copper68k.M68020OpcodeKind)
+4.  M68kAdvancedTimingInterpreter.ExecuteInstructionWithTrace()               65.45%              7.4%
+5.  M68kAdvancedTimingInterpreter.ExecuteInstructionBody()                    58.05%              6.92%
+6.  M68kAdvancedTimingInterpreter.BuildHotBlock(int32,unsigned int32)         5.43%               5.42%
+7.  M68kAdvancedTimingInterpreter.CompleteTiming(value class Copper68k.M68    3.89%               3.86%
+    kInstructionTimingKey,int64,int64)
+8.  M68kAdvancedTimingInterpreter.ExecuteInstructions(int32,value class Sy    99.92%              2.48%
+    stem.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary)
+9.  M68kAdvancedTimingInterpreter.FetchWord()                                 1.33%               1.33%
+10. M68kTimedBusAdapter.ReadInstructionFetchWordHot(unsigned int32,bool&,b    1.01%               1.01%
+    ool&)
+11. M68kAdvancedTimingInterpreter.ExecuteSubqLongData(unsigned int16)         1.67%               0.91%
+12. M68kAdvancedTimingInterpreter.ExecuteInstructionCore()                    66.29%              0.84%
+13. M68kAdvancedTimingInterpreter.ExecuteFastByteBranch(unsigned int16)       0.77%               0.75%
+14. M68kAdvancedTimingInterpreter.TryExecuteExtendedSystem(unsigned int16)    0.59%               0.59%
+
+15. M68kAdvancedTimingInterpreter.TryExecuteShortSelfBranchBlock(int32,val    0.21%               0.21%
+    ue class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoun
+    dary,int32,value class Copper68k.M68kAdvancedHotBlock&,value class Cop
+    per68k.M68kAdvancedHotInstruction,int32&,bool&)

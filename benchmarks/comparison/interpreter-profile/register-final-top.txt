@@ -1,0 +1,26 @@
+Top 15 Functions (Exclusive)                                                  Inclusive           Exclusive
+1.  M68kAdvancedTimingInterpreter.TryExecuteHotBlock(int32,value class Sys    99.76%              85.89%
+    tem.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary,int32&,
+    bool&)
+2.  M68kTimedBusAdapter.ReadInstructionFetchWordHot(unsigned int32,bool&,b    7.77%               7.76%
+    ool&)
+3.  M68kAdvancedTimingInterpreter.CompleteTiming(value class Copper68k.M68    3.72%               3.53%
+    kInstructionTimingKey,int64,int64)
+4.  M68kAdvancedTimingInterpreter.ExecuteFastByteBranch(unsigned int16)       1.96%               1.76%
+5.  M68kTimingEngine.CompleteFlatInstruction(value class Copper68k.M68kIns    0.6%                0.58%
+    tructionPlan)
+6.  M68kTimingEngine.CompleteInstruction(value class Copper68k.M68kInstruc    0.08%               0.06%
+    tionPlan)
+7.  M68kAdvancedTimingInterpreter.CompleteTimingPlan(value class Copper68k    0.16%               0.06%
+    .M68kInstructionPlan)
+8.  M68020OpcodeDispatchTable.CreateKinds()                                   0.05%               0.05%
+9.  Environment.CallEntryPoint(int,class System.String[]*,int32*,bool,clas    99.93%              0.02%
+    s System.Exception*)
+10. M68kTimingEngine.SynchronizeMachineToNative()                             0.02%               0.02%
+11. GlobalizationMode.LoadIcu()                                               0.02%               0.02%
+12. M68kAdvancedTimingInterpreter.CheckCondition(int32)                       0.01%               0.01%
+13. M68kTimingEngine.GetInstructionStartNativeCycle()                         0.01%               0.01%
+14. M68kTimingEngine.GetPlan(value class Copper68k.M68kInstructionTimingKe    0.03%               0.01%
+    y)
+15. M68kAdvancedTimingInterpreter.CompleteInstructionPipeAfterTiming(value    0.03%               0.01%
+     class Copper68k.M68kInstructionPlan)
