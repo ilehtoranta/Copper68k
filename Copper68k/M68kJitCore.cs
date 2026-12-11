@@ -2635,7 +2635,10 @@ namespace Copper68k
                 ClearRuntimeState();
             }
 
-            ObserveHotRoot(root);
+            // These opcodes always stop decoding. Use the observed opcode
+            // instead of periodically snapshotting and compiling the same root.
+            if (_cpuModel != M68kJitCpuModel.M68040 || !opcodeAvailable || !M68kDecoder.IsInterpreterOnlySystemOpcode(opcode))
+                ObserveHotRoot(root);
             return true;
         }
 
@@ -10814,6 +10817,11 @@ namespace Copper68k
             {
                 return "async-disabled";
             }
+
+            if (_cpuModel == M68kJitCpuModel.M68040 &&
+                TryReadInstructionWord(target, out var opcode) &&
+                M68kDecoder.IsInterpreterOnlySystemOpcode(opcode))
+                return "system-instruction";
 
             if (!TryQueueAsyncTraceCompilation(
                 target,

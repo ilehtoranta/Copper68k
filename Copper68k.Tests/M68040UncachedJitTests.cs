@@ -375,6 +375,33 @@ public sealed class M68040UncachedJitTests
         InsideTrace
     }
 
+    [Fact]
+    public void InterpreterOnlyRootCanBeCompiledAfterItsOpcodeChanges()
+    {
+        const uint code = 0x00500000;
+        var bus = new WritableCodeBus();
+        bus.Initialize(code, 0x4E7A, 2);      // MOVEC CACR,D0
+        bus.Initialize(code + 2, 0x0002, 2);
+        bus.Initialize(code + 4, 0x60FA, 2);  // BRA.S code
+        using var jit = M68kJitCore.CreateM68040ForTesting(bus, enableV2: true,
+            enableUncachedFastRamTraces: true);
+        jit.Reset(code, 0x7800);
+        var boundary = new Boundary();
+        Assert.Equal(512, jit.ExecuteInstructions(512, 10000, boundary));
+        Assert.True(jit.GetJitStatistics().FallbackInstructions >= 256);
+        Assert.Equal(0, jit.Counters.BlacklistCount);
+
+        bus.PatchWord(code, 0x7007);      // MOVEQ #7,D0
+        bus.PatchWord(code + 2, 0x4E71);  // NOP
+        var before = jit.GetJitStatistics();
+        Assert.Equal(300, jit.ExecuteInstructions(300, 10000, boundary));
+        Assert.True(jit.GetJitStatistics().CompiledTraces > before.CompiledTraces);
+        Assert.Equal(12, jit.ExecuteInstructions(12, jit.State.Cycles + 12, boundary));
+        Assert.Equal(7u, jit.State.D[0]);
+        Assert.Equal(code, jit.State.ProgramCounter);
+        Assert.Equal(824, jit.State.Cycles);
+    }
+
     [Theory]
     [InlineData(CodeChange.BeforeDispatch)]
     [InlineData(CodeChange.AtBatchEntry)]
