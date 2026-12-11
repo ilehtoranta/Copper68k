@@ -6,15 +6,21 @@
 | Candidate core | `98887732505beda30c4d9c377c585ae8a985d8b7` |
 | Host | AMD Ryzen 5 5600X, Windows 11 Home x64 build 26300, Balanced power plan |
 | Runtime | .NET 11.0.0 x64, SDK 11.0.100, Release |
-| Process affinity for paired results | `0x300` |
+| Process affinity and priority for headline results | `0xC00`, Above Normal |
 
 The [initial baseline](../benchmarks/jit/results/baseline.csv) used the
 first version of the study harness. The
 [interim raw measurements](../benchmarks/jit/results/before-system-filter.csv)
 and [run metadata](../benchmarks/jit/results/before-system-filter.csv.json)
-cover the first three changes. Other host workloads, including qualification
-tests, were active during the paired comparisons. Use the individual pairs
-to assess run-to-run variation.
+cover the first three changes. The [headline measurements](../benchmarks/jit/results/paired.csv)
+use the complete candidate. The [headline metadata](../benchmarks/jit/results/paired.csv.json)
+records the two core digests and identical benchmark binary digest.
+Other host workloads, including qualification tests, were active during the
+comparisons. The [normal-priority run](../benchmarks/jit/results/contended.csv)
+documents the larger variation under contention. The earlier
+[controlled run](../benchmarks/jit/results/before-warmup-settling.csv)
+records how pending compiler work affected the promoted-loop samples before
+the warmup was extended.
 
 ## Workloads
 
@@ -38,6 +44,9 @@ to assess run-to-run variation.
 Each timed invocation has an exact guest instruction budget. Warm runs restore
 guest state and RAM before measurement while retaining generated code. The
 study executes a warmup pass and polls compilation progress before resetting.
+When compilation is pending, it gives background workers time to run
+between warmup chunks. The self-modifying workload continues to exercise
+invalidation and recompilation during measurement.
 The benchmark bus presents flat zero-wait RAM, with writable instruction code,
 a separate CPU-private data region and no external DMA. Cold samples start
 with a new CPU and empty translation cache. The cold root walk stops after
@@ -71,10 +80,10 @@ dotnet build Copper68k.Benchmarks -c Release
 $candidate = 'Copper68k.Benchmarks/bin/Release/net11.0'
 Copy-Item -Recurse $candidate artifacts/jit/paired-baseline
 Copy-Item artifacts/jit/base-source/Copper68k/bin/Release/net11.0/Copper68k.dll artifacts/jit/paired-baseline/
-(Get-Process -Id $PID).ProcessorAffinity = 0x300 # Use an appropriate mask for the local host.
+(Get-Process -Id $PID).ProcessorAffinity = 0xC00 # Use an appropriate mask for the local host.
 ./benchmarks/jit/measure.ps1 -Baseline artifacts/jit/paired-baseline/Copper68k.Benchmarks.dll `
     -Candidate "$candidate/Copper68k.Benchmarks.dll" -Output artifacts/jit/paired-local.csv `
-    -Trials 7 -Instructions 24000001 -SlowInstructions 1500003 -Warmup 3000000
+    -Trials 7 -Instructions 72000001 -SlowInstructions 1500003 -Warmup 6000000 -AboveNormal
 ```
 
 For sampled managed stacks and translated x64 code, run the same command

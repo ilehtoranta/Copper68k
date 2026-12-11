@@ -1,0 +1,22 @@
+{
+  "cpu": "AMD Ryzen 5 5600X",
+  "os": "Windows 11 Home x64 build 26300",
+  "processor_affinity": "0xC00",
+  "dotnet_sdk": "11.0.100",
+  "dotnet_runtime": "11.0.0",
+  "python": "3.13.15",
+  "ziglang": "0.14.1",
+  "unicorn": "2.1.4",
+  "musashi_commit": "313ebf1bd9f4d0d93341eb5ce21fd8a119e9dbdd",
+  "qemu_version": "11.1.0 (v11.1.0-12130-ge470268ff4)",
+  "qemu_windows_installer": "qemu-w64-setup-20260811.exe",
+  "qemu_windows_installer_sha512": "5BCF9EED634E8575A37B74F445AF41A2FE4106DA512D0C30C368301D4C105037FDFAB40A5287367A28A957624CDDEBBC8C07E16C88AB6634F554CDF3D16BF543",
+  "qemu_executable_sha256": "C53520B74010E112ABFDEB845CA6095DF167747F38B08F0252B114AF06B935C8",
+  "copper68k_source": "98887732505beda30c4d9c377c585ae8a985d8b7",
+  "copper68k_jit_mode": "legacy comparison adapter, CACR 0x00000001, read-only-code trace eligibility",
+  "copper68k_sha256": "901158008AFFDBD7A2B5632860077CC75E68AB0DB85DFBE0B4E9FD09C1E12B22",
+  "benchmark_sha256": "F68683819B7743B16211FAA360E229E4B14AC0F8E2F978D7F16312DFE0AA3628",
+  "command": "uv run --python 3.13 --with unicorn==2.1.4 --with ziglang==0.14.1 python benchmarks/comparison/run.py artifacts/jit/musashi artifacts/jit/external.csv --qemu artifacts/jit/deps/qemu/qemu-system-m68k.exe",
+  "trials_per_engine_and_workload": 7,
+  "guest_instructions": 60000005
+}
