@@ -280,7 +280,7 @@ namespace Copper68k
                 return M68020MemoryTarget.RealFastRam;
             }
 
-            if (address >= 0x00BF_E000 && address < 0x00C0_0000)
+            if (address >= 0x00BF_D000 && address < 0x00C0_0000)
             {
                 return M68020MemoryTarget.Cia;
             }

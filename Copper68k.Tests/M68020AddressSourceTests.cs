@@ -7,6 +7,20 @@ public sealed class M68020AddressSourceTests
     private const uint CodeBase = 0xF80000;
 
     [Theory]
+    [InlineData(0xBFD000u)] // CIA-B port A
+    [InlineData(0xBFDF00u)] // CIA-B control register B
+    [InlineData(0xBFE001u)] // CIA-A port A
+    public void AmigaCpuProfilesClassifyBothCiaBanksAsByteWide(uint address)
+    {
+        foreach (var profile in new[] { M68020CpuProfile.A1200Ec02014Mhz, M68020CpuProfile.OcsAccelerator14Mhz })
+        {
+            var rule = profile.GetBusTimingRule(address);
+            Assert.Equal(M68020MemoryTarget.Cia, rule.Target);
+            Assert.Equal(M68020BusWidth.Byte, rule.Width);
+        }
+    }
+
+    [Theory]
     [InlineData(false)] [InlineData(true)]
     public void AndiIndirectConsumesTheSelectedImmediateWidthAndPreservesExtend(bool isLong)
     {
