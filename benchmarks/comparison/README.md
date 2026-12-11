@@ -13,7 +13,7 @@ Each program initializes D0, D1, A0 and the RAM accumulator. It executes 20,000,
 
 - **Copper68k** uses the benchmark bus and the existing MC68040 interpreter and JIT configurations from [aaefcfb](https://github.com/ilehtoranta/Copper68k/commit/aaefcfb537bf7e3305e1f0310968333e004b0eed). The adapter runs an exact instruction budget and resets the benchmark state between passes. The JIT runs with the instruction cache enabled.
 - **[Musashi](https://github.com/kstenerud/Musashi/tree/313ebf1bd9f4d0d93341eb5ce21fd8a119e9dbdd)** uses its 68040 model and default emulator options. The native C adapter provides flat RAM callbacks and ends the timeslice on the completion write. Zig 0.14.1 compiled the generated opcode handlers and core with `cc -O3 -DLSB_FIRST`.
-- **[Unicorn](https://github.com/unicorn-engine/unicorn/tree/2.1.4)** uses the Windows x64 2.1.4 wheel, the M68040 model and native mapped memory. One `emu_start` call runs to the address after the marker. Python installs no per-instruction or memory hooks.
+- **[Unicorn](https://github.com/unicorn-engine/unicorn/tree/2.1.4)** uses its QEMU-derived JIT compiler, the Windows x64 2.1.4 wheel, the M68040 model and native mapped memory. One `emu_start` call runs to the address after the marker. Python installs no per-instruction or memory hooks.
 
 Each sample uses a fresh engine and executes one full untimed pass before measurement. The driver rotates engine order each trial and alternates workload order. Timing includes execution through the engine API and excludes process startup, engine setup, image loading and result checks. Medians use seven independent samples per cell. Guest MIPS is guest instructions divided by elapsed wall seconds and one million.
 
