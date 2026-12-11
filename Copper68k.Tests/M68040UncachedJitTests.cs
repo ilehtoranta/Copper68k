@@ -6,6 +6,41 @@ namespace Copper68k.Tests;
 public sealed class M68040UncachedJitTests
 {
     [Fact]
+    public void TransparentFastRamFallbackReusesFetchedOpcodeWithoutChangingTimedAccesses()
+    {
+        const uint code = 0x00500000, stack = 0x00700000;
+        const int steps = 128;
+        var jitBus = new WritableCodeBus(code);
+        var scalarBus = new WritableCodeBus(code);
+        foreach (var bus in new[] { jitBus, scalarBus })
+        {
+            bus.Initialize(code, 0x5280, 2);
+            bus.Initialize(code + 2, 0x60FC, 2);
+        }
+        using var jit = M68kJitCore.CreateM68040ForTesting(jitBus, enableV2: true);
+        var scalar = new M68040Interpreter(scalarBus, M68020CpuProfile.Ocs68040JitMaxSpeed);
+        foreach (IM68kCore cpu in new IM68kCore[] { jit, scalar })
+        {
+            cpu.Reset(code, stack);
+            cpu.State.CacheControlRegister = 0x80008000;
+            cpu.State.M68040Mmu.InstructionTransparentTranslation0 = 0x00FFC000;
+            cpu.State.M68040Mmu.DataTransparentTranslation0 = 0x0000C040;
+        }
+        var peeksBefore = jitBus.HostWordPeeks;
+        Assert.Equal(steps, jit.ExecuteInstructions(steps, 100000, new Boundary()));
+        for (var step = 0; step < steps; step++)
+            scalar.ExecuteInstruction();
+        Assert.Equal(scalar.State.ProgramCounter, jit.State.ProgramCounter);
+        Assert.Equal(scalar.State.D[0], jit.State.D[0]);
+        Assert.Equal(scalar.State.StatusRegister, jit.State.StatusRegister);
+        Assert.Equal(scalar.State.Cycles, jit.State.Cycles);
+        Assert.Equal(scalarBus.Accesses, jitBus.Accesses);
+        Assert.Equal(steps, jit.Counters.FallbackInstructions);
+        Assert.Equal(0, jit.Counters.CompiledTraces);
+        Assert.Equal(peeksBefore, jitBus.HostWordPeeks);
+    }
+
+    [Fact]
     public void TransparentRomFallbackKeepsTimedAccessesWithoutWarmingGeneralTraces()
     {
         const uint code = 0x00F81A00;
@@ -692,7 +727,8 @@ public sealed class M68040UncachedJitTests
 
         public bool IsJitReadOnlyCodeAddress(uint address, int count, M68kBusAccessKind kind) => false;
         public ushort ReadJitCodeWord(uint address) => ReadHostWord(address);
-        public ushort ReadHostWord(uint address) => (ushort)Peek(address, 2);
+        public int HostWordPeeks { get; private set; }
+        public ushort ReadHostWord(uint address) { HostWordPeeks++; return (ushort)Peek(address, 2); }
         public uint GetJitCodePageGeneration(uint address) => _generation;
 
         public bool JitCodeRangeGenerationMatches(uint address, int count, uint first, uint last)

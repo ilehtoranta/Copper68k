@@ -4614,6 +4614,15 @@ namespace Copper68k
         private void ExecuteDecodedInstruction(ushort opcode)
         {
             if (TryExecuteM68040MovemContinuation(opcode)) return;
+            // Directly dispatch two common legal 040 encodings to the same
+            // timing handlers. No fetch, MMU, branch, or pipeline shortcut.
+            if (_profile.Model == M68kAcceleratorModel.M68040)
+            {
+                if ((opcode & 0xF1F8) == 0xB0A8)
+                { ExecuteCmpLongAddressDisplacementToData(opcode); return; }
+                if ((opcode & 0xFF00) == 0x6700 && (opcode & 0xFF) is not (0 or 0xFF))
+                { ExecuteByteBranch(opcode); return; }
+            }
             if (TryExecuteModule(opcode) || TryExecuteExtendedSystem(opcode) || TryExecutePackUnpack(opcode)) return;
 
             if (TryExecuteFastInstruction(opcode))
