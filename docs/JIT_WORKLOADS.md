@@ -1,5 +1,8 @@
 # MC68040 JIT programme 2 — integer workloads and qualification
 
+The [follow-up study](JIT_FALLBACK.md) uses this guarded build as the
+baseline for the CoreMark and SysInfo fallback changes.
+
 On 12 December 2026 Copper68k retained its register and RAM leads on the
 two short loops. Unicorn led every valid Dhrystone and CoreMark comparison.
 The largest actionable finding was a decoder error in the original MC68040

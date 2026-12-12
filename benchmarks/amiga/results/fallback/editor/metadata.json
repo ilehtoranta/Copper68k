@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "os": "Microsoft Windows 11 Home",
+  "cpu": "AMD Ryzen 5 5600X 6-Core Processor             ",
+  "runtime": [
+    "Microsoft.NETCore.App 10.0.12"
+  ],
+  "runner_source": "389321e66d0c576f32c79f3b37cd600e3174fbaf",
+  "builds": {
+    "baseline": {
+      "runner_sha256": "E3BCC478F64DD89272D96C7DF5521D3FB9364C21728B787495674CD50DF2EF8B",
+      "engine_sha256": "779C699C50FED74DABF5527BDB0B7042A85A4B50354712034EBFC064A30A1B01",
+      "core_sha256": "75B4AC699E423AE5ED6BCBDCCAFAEA30A1EC450152C4914ACAF0C1C1B9F3461E"
+    },
+    "candidate": {
+      "runner_sha256": "E3BCC478F64DD89272D96C7DF5521D3FB9364C21728B787495674CD50DF2EF8B",
+      "engine_sha256": "779C699C50FED74DABF5527BDB0B7042A85A4B50354712034EBFC064A30A1B01",
+      "core_sha256": "F8627AE5608C938D969491EF3791C5DE001931982100AE59556E3647EA2EBBB0"
+    }
+  },
+  "inputs": {
+    "rom": "8C8A0CF04F91B88EAF0C4F1126041987067E2286A8EE590BDBAE447A8000C5EE",
+    "protracker": "38898D61F5B96971BE4946761AC3101181D01E40C33512453D39EB76DCA60A3A",
+    "protrackerInput": "F1BCC1BE252BB763FCF1B08E5A1B281F9D3D9336F2C3EF849B16D664D6D00A17"
+  },
+  "scenarios": [
+    {
+      "name": "protracker-edit",
+      "warmup": 1000,
+      "frames": 850,
+      "disk": "PT23F.ADF",
+      "input": "protracker-edit.json"
+    }
+  ],
+  "trials": 8,
+  "start_trial": 1,
+  "cpu_clock_multiplier": 256,
+  "above_normal": true,
+  "affinity_mask": "0xC0",
+  "dotnet_processor_count": 2,
+  "core_revisions": {
+    "baseline": "41ec6cb8109f8439de7bf140808d710f6b530fd4",
+    "candidate": "a1e27a1062f82ef17b9df75c03287e7635b35d2d"
+  },
+  "host_load_observation": "Concurrent synthetic qualification and other jobs"
+}

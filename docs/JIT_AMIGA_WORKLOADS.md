@@ -1,5 +1,8 @@
 # MC68040 JIT in Amiga application replays
 
+The [follow-up study](JIT_FALLBACK.md) repeats these replays after
+extending guarded Fast RAM loop admission on the MC68040.
+
 CopperScreen's headless Lightweight A500 runner completed SysInfo 4.4's
 Speed test and replayed ProTracker 2.3F note entry and pattern playback.
 The guarded JIT and the baseline produced matching CPU, chipset and output

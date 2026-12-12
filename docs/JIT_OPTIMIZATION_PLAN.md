@@ -12,11 +12,15 @@ indexed-address decoding error and substantial variation in fallback
 counts across fresh CoreMark processes. [SysInfo and ProTracker
 replays](JIT_AMIGA_WORKLOADS.md) provide whole-machine controls.
 
-Next, investigate why the list-reversal loop in CoreMark sometimes falls
-back at every instruction. Measure trace entry, actual slice lengths and
-interrupt exits in Amiga software. Evaluate additional branch conditions
-and DBRA separately, including exact exits and interrupt delivery. Keep
-any future arithmetic loop folding separate in throughput reports.
+The [fallback study](JIT_FALLBACK.md) keeps the shared CoreMark
+list-reversal trace available during asynchronous compilation and admits
+guarded translated Fast RAM loops in SysInfo Speed with both caches on.
+
+Next, profile allocations and unsupported instructions in the 040
+CoreMark image. Measure trace entry, slice lengths and interrupt exits
+in ProTracker. Evaluate additional branch conditions and DBRA separately,
+including exact exits and interrupt delivery. Keep any future arithmetic
+loop folding separate in throughput reports.
 
 ## Programme 1
 

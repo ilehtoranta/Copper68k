@@ -4,6 +4,8 @@ These freestanding guests test integer programs, including branches, calls,
 linked lists and data movement. The [results](../../docs/JIT_WORKLOADS.md)
 also cover the short-loop controls. The
 [Amiga replays](../../docs/JIT_AMIGA_WORKLOADS.md) exercise a full machine.
+The [fallback study](../../docs/JIT_FALLBACK.md) compares the guarded
+baseline with the follow-up MC68040 changes.
 
 Every engine runs an MC68040. The compiler option selects the instructions
 in the image. Use `-m68000` for direct four-engine comparison, since
@@ -90,6 +92,35 @@ foreach ($key in 'same-1','reverse-1','reverse-2','same-2') {
 }
 uv run --python 3.13 python benchmarks/portable/summarize.py $out
 ```
+
+## Repeat the fallback study
+
+Use the same image and binary build steps with baseline `41ec6cb` and
+candidate `a1e27a1`. Retain the same harness in both directories. With
+the variables and process settings above, use a fresh output directory
+under the guest manifests. Both JITs now pass 040 Dhrystone. Reverse
+the order of the JIT workers in the middle two series, keeping the
+engine labels fixed. The first engine still rotates in every series.
+
+```powershell
+$study = "$out/fallback"
+New-Item -ItemType Directory $study
+foreach ($i in 1..4) {
+    $order = @()
+    if ($i -in 2,3) { $order = @('--candidate-first') }
+    uv run --python 3.13 --with unicorn==2.1.4 python $measure $base $new "$out/68000" "$study/portable-$i.csv" --above-normal --trials 8 --dhrystone 25000 --coremark 16 @order
+}
+uv run --python 3.13 --with unicorn==2.1.4 python $measure $base $new "$out/68040" "$study/040-dhrystone.csv" --above-normal --trials 8 --dhrystone 25000 --coremark 0
+uv run --python 3.13 --with unicorn==2.1.4 python $measure $base $new "$out/68040" "$study/040-coremark.csv" --above-normal --trials 9 --dhrystone 0 --coremark 20 --copper-only
+foreach ($i in 2..4) {
+    $order = @()
+    if ($i -in 2,3) { $order = @('--candidate-first') }
+    uv run --python 3.13 --with unicorn==2.1.4 python $measure $base $new "$out/68040" "$study/040-coremark-$i.csv" --above-normal --trials 9 --dhrystone 0 --coremark 20 --copper-only @order
+}
+uv run --python 3.13 python benchmarks/portable/summarize.py $out --fallback
+```
+
+Omit `$out` from the last command to audit the checked-in results.
 
 ## Execution and validation
 

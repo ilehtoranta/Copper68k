@@ -89,24 +89,41 @@ def controls(folder):
                   f"  fallback medians {counts[0]:,.0f} / {counts[1]:,.0f}")
 
 
+def summarize_series(folder, target, workload, iterations, engines, trials, files):
+    pairs = collect(folder, target, workload, iterations, engines, trials, files)
+    summarize(target, workload, pairs)
+    if len(files) == 1:
+        return
+    for i in range(0, len(pairs), trials):
+        run = pairs[i:i + trials]
+        counts = [median(int(p[e]["fallback"]) for p in run) for e in ("baseline", "candidate")]
+        print(f"    run {1 + i // trials} baseline/candidate "
+              f"{median(p['baseline']['seconds'] / p['candidate']['seconds'] for p in run):.3f}x"
+              f"  fallback medians {counts[0]:,} / {counts[1]:,}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("results", type=Path, nargs="?", default=Path(__file__).with_name("results"))
-    folder = parser.parse_args().results
+    parser.add_argument("--fallback", action="store_true",
+                        help="Audit the fallback study in results/fallback using the same guest manifests")
+    args = parser.parse_args()
+    folder = args.results
+    prefix = Path("fallback") if args.fallback else Path()
     shared = ["interpreter", "baseline", "candidate", "unicorn"]
-    files = [f"portable-{i}.csv" for i in range(1, 4)]
+    series = 4 if args.fallback else 3
+    files = [prefix / f"portable-{i}.csv" for i in range(1, series + 1)]
     for name, count in (("dhrystone", 25000), ("coremark", 16)):
-        pairs = collect(folder, "68000", name, count, shared, 8, files)
-        summarize("68000", name, pairs)
-        for i in range(0, len(pairs), 8):
-            run = pairs[i:i + 8]
-            print(f"    run {1 + i // 8} baseline/candidate "
-                  f"{median(p['baseline']['seconds'] / p['candidate']['seconds'] for p in run):.3f}x")
-    for name, count, omit in (("dhrystone", 25000, "baseline"), ("coremark", 20, "unicorn")):
-        engines = [e for e in shared if e != omit]
-        pairs = collect(folder, "68040", name, count, engines, 9, [f"040-{name}.csv"])
-        summarize("68040", name, pairs)
-    if (folder / "controls").is_dir():
+        summarize_series(folder, "68000", name, count, shared, 8, files)
+    # The historical baseline failed the 040 Dhrystone result check.
+    dhry_engines = shared if args.fallback else [e for e in shared if e != "baseline"]
+    summarize_series(folder, "68040", "dhrystone", 25000, dhry_engines, 8 if args.fallback else 9,
+                     [prefix / "040-dhrystone.csv"])
+    core_files = [prefix / "040-coremark.csv"]
+    if args.fallback:
+        core_files.extend(prefix / f"040-coremark-{i}.csv" for i in range(2, 5))
+    summarize_series(folder, "68040", "coremark", 20, [e for e in shared if e != "unicorn"], 9, core_files)
+    if not args.fallback and (folder / "controls").is_dir():
         controls(folder)
 
 

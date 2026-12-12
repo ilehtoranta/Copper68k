@@ -104,9 +104,10 @@ def run(args, workload, iterations, writer, stream):
     rates = {}
     with contextlib.ExitStack() as stack:
         engines = {}
-        for label, dll, mode in [("interpreter", args.candidate, "interpreter"),
-                                 ("baseline", args.baseline, "jit"),
-                                 ("candidate", args.candidate, "jit")]:
+        jits = [("baseline", args.baseline, "jit"), ("candidate", args.candidate, "jit")]
+        if args.candidate_first:
+            jits.reverse()
+        for label, dll, mode in [("interpreter", args.candidate, "interpreter"), *jits]:
             if label == "baseline" and args.no_baseline:
                 continue
             engines[label] = stack.enter_context(worker(dll, image, iterations, mode, budget, priority))
@@ -147,6 +148,7 @@ def main():
     parser.add_argument("--dhrystone", type=int, default=5000)
     parser.add_argument("--coremark", type=int, default=5)
     parser.add_argument("--above-normal", action="store_true")
+    parser.add_argument("--candidate-first", action="store_true", help="Reverse JIT worker order without relabeling results")
     parser.add_argument("--copper-only", action="store_true", help="Omit Unicorn for unsupported guest instructions")
     parser.add_argument("--no-baseline", action="store_true", help="Exclude a known-invalid historical JIT")
     args = parser.parse_args()
