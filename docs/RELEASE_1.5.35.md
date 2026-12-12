@@ -2,6 +2,11 @@
 
 ## CPU timing
 
+- On the A1200 68EC020 profile, cached indirect and postincrement
+  `CMP.W` and `MOVE.W` to data registers count blocking reads within the
+  instruction budget. Longer waits still delay completion.
+  [Timing changes and tests](https://github.com/ilehtoranta/Copper68k/commit/e7fe0c79faf22093f5ea192186ef7115b008aab7)
+
 - MC68010 immediate `MOVE.L` through `(An)` or `(An)+` keeps the successor
   opcode queued and refills after both destination writes. [Timing fixes and tests](https://github.com/ilehtoranta/Copper68k/pull/5)
 - MC68000 long `MOVE` keeps the operand-phase interrupt poll active through a
@@ -20,5 +25,4 @@ targets, and exact `CopperFloat` 1.0.0 dependency. Source Link points to the
 standalone repository. Published 1.5.34 remains the API compatibility baseline
 for release review.
 
-CopperMod and CopperScreen currently use 1.5.34. Update and verify both
-consumers after 1.5.35 is published, before removing CopperMod's old CPU source.
+Consumers using the local 1.5.35-ec020.1 package can switch to 1.5.35.
