@@ -1,5 +1,21 @@
 # MC68040 JIT optimization plan
 
+## Programme 2 — short register loops
+
+The first milestone compares the managed JIT with Unicorn on the same
+register and RAM images. Preserve the RAM lead while closing the register
+gap. [Measurements and reproduction steps](JIT_REGISTER_LOOPS.md) cover
+short-loop admission, flag liveness, direct zero tests and register residency.
+
+Next, profile loop coverage and actual slice lengths in Amiga software.
+Run Dhrystone with checked output and CoreMark with its reference CRCs
+once a freestanding m68k build and a shared completion protocol are in
+place. Compare the same images across engines. Evaluate additional branch
+conditions and DBRA separately, including exact exits and interrupt delivery.
+Keep any future arithmetic loop folding separate in throughput reports.
+
+## Programme 1
+
 The starting revision is `b7654b73728a546fd251dbc80f6cc971d8bd1fab` on
 `main`. Optimize the managed V2 compiler on the dedicated
 `codex/jit-performance` branch. Use the same binaries and guest workloads

@@ -1,5 +1,8 @@
 # MC68040 JIT performance baseline
 
+The [second programme](JIT_REGISTER_LOOPS.md) uses merge `892c6cd` as its
+baseline. The protocol and numbers below describe the first programme.
+
 | Item | Value |
 | --- | --- |
 | Baseline core | `b7654b73728a546fd251dbc80f6cc971d8bd1fab` |
