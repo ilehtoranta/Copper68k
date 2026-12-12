@@ -10940,7 +10940,11 @@ namespace Copper68k
                 return true;
             }
 
-            return !IsV2PureCpuInstruction(instruction);
+            // An asynchronous target may still be pending. A supported
+            // memory operation can chain through a 040 bus batch once it
+            // arrives. Do not permanently disable its source in the meantime.
+            return !(_cpuModel == M68kJitCpuModel.M68040 && _v2BusAccessEnabled) &&
+                !IsV2PureCpuInstruction(instruction);
         }
 
         private int MaterializeV2Flags(

@@ -5,6 +5,48 @@ namespace Copper68k.Tests;
 
 public sealed class M68040UncachedJitTests
 {
+    [Fact]
+    public void PendingBusTargetKeepsCompiledListReversalLoop()
+    {
+        const uint code = 0x00500000, node = 0x00600000;
+        var bus = new WritableCodeBus();
+        // MOVEA.L D1,A2 / MOVE.L (A2),D1 / MOVE.L A0,(A2) /
+        // MOVEA.L A2,A0 / TST.L D1 / BNE.S back
+        ushort[] words = [0x2441, 0x2212, 0x2488, 0x204A, 0x4A81, 0x66F4];
+        for (var i = 0; i < words.Length; i++)
+            bus.Initialize(code + (uint)(2 * i), words[i], 2);
+        bus.Initialize(code + 0x32, 0x2290, 2); // MOVE.L (A0),(A1)
+        bus.Initialize(node, node, 4);
+        using var jit = M68kJitCore.CreateM68040ForTesting(bus, enableV2: true);
+        jit.Reset(code, 0x00700000);
+        jit.State.CacheControlRegister = 0x8000;
+        jit.State.D[1] = jit.State.A[0] = node;
+        var boundary = new Boundary();
+        Assert.Equal(6000, jit.ExecuteInstructions(6000, long.MaxValue, boundary));
+        Assert.True(jit.GetJitStatistics().CompiledInstructions > 0);
+
+        // Reproduce repeated exits before the worker installs the target,
+        // independent of background compilation speed.
+        var record = typeof(M68kJitCore).GetMethod("RecordV2UnsupportedGraphHoleExit",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .CreateDelegate<Action<uint, uint>>(jit);
+        for (var i = 0; i < 16; i++)
+            record(code, code + 0x32);
+        Assert.Equal(0, jit.Counters.V2DisabledGraphHoleRoots);
+
+        var before = jit.GetJitStatistics().FallbackInstructions;
+        bus.Initialize(node, node + 4, 4);
+        bus.Initialize(node + 4, 0, 4);
+        jit.State.A[0] = 0;
+        Assert.Equal(12, jit.ExecuteInstructions(12, long.MaxValue, boundary));
+        Assert.Equal(before, jit.GetJitStatistics().FallbackInstructions);
+        Assert.Equal(code + 12, jit.State.ProgramCounter);
+        Assert.Equal(node + 4, jit.State.A[0]);
+        Assert.Equal(0u, jit.State.D[1]);
+        Assert.Equal(0u, bus.Peek(node, 4));
+        Assert.Equal(node, bus.Peek(node + 4, 4));
+    }
+
     [Theory]
     [InlineData(0x2392, 0x0920)] // MOVE.L (A2),($0FB4,A1,D0.L)
     [InlineData(0x2030, 0x0910)] // MOVE.L with a null base displacement
