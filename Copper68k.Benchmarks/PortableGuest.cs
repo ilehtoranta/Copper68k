@@ -14,11 +14,11 @@ internal static class PortableGuest
     public static void Run(string[] args)
     {
         if (args is not [var file, var repeat, var engine, var count] ||
-            engine is not ("discover" or "interpreter" or "jit") ||
+            engine is not ("discover" or "interpreter" or "jit" or "profile") ||
             !uint.TryParse(repeat, out var iterations) || iterations == 0 ||
             !int.TryParse(count, out var budget) || budget < 0 || budget > MaxInstructions ||
             (budget == 0) != (engine == "discover"))
-            throw new ArgumentException("--portable <image> <iterations> <discover|interpreter|jit> <budget (0 to discover)>");
+            throw new ArgumentException("--portable <image> <iterations> <discover|interpreter|jit|profile> <budget (0 to discover)>");
 
         var bytes = File.ReadAllBytes(file);
         if (bytes.Length is < 14 or > (int)(Results - Entry))
@@ -29,7 +29,7 @@ internal static class PortableGuest
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(
             snapshot.Memory.AsSpan((int)Iterations), iterations);
 
-        using IM68kCore cpu = engine == "jit" ? M68kJitCore.CreateM68040(bus) :
+        using IM68kCore cpu = engine is "jit" or "profile" ? M68kJitCore.CreateM68040(bus) :
             new M68040Interpreter(bus, M68020CpuProfile.Ocs68040JitMaxSpeed);
         var jit = cpu as M68kJitCore;
         var state = cpu.State;
@@ -51,16 +51,41 @@ internal static class PortableGuest
             return;
         }
 
-        // Each line requests one measured pass on the same warmed engine.
-        for (var warm = 0; warm < 6; warm++)
+        // Attribution tables survive ResetForBenchmark. Only enable them for
+        // one untimed profile pass so cold misses stay separate.
+        var profile = engine == "profile";
+        if (jit != null)
+            jit.FallbackAttributionEnabled = false;
+        var warmups = 0;
+        while (true)
         {
             Execute();
             CheckExit();
-            if (warm >= 1 && (jit == null || jit.AsyncCompilationIdle))
+            warmups++;
+            var ready = jit == null || jit.AsyncCompilationIdle &&
+                (!profile || jit.GetJitStatistics().CompiledTraces == 0);
+            if (warmups >= (profile ? 16 : 6) || warmups >= 2 && ready)
                 break;
             Thread.Sleep(20);
             Reset();
         }
+
+        if (profile)
+        {
+            Reset();
+            jit!.FallbackAttributionEnabled = true;
+            Execute();
+            Report(0, 0);
+            var counters = jit.Counters;
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                warmups, counters.FallbackReasonTop, counters.FallbackInstructionTop,
+                counters.FallbackRootTop
+            }));
+            return;
+        }
+
+        // Each line requests one measured pass on the same warmed engine.
         Console.WriteLine("ready");
         while (Console.ReadLine() == "run")
         {

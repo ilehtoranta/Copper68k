@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "date": "2026-12-12",
+  "host": "AMD Ryzen 5 5600X, Windows 11 Home x64 build 26300, Balanced, concurrent jobs",
+  "runtime": ".NET 11.0.0 (SDK 11.0.100), Release",
+  "driver": "CPython 3.13",
+  "unicorn": "2.1.4",
+  "cpu": "MC68040",
+  "timed": {
+    "affinity": "0xC00",
+    "priority": "AboveNormal",
+    "DOTNET_PROCESSOR_COUNT": 2,
+    "benchmarkSource": "541afa250ca029e14649a27c7033c4102b1cec91",
+    "benchmarkSha256": "5F2A9BD4C89E50DA79E3DA5628DF887817DDB8DBA19890E1AA84D5A7EEE1B5B1"
+  },
+  "core": {
+    "baseline": {
+      "source": "892c6cd809d2f15ef2e8c8f37d35c085dd21fb00",
+      "sha256": "AF007984B0647746FB7455A20CD87A69148CAD2605E40B0D850594E92E01FBC7"
+    },
+    "candidate": {
+      "source": "41ec6cb8109f8439de7bf140808d710f6b530fd4",
+      "sha256": "87A42D25591C98C08F7F5DDCDC297875AC9BD7888B5F5D43195770AF128A4E08"
+    }
+  },
+  "guestToolchain": {
+    "archive": "https://github.com/ddraig68k/m68k-elf-toolchain/releases/download/2020508/m68k-elf.zip",
+    "archiveSha256": "1A399B8ADE46B977BCC1BCA47F628FE543EEBA11C0396D5A5BDE68045614F1F4",
+    "gccSha256": "C829B87DE90E2E5C4955645C13617C2872DA307B664D515179B0DC9C10A876F3"
+  },
+  "profile": {
+    "affinity": "0x300",
+    "DOTNET_PROCESSOR_COUNT": 2,
+    "benchmarkSha256": "D0C7D9213C3B71615639FA814A6F7D3AD2BC24BAFDE1A9951CC7E93DC6B94D7C",
+    "timed": false
+  },
+  "controls": {
+    "same": { "baseline": "41ec6cb", "candidate": "41ec6cb" },
+    "reverse": { "baseline": "41ec6cb", "candidate": "892c6cd" },
+    "order": ["same-1", "reverse-1", "reverse-2", "same-2"]
+  },
+  "rejected": [
+    {
+      "workload": "68040/dhrystone",
+      "iterations": 25000,
+      "engines": [
+        "892c6cd",
+        "d6da194"
+      ],
+      "pc": "0x100C",
+      "lastOpcode": "0x60FE",
+      "expectedLastOpcode": "0x4E75",
+      "Int_Glob": 12,
+      "expectedInt_Glob": 5
+    },
+    {
+      "workload": "68040/coremark",
+      "iterations": 20,
+      "engines": [
+        "Unicorn 2.1.4"
+      ],
+      "pc": "0x179A",
+      "instruction": "4C3C 0402 CCCC CCCD",
+      "error": "UC_ERR_EXCEPTION"
+    }
+  ]
+}

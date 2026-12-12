@@ -1,0 +1,20 @@
+{
+  "workload": "dhrystone",
+  "upstream_revision": "66bb9df1a5dea67f33437b856bf68ae52bd5c90f",
+  "data_start": 8192,
+  "compiler": "m68k-elf-gcc (GCC) 9.3.1 20200508",
+  "options": [
+    "-m68000",
+    "-msoft-float",
+    "-O2",
+    "-ffreestanding",
+    "-fno-builtin",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fno-common",
+    "-DTIME",
+    "-std=gnu89"
+  ],
+  "sha256": "A54409480CAAD71AED29F673D2E2DC86DE2E2ED8E17F10D2787BDD0870CC6281",
+  "size": 1912
+}
