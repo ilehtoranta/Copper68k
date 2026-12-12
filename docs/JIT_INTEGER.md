@@ -173,6 +173,28 @@ The [Speed](../benchmarks/amiga/results/integer/speed/metadata.json) and
 [editing](../benchmarks/amiga/results/integer/editor/metadata.json)
 metadata identify the unchanged CopperScreen runner and inputs.
 
+## Qualification
+
+The [approved semantic gate](COPPER68K_QUALIFICATION_SCOPE.json) passed
+for the same .NET 11 Release core used in the timed integer runs.
+The [qualification record](../benchmarks/portable/results/integer/qualification.json)
+contains the test, engine and policy hashes. Both .NET 10 and .NET 11 built.
+
+* All 783 deterministic batches passed with 86,663,530 logical cases.
+  The deep suite added 320,000 passing cases across 32 reports on
+  eight models. The validator found no mismatches, unsupported or
+  untested cases in the required reports.
+* The synthetic and deep filters passed 855 tests with no skips.
+  The complementary filter passed 6,585 tests with 108 skips including
+  opt-in and external references. No tests failed.
+
+The [previous qualification procedure](JIT_FALLBACK.md#qualification)
+was repeated with seed 68020, six logical processors for synthetic tests
+and two for the other tests. After the timed comparisons finished, the
+synthetic test process ran at Above Normal priority. The coverage gate
+does not certify hardware timing. The 040 max-speed model remains
+approximate.
+
 ## Reproduce
 
 Use the [portable guest build and measurement steps](../benchmarks/portable/README.md#repeat-the-integer-study).
