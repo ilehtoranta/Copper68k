@@ -8148,6 +8148,12 @@ namespace Copper68k
 
         private static void EmitV2ShiftRegister(ILGenerator il, V2EmitContext context, M68kDecodedInstruction instruction)
         {
+            if (context.MinimalCycleTiming && instruction.Variant is 0 or 1)
+            {
+                EmitV2ImmediateRightShift(il, context, instruction);
+                return;
+            }
+
             var count = il.DeclareLocal(typeof(int));
             var value = il.DeclareLocal(typeof(uint));
             var packed = il.DeclareLocal(typeof(ulong));
@@ -8199,6 +8205,56 @@ namespace Copper68k
             il.Emit(OpCodes.Add);
             il.Emit(OpCodes.Add);
             il.Emit(OpCodes.Stloc, context.Cycles);
+        }
+
+        private static void EmitV2ImmediateRightShift(
+            ILGenerator il, V2EmitContext context, M68kDecodedInstruction instruction)
+        {
+            // ASR/LSR immediate always shift 1..8 bits and replace all five
+            // flags. Neither the old extend nor pending NZVC is an input.
+            var value = il.DeclareLocal(typeof(uint));
+            var result = il.DeclareLocal(typeof(uint));
+            var arithmetic = instruction.Variant == 0;
+            context.EmitLoadDataRegister(instruction.Register, instruction.Size);
+            il.Emit(OpCodes.Stloc, value);
+            il.Emit(OpCodes.Ldloc, value);
+            if (arithmetic && instruction.Size != M68kOperandSize.Long)
+                il.Emit(instruction.Size == M68kOperandSize.Byte ? OpCodes.Conv_I1 : OpCodes.Conv_I2);
+            il.Emit(OpCodes.Ldc_I4, instruction.QuickValue);
+            il.Emit(arithmetic ? OpCodes.Shr : OpCodes.Shr_Un);
+            il.Emit(OpCodes.Stloc, result);
+            context.EmitStoreDataRegister(instruction.Register, result, instruction.Size);
+
+            il.Emit(OpCodes.Ldc_I4_0);
+            il.Emit(OpCodes.Stloc, context.PendingKind);
+            il.Emit(OpCodes.Ldloc, context.StatusRegister);
+            il.Emit(OpCodes.Ldc_I4, ~(LogicFlags | M68kCpuState.Extend));
+            il.Emit(OpCodes.And);
+            il.Emit(OpCodes.Ldloc, value);
+            il.Emit(OpCodes.Ldc_I4, instruction.QuickValue - 1);
+            il.Emit(OpCodes.Shr_Un);
+            il.Emit(OpCodes.Ldc_I4_1);
+            il.Emit(OpCodes.And);
+            il.Emit(OpCodes.Ldc_I4, M68kCpuState.Carry | M68kCpuState.Extend);
+            il.Emit(OpCodes.Mul);
+            il.Emit(OpCodes.Or);
+            il.Emit(OpCodes.Ldloc, result);
+            il.Emit(OpCodes.Ldc_I4_0);
+            il.Emit(OpCodes.Ceq);
+            il.Emit(OpCodes.Ldc_I4, (int)M68kCpuState.Zero);
+            il.Emit(OpCodes.Mul);
+            il.Emit(OpCodes.Or);
+            if (arithmetic)
+            {
+                il.Emit(OpCodes.Ldloc, result);
+                il.Emit(OpCodes.Ldc_I4_0);
+                il.Emit(OpCodes.Clt);
+                il.Emit(OpCodes.Ldc_I4, (int)M68kCpuState.Negative);
+                il.Emit(OpCodes.Mul);
+                il.Emit(OpCodes.Or);
+            }
+            il.Emit(OpCodes.Stloc, context.StatusRegister);
+            context.EmitAddCycles(1);
         }
 
         private static void EmitV2BitOperation(
@@ -8707,6 +8763,11 @@ namespace Copper68k
             if (context.EmitRegisterRun)
                 return;
 
+            if (context.MinimalCycleTiming)
+            {
+                context.EmitAddCycles(1);
+                return;
+            }
             il.Emit(OpCodes.Ldloc, source);
             il.Emit(signed ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
             il.Emit(OpCodes.Call, GetMultiplyCoreCyclesMethod);

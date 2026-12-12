@@ -18,10 +18,23 @@ public sealed class M68040UncachedJitTests
     [InlineData(0x4C00, 0x0800)] // Square
     [InlineData(0x57C0, 0)] // SEQ D0
     [InlineData(0x5DC5, 0)] // SLT D5
+    [InlineData(0xE008, 0)] // LSR.B #8,D0
+    [InlineData(0xE000, 0)] // ASR.B #8,D0
+    [InlineData(0xE248, 0)] // LSR.W #1,D0
+    [InlineData(0xE240, 0)] // ASR.W #1,D0
+    [InlineData(0xEA88, 0)] // LSR.L #5,D0
+    [InlineData(0xEA80, 0)] // ASR.L #5,D0
     public void CompiledIntegerRegisterFormsMatchInterpreter(int opcode, int extension)
     {
         var extended = opcode is 0xE9C0 or 0x4C01 or 0x4C00;
         CheckIntegerBlock(extended ? [(ushort)opcode, (ushort)extension] : [(ushort)opcode], 1);
+    }
+
+    [Fact]
+    public void ImmediateShiftsReplacePendingArithmeticFlagsAtEveryCutoff()
+    {
+        // ADDQ.L / ASR.L / SEQ / LSR.B / SCS
+        CheckIntegerBlock([0x5280, 0xE480, 0x57C5, 0xE008, 0x55C5], 5);
     }
 
     [Fact]
