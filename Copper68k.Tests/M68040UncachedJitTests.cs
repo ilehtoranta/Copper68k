@@ -349,6 +349,84 @@ public sealed class M68040UncachedJitTests
         Assert.Equal(interpreted.State.StatusRegister, compiled.State.StatusRegister);
     }
 
+    [Theory]
+    [InlineData(0x5281, 0x5380, 0x66FA, 4u, 0xFFFFFFFFu)] // ADDQ.L, SUBQ.L, BNE
+    [InlineData(0x5281, 0x5380, 0x66FA, 0u, 0x7FFFFFFFu)] // borrow on the first lap
+    [InlineData(0x5281, 0x5380, 0x66FA, 0x80000000u, 0u)] // signed overflow
+    [InlineData(0x5281, 0x5300, 0x66FA, 0xABCD0003u, 1u)] // SUBQ.B
+    [InlineData(0x5281, 0x5340, 0x66FA, 0xFFFF0001u, 0u)] // SUBQ.W
+    [InlineData(0x5281, 0xB081, 0x66FA, 2u, 0xFFFFFFFFu)] // CMP.L preserves ADDQ's X
+    [InlineData(0x5281, 0x4A00, 0x67FA, 0x12340000u, 0xFFFFFFFFu)] // TST.B, BEQ
+    [InlineData(0x5281, 0x5381, 0x67FA, 1u, 0u)] // same destination
+    [InlineData(0x5281, 0x5380, 0x67FA, 1u, 0u)] // BEQ taken once
+    [InlineData(0x5281, 0x5388, 0x66FA, 4u, 0xFFFFFFFEu)] // SUBQ.L A0 must preserve Z
+    public void ShortRegisterLoopsMatchEveryInstructionAndCycleCutoff(
+        ushort first, ushort second, ushort branch, uint d0, uint d1)
+        => CheckRegisterLoop([first, second, branch], d0, d1);
+
+    [Fact]
+    public void RegisterLoopsPreservePartialLapsAtBothLengthLimits()
+    {
+        CheckRegisterLoop([0x5380, 0x66FC], 5, 0); // SUBQ.L, BNE
+        // MOVEQ, ADD.L, ADDQ.L A0, EOR.L, SWAP, MOVE.L, ADDQ.B, SUBQ.L, BNE
+        CheckRegisterLoop([0x7401, 0xD282, 0x5288, 0xB581, 0x4841, 0x2601, 0x5203, 0x5380, 0x66EE],
+            3, 0xFFFF0000);
+    }
+
+    private static void CheckRegisterLoop(ushort[] loop, uint d0, uint d1)
+    {
+        const uint code = 0x00500000;
+        var bus = new WritableCodeBus();
+        ushort[] words = [.. loop, 0x4E71];
+        var instructions = new M68kDecodedInstruction[words.Length];
+        for (var index = 0; index < words.Length; index++)
+        {
+            var pc = code + (uint)(index * 2);
+            bus.Initialize(pc, words[index], 2);
+            Assert.True(M68kDecoder.TryDecode(bus, pc, out instructions[index], out _, M68kJitCpuModel.M68040));
+        }
+
+        using var compiled = M68kJitCore.CreateM68040ForTesting(bus, enableV2: true);
+        using var reference = M68kJitCore.CreateM68040ForTesting(bus, enableV2: false);
+        var boundary = new Boundary();
+        foreach (var pure in new[] { false, true })
+        {
+            var trace = CompileV2ForTest(code, instructions, "Tier1", pure);
+            foreach (var cycleLimit in new[] { false, true })
+            for (var count = 1; count <= 5 * loop.Length + 2; count++)
+            {
+                foreach (var cpu in new[] { compiled, reference })
+                {
+                    cpu.Reset(code, 0x00700000);
+                    cpu.State.D[0] = d0;
+                    cpu.State.D[1] = d1;
+                    cpu.State.A[0] = 8;
+                    cpu.State.StatusRegister = 0x271F;
+                    cpu.State.Cycles = 71;
+                }
+
+                var expected = 0;
+                while (expected < count && reference.State.ProgramCounter != code + 2 * words.Length)
+                {
+                    reference.ExecuteInstruction();
+                    expected++;
+                }
+                var checks = compiled.Counters.V2BranchPendingFlagChecks;
+                var actual = (int)trace.DynamicInvoke(compiled, cycleLimit ? int.MaxValue : count,
+                    cycleLimit ? 71L + count : long.MaxValue, boundary)!;
+                Assert.Equal(expected, actual);
+                Assert.Equal(expected / loop.Length, compiled.Counters.V2BranchPendingFlagChecks - checks);
+                Assert.Equal(reference.State.D, compiled.State.D);
+                Assert.Equal(reference.State.A, compiled.State.A);
+                Assert.Equal(reference.State.StatusRegister, compiled.State.StatusRegister);
+                Assert.Equal(reference.State.ProgramCounter, compiled.State.ProgramCounter);
+                Assert.Equal(reference.State.LastOpcode, compiled.State.LastOpcode);
+                Assert.Equal(reference.State.LastInstructionProgramCounter, compiled.State.LastInstructionProgramCounter);
+                Assert.Equal(reference.State.Cycles, compiled.State.Cycles);
+            }
+        }
+    }
+
     private static Delegate CompileTierThree(WritableCodeBus bus, uint code, bool pureCpu)
     {
         var instructions = new M68kDecodedInstruction[2];

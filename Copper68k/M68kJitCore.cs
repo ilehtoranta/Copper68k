@@ -6665,6 +6665,8 @@ namespace Copper68k
                     fastReadFailureEnabled,
                     fastReadFailureLabel);
                 context.EmitCanContinuePure(exit);
+                if (minimalCycleTiming && useM68020BriefIndexedAddressing && !fastRamFusion)
+                    EmitV2RegisterLoop(il, context, instructions, i, labels, addressToIndex, exit, root, codeStart, byteLength);
                 if (!useM68020BriefIndexedAddressing)
                 {
                     context.EmitM68000AlignmentGuard(instruction, exit);
@@ -6839,6 +6841,8 @@ namespace Copper68k
                     var instruction = instructions[i];
                     il.MarkLabel(labels[i]);
                     context.EmitCanContinue(exit);
+                    if (minimalCycleTiming && !useM68000MemoryHelpers)
+                        EmitV2RegisterLoop(il, context, instructions, i, labels, addressToIndex, exit, root, codeStart, byteLength);
                     if (entryPoints != null && registerBudget != null)
                     {
                         var count = GetV2RegisterRunLength(instructions, i, entryPoints);
@@ -17807,6 +17811,11 @@ namespace Copper68k
             {
                 if (OmitRegisterRunArithmeticFlags)
                     return;
+                if (DeferLoopFlags)
+                {
+                    LoopFlags = new(V2PendingFlags.Logic, result, result, result, size, false);
+                    return;
+                }
 
                 EmitStoreInt(PendingKind, (int)V2PendingFlags.Logic);
                 EmitStoreUInt(PendingDestination, 0);
@@ -17824,6 +17833,11 @@ namespace Copper68k
                 M68kOperandSize size,
                 bool setExtend)
             {
+                if (DeferLoopFlags)
+                {
+                    LoopFlags = new(kind, destination, source, result, size, setExtend);
+                    return;
+                }
                 if (setExtend && !OmitRegisterRunExtend)
                 {
                     // MOVE and CMP can replace the pending flags without changing X.
@@ -17902,6 +17916,8 @@ namespace Copper68k
             }
 
             public bool EmitRegisterRun { get; set; }
+            public bool DeferLoopFlags { get; set; }
+            public RegisterLoopFlags LoopFlags { get; private set; }
             public bool OmitRegisterRunArithmeticFlags { get; set; }
             public bool OmitRegisterRunExtend { get; set; }
 
