@@ -64,6 +64,15 @@ public sealed class M68040RetainedLoopTests
         Assert.Equal(2, Compare([0x5280, 0x67fc, 0x4e71], 4, uint.MaxValue).Batched);
     }
 
+    [Fact]
+    public void RegisterSourcesSeeWritesEarlierInTheLapAndAcrossLaps()
+    {
+        // ADD.L D0,D1 / SUB.L D1,D0. Each result feeds the next instruction.
+        Assert.Equal(12, Compare([0xd280, 0x9081, 0x66fa], 15, 9).Batched);
+        // ADD.L D0,D0 / SUB.L D2,D0. Both destinations alias the first source.
+        Assert.Equal(12, Compare([0xd080, 0x9082, 0x66fa], 15, 9).Batched);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -91,6 +100,30 @@ public sealed class M68040RetainedLoopTests
         Assert.Equal(0, Compare(code, 18, 10, cache: 0x8000).Batched);
         Assert.Equal(0, Compare(code, 18, 10, cache: 0x80000000).Batched);
         Assert.Equal(0, Compare([0x5281, 0x5380, 0x64fa], 18, 10).Batched);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public void UncachedCopyAndWordBranchUseOnlyDemandFetches(int wait)
+    {
+        // Copy a zero-terminated string with MOVE.B (A0)+,D1 / MOVE.B D1,(A1)+
+        // and BNE.S, then test the terminator and skip a MOVEQ with BEQ.W.
+        ushort[] code = [0x1218, 0x12c1, 0x66fa, 0x0c01, 0, 0x6700, 4, 0x7001, 0x7002];
+        for (int count = 1; count <= 18; count++)
+        {
+            var boundary = Compare(code, count, 0, wait: wait);
+            Assert.Equal(count, boundary.Scalar);
+        }
+    }
+
+    [Fact]
+    public void UncachedDispatchPreservesSpecialDecodingAndAddressUpdates()
+    {
+        Compare([0x20d8, 0x4e71], 2, 0, wait: 2); // MOVE.L (A0)+,(A0)+
+        Compare([0x8141, 0x0001, 0x8181, 0x0002], 2, 0); // PACK and UNPK
+        Compare([0x06c0], 1, 0); // RTM is illegal on the 040
+        Compare([0x4afc], 1, 0); // ILLEGAL
     }
 
     [Fact]
@@ -162,6 +195,7 @@ public sealed class M68040RetainedLoopTests
         Assert.Equal(expected.Cpu.Timing.LastInstructionTiming, actual.Cpu.Timing.LastInstructionTiming);
         Assert.Equal(expected.Cpu.Timing.BusControllerAvailableNativeCycle, actual.Cpu.Timing.BusControllerAvailableNativeCycle);
         Assert.Equal(expected.Bus.Fetches, actual.Bus.Fetches);
+        if (cache == 0) Assert.Equal(0, actual.Bus.HostReads);
         Assert.Equal(expected.Bus.Writes, actual.Bus.Writes);
         Assert.Equal(expected.Bus.Bytes, actual.Bus.Bytes);
         return actual.Boundary;
@@ -199,9 +233,19 @@ public sealed class M68040RetainedLoopTests
         public byte[] Bytes { get; } = new byte[16384];
         public List<uint> Fetches { get; } = [];
         public List<(uint, uint)> Writes { get; } = [];
-        public ushort ReadHostWord(uint a) => BinaryPrimitives.ReadUInt16BigEndian(Bytes.AsSpan((int)a));
-        public byte ReadByte(uint a, ref long cycle, M68kBusAccessKind kind) => Bytes[a];
-        public ushort ReadWord(uint a, ref long cycle, M68kBusAccessKind kind) => ReadHostWord(a);
+        public int HostReads { get; private set; }
+        public ushort ReadHostWord(uint a)
+        {
+            HostReads++;
+            return BinaryPrimitives.ReadUInt16BigEndian(Bytes.AsSpan((int)a));
+        }
+        public byte ReadByte(uint a, ref long cycle, M68kBusAccessKind kind)
+        {
+            cycle += wait;
+            return Bytes[a];
+        }
+        public ushort ReadWord(uint a, ref long cycle, M68kBusAccessKind kind)
+            => BinaryPrimitives.ReadUInt16BigEndian(Bytes.AsSpan((int)a));
         public uint ReadLong(uint a, ref long cycle, M68kBusAccessKind kind)
         {
             if (kind == M68kBusAccessKind.CpuInstructionFetch) Fetches.Add(a);

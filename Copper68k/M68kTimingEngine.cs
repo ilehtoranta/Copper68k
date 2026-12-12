@@ -1337,6 +1337,21 @@ namespace Copper68k
             return _lastInstructionTiming;
         }
 
+        // The default 25 MHz 040 uses a single tick with no overlap or
+        // barriers for every fixed plan. Materialize the plan on inspection.
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal void CompleteFixed040Instruction(M68kInstructionTimingKey key)
+        {
+            var start = GetInstructionStartNativeCycle();
+            var end = start + 1;
+            _state.NativeCycles = end;
+            _state.Cycles = Math.Max(_state.Cycles, (end + 3) >> 2);
+            Pipeline.InstructionBoundaryNativeCycle = end;
+            Pipeline.PendingTailCycles = 0;
+            Pipeline.SuppressNextOverlap = false;
+            SetLastFlatTiming(key, 0, start, end, Pipeline.BusControllerAvailableNativeCycle);
+        }
+
         internal void CompleteFlatInstruction(M68kInstructionPlan plan)
         {
             if (_profile.Model is not (
@@ -1819,7 +1834,7 @@ namespace Copper68k
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private ushort HeldM68040Word(uint address)
+        internal ushort HeldM68040Word(uint address)
         {
             var data = (address & 4) == 0 ? _fetchFirstLong : _fetchSecondLong;
             return (ushort)(data >> ((address & 2) == 0 ? 16 : 0));

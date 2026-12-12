@@ -4300,6 +4300,7 @@ namespace Copper68k
         private readonly M68kAdvancedHotInstruction[]? _hotInstructions;
         private readonly bool _hasModelSpecificInstructions;
         private readonly bool _enableAdvancedFastPath;
+        private readonly bool _use040StreamDispatch;
         private readonly bool _enableM68020StackMode;
         private int _ec020DecodeOverlap;
         private uint _ec020DecodeOverlapPc;
@@ -4404,6 +4405,7 @@ namespace Copper68k
                     M68kAcceleratorModel.M68040;
             if (_enableAdvancedFastPath && _codeReader is not null)
             {
+                _use040StreamDispatch = ReferenceEquals(profile, M68020CpuProfile.Ocs68040Accelerator25Mhz);
                 _hotBlocks = new M68kAdvancedHotBlock[HotBlockCacheSize];
                 _hotInstructions = new M68kAdvancedHotInstruction[
                     HotBlockCacheSize * HotBlockMaxInstructions];
@@ -4457,6 +4459,10 @@ namespace Copper68k
         internal int ExecuteInstructions(int maxInstructions, long? targetCycle, IM68kInstructionBoundary boundary)
         {
             ArgumentNullException.ThrowIfNull(boundary);
+            // Keep warmed blocks for hosts observing individual boundaries.
+            // Batch hosts can recognize short loops from the 040 fetch unit.
+            bool stream = _use040StreamDispatch &&
+                boundary is IM68kPureCpuTraceBatchBoundary or IM68kBusAccessTraceBatchBoundary;
             var instructions = 0;
             while (!State.Halted &&
                 instructions < maxInstructions &&
@@ -4476,7 +4482,7 @@ namespace Copper68k
                     continue;
                 }
 
-                if (!State.Stopped &&
+                if (!State.Stopped && (!stream || _timing.InstructionCache.Enabled) &&
                     TryExecuteHotBlock(
                         maxInstructions - instructions,
                         targetCycle,
@@ -4505,6 +4511,10 @@ namespace Copper68k
                     ExecuteInstructionCore();
                 boundary.AfterInstruction(previousCycle, State.Cycles);
                 instructions++;
+
+                if (stream && (State.LastOpcode & 0xfe00) == 0x6600 && targetCycle is long deadline &&
+                    TryRunRetainedLoop(boundary, deadline, maxInstructions - instructions, out var batched))
+                    instructions += batched;
             }
 
             return instructions;
@@ -4599,7 +4609,18 @@ namespace Copper68k
                 return;
             }
 
-            if (!TryPeekOpcode(State.ProgramCounter, out var opcode))
+            ushort opcode;
+            bool direct = _use040StreamDispatch && !_timing.InstructionCache.Enabled &&
+                _instructionPipe.IsEmpty && _instructionPipe.DeferredFaultAt(State.ProgramCounter) is null &&
+                State.M68040Mmu.DirectIdentityAccessEnabled && !HasPendingM68040MovemContinuation;
+            if (direct)
+            {
+                var address = State.ProgramCounter;
+                _instructionPipe.Reset(address);
+                opcode = _timedBus.ReadInstructionFetchWordHot(address, out _, out var synchronize);
+                _instructionPipe.Append(address, opcode, synchronize);
+            }
+            else if (!TryPeekOpcode(State.ProgramCounter, out opcode))
             {
                 throw new UnsupportedM68kTimingException(0, State.ProgramCounter, _profile);
             }
@@ -4609,6 +4630,18 @@ namespace Copper68k
                 HasLongMoveAddressUpdate(opcode))
             {
                 ExecuteLongMoveWithAddressRetry(opcode);
+                return;
+            }
+
+            // Groups 0, 8 and F need module, MOVES, PACK/UNPK or model-specific
+            // decoding before the ordinary integer table can be consulted.
+            if (direct && (opcode >> 12) is not (0 or 8 or 15))
+            {
+                var fast = (M68kAdvancedFastKind)_fastKinds[opcode];
+                if (fast != M68kAdvancedFastKind.None)
+                    ExecuteHotInstruction(fast, opcode);
+                else if (!ExecuteDispatchedInstruction(opcode, _opcodeKinds[opcode]))
+                    ExecuteUndispatchedInstruction(opcode);
                 return;
             }
 
@@ -4639,6 +4672,11 @@ namespace Copper68k
                 return;
             }
 
+            ExecuteUndispatchedInstruction(opcode);
+        }
+
+        private void ExecuteUndispatchedInstruction(ushort opcode)
+        {
             // CMPI gained PC-relative destinations on 020+. The 040 fallback
             // still uses the 000 instruction inventory, so admit this new form
             // before it can raise an incorrect illegal-instruction exception.
@@ -4785,14 +4823,6 @@ namespace Copper68k
 
                 if (State.ProgramCounter == block.StartAddress)
                 {
-                    if (block.Count is 2 or 3 && targetCycle is long deadline &&
-                        maxInstructions - executedInstructions >= block.Count &&
-                        TryRunRetainedLoop(in block, blockOffset, boundary, deadline,
-                            maxInstructions - executedInstructions, out var batched))
-                    {
-                        executedInstructions += batched;
-                        return true;
-                    }
                     instructionIndex = 0;
                     continue;
                 }
@@ -19080,40 +19110,43 @@ namespace Copper68k
             }
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected ushort FetchWord()
         {
             var address = State.ProgramCounter;
-            if (!_instructionPipe.TryConsumeHead(address, out var value, out var requiresSynchronization) &&
-                !_instructionPipe.TryConsume(address, out value, out requiresSynchronization))
-            {
-                if ((address & 1) != 0)
-                {
-                    throw new InvalidOperationException("Unable to consume the MC68020/030 instruction pipe head.");
-                }
+            if (!_instructionPipe.TryConsumeHead(address, out var value, out var requiresSynchronization))
+                value = FetchNonHeadWord(address, out requiresSynchronization);
 
-                // This demand fetch retires immediately. Keep the empty pipe's
-                // next address without storing and consuming a prefetched word.
-                try
-                {
-                    if (_instructionPipe.DeferredFaultAt(address) is { } deferred)
-                        throw deferred;
-                    _instructionPipe.Reset(address);
-                    value = _timedBus.ReadInstructionFetchWordHot(address, out _, out requiresSynchronization);
-                }
-                catch (M68040MmuFaultException ex) when (_profile.Model == M68kAcceleratorModel.M68060 &&
-                    address != ExecutionBoundaryProgramCounter)
-                {
-                    throw new M68040MmuFaultException(ex.Fault with { InstructionExtension = true });
-                }
-                _instructionPipe.Reset(unchecked(address + 2u));
-            }
-
-            if (requiresSynchronization)
-            {
-                _timing.SynchronizeNativeToBus();
-            }
-
+            if (requiresSynchronization) _timing.SynchronizeNativeToBus();
             State.ProgramCounter += 2;
+            return value;
+        }
+
+        private ushort FetchNonHeadWord(uint address, out bool requiresSynchronization)
+        {
+            if (_instructionPipe.TryConsume(address, out var value, out requiresSynchronization))
+                return value;
+
+            if ((address & 1) != 0)
+            {
+                throw new InvalidOperationException("Unable to consume the MC68020/030 instruction pipe head.");
+            }
+
+            // This demand fetch retires immediately. Keep the empty pipe's
+            // next address without storing and consuming a prefetched word.
+            try
+            {
+                if (_instructionPipe.DeferredFaultAt(address) is { } deferred)
+                    throw deferred;
+                _instructionPipe.Reset(address);
+                value = _timedBus.ReadInstructionFetchWordHot(address, out _, out requiresSynchronization);
+            }
+            catch (M68040MmuFaultException ex) when (_profile.Model == M68kAcceleratorModel.M68060 &&
+                address != ExecutionBoundaryProgramCounter)
+            {
+                throw new M68040MmuFaultException(ex.Fault with { InstructionExtension = true });
+            }
+            _instructionPipe.Reset(unchecked(address + 2u));
             return value;
         }
 
@@ -19488,6 +19521,13 @@ namespace Copper68k
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected void CompleteFastTiming(M68kInstructionTimingKey key)
         {
+            if (ReferenceEquals(_profile, M68020CpuProfile.Ocs68040Accelerator25Mhz) &&
+                _instructionPipe.IsEmpty && !_timing.InstructionCache.Enabled)
+            {
+                _timing.CompleteFixed040Instruction(key);
+                return;
+            }
+
             var plan = _timing.GetPlan(key);
             _timing.CompleteFlatInstruction(ApplyEc020DecodeOverlap(plan));
             if (_instructionPipe.IsEmpty && !_timing.InstructionCache.Enabled)

@@ -5,7 +5,6 @@
 
 using System;
 using System.Buffers.Binary;
-using System.Runtime.CompilerServices;
 
 namespace Copper68k;
 
@@ -34,14 +33,6 @@ internal readonly record struct M68040RetainedLoop(
                 _ => null
             };
         }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal uint Execute(uint[] registers, out uint destination, out uint source)
-        {
-            destination = registers[Destination];
-            source = Immediate != 0 ? Immediate : registers[Source];
-            return registers[Destination] = unchecked(Subtract ? destination - source : destination + source);
-        }
     }
 
     internal static M68040RetainedLoop Decode(ReadOnlySpan<M68kAdvancedHotInstruction> body)
@@ -66,25 +57,49 @@ internal readonly record struct M68040RetainedLoop(
 
 internal partial class M68kAdvancedTimingInterpreter
 {
-    private bool CanRunRetainedLoop(in M68kAdvancedHotBlock block, int offset, long before, bool memory)
-        => State.Cycles == before && State.ProgramCounter == block.StartAddress &&
+    private bool CanRunRetainedLoop(ReadOnlySpan<M68kAdvancedHotInstruction> body, long before, bool memory)
+        => State.Cycles == before && State.ProgramCounter == body[0].Address &&
            !State.Halted && !State.Stopped && (State.StatusRegister & 0xC000) == 0 &&
-           !_instructionFrequency.Enabled && _instructionPipe.IsEmpty && !HasPendingM68040MovemContinuation &&
+           !_instructionFrequency.Enabled && _instructionPipe.IsEmpty &&
+           _instructionPipe.DeferredFaultAt(State.ProgramCounter) is null && !HasPendingM68040MovemContinuation &&
            State.M68040Mmu.DirectIdentityAccessEnabled && _timing.NextBusRequestMachineCycle <= before &&
            (!memory || _timing.DataCache?.Enabled != true) &&
-           _timedBus.RetainsM68040Loop(_hotInstructions.AsSpan(offset, block.Count));
+           _timedBus.RetainsM68040Loop(body);
 
-    private bool TryRunRetainedLoop(in M68kAdvancedHotBlock block, int offset,
+    private bool TryRunRetainedLoop(IM68kInstructionBoundary boundary, long deadline,
+        int remaining, out int executed)
+    {
+        executed = 0;
+        var start = State.ProgramCounter;
+        var distance = unchecked(State.LastInstructionProgramCounter - start);
+        if (distance is not (2 or 4) || (start & 1) != 0)
+            return false;
+
+        // Decode the words held by the CPU, even if a store changed backing
+        // RAM during the first lap. CanRunRetainedLoop validates them again
+        // after the host grants a batch.
+        int count = 1 + (int)(distance / 2);
+        if (remaining < count || (start & 7) + count * 2 > 6) return false;
+        Span<M68kAdvancedHotInstruction> body = stackalloc M68kAdvancedHotInstruction[count];
+        for (int i = 0; i < count; ++i)
+        {
+            uint pc = start + (uint)(i * 2);
+            var opcode = _timedBus.HeldM68040Word(pc);
+            body[i] = new(pc, opcode, (M68kAdvancedFastKind)_fastKinds[opcode], 2);
+        }
+        return TryExecuteRetainedLoop(body, boundary, deadline, remaining, out executed);
+    }
+
+    private bool TryExecuteRetainedLoop(ReadOnlySpan<M68kAdvancedHotInstruction> body,
         IM68kInstructionBoundary boundary, long deadline, int remaining, out int executed)
     {
         executed = 0;
-        if (!ReferenceEquals(_profile, M68020CpuProfile.Ocs68040Accelerator25Mhz))
-            return false;
-        var loop = M68040RetainedLoop.Decode(_hotInstructions.AsSpan(offset, block.Count));
-        if (!loop.Enabled) return false;
+        int count = body.Length;
+        var loop = M68040RetainedLoop.Decode(body);
+        if (!loop.Enabled || body[^1].Opcode != State.LastOpcode) return false;
         var before = State.Cycles;
         if (before < 0 || before > long.MaxValue / 4 - remaining ||
-            deadline < before + block.Count || !CanRunRetainedLoop(in block, offset, before, loop.First.Memory))
+            deadline < before + count || !CanRunRetainedLoop(body, before, loop.First.Memory))
             return false;
 
         var cpu = boundary as IM68kPureCpuTraceBatchBoundary;
@@ -111,29 +126,38 @@ internal partial class M68kAdvancedTimingInterpreter
         // Only retire complete iterations. The regular interpreter handles
         // a short grant, a partial last lap, or a change at the boundary.
         var end = Math.Min(deadline, granted);
-        if (end <= before || !CanRunRetainedLoop(in block, offset, before, loop.First.Memory) ||
+        if (end <= before || !CanRunRetainedLoop(body, before, loop.First.Memory) ||
             (direct != null && State.A[loop.First.Destination] != address))
             return false;
-        int limit = (int)Math.Min(end - before, remaining) / block.Count;
+        int limit = (int)Math.Min(end - before, remaining) / count;
         if (limit == 0) return false;
 
         var registers = State.D;
         int laps = 0;
         uint destination, source, result;
         bool taken;
+        // Bind operands once. Register sources stay live across both operations,
+        // including aliases of either destination.
+        uint firstImmediate = loop.First.Immediate, lastImmediate = loop.Last.Immediate;
+        ref uint firstSource = ref (firstImmediate == 0 ? ref registers[loop.First.Source] : ref firstImmediate);
+        ref uint lastSource = ref (lastImmediate == 0 ? ref registers[loop.Last.Source] : ref lastImmediate);
+        ref uint accumulator = ref registers[loop.First.Destination];
+        ref uint counter = ref registers[loop.Last.Destination];
         do
         {
             if (direct != null)
             {
                 // Commit each store, including the host's invalidation hook.
                 var value = BinaryPrimitives.ReadUInt32BigEndian(operand);
-                BinaryPrimitives.WriteUInt32BigEndian(operand, unchecked(value + loop.First.Immediate));
+                BinaryPrimitives.WriteUInt32BigEndian(operand, unchecked(value + firstImmediate));
                 direct.CompleteJitDirectRamWrite(address, 4);
             }
-            else if (block.Count == 3)
-                loop.First.Execute(registers, out _, out _);
+            else if (count == 3)
+                accumulator = unchecked(loop.First.Subtract ? accumulator - firstSource : accumulator + firstSource);
 
-            result = loop.Last.Execute(registers, out destination, out source);
+            destination = counter;
+            source = lastSource;
+            result = counter = unchecked(loop.Last.Subtract ? destination - source : destination + source);
             taken = (result == 0) == loop.BranchOnZero;
             laps++;
         } while (taken && laps < limit);
@@ -144,15 +168,15 @@ internal partial class M68kAdvancedTimingInterpreter
         // In the fixed 25 MHz profile each instruction starts on a rounded
         // machine cycle and costs one native tick. The last memory access is
         // at the start of the final lap. Retire the branch with normal timing.
-        executed = laps * block.Count;
-        if (direct != null) _timing.RecordPostedBusCompletion(before + executed - block.Count);
+        executed = laps * count;
+        if (direct != null) _timing.RecordPostedBusCompletion(before + executed - count);
         State.Cycles = before + executed - 1;
-        ref readonly var branch = ref _hotInstructions![offset + block.Count - 1];
+        ref readonly var branch = ref body[^1];
         State.ProgramCounter = branch.Address;
         ExecutionBoundaryProgramCounter = branch.Address;
         ExecutionBoundaryExceptionSequence = State.ExceptionSequence;
         BeginInstruction(branch.Opcode);
-        State.ProgramCounter = taken ? block.StartAddress : block.EndAddressExclusive;
+        State.ProgramCounter = taken ? body[0].Address : unchecked(branch.Address + 2);
         CompleteFastTiming(taken ? M68kInstructionTimingKey.BranchByteTaken :
             M68kInstructionTimingKey.BranchByteNotTaken);
 

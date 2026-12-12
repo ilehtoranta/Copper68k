@@ -1,0 +1,5 @@
+target,workload,iterations,instructions,baseline_builds,candidate_builds
+68000,coremark,16,11630005,9103124,0
+68000,dhrystone,25000,12001065,9950749,0
+68040,coremark,16,9719370,7766117,0
+68040,dhrystone,25000,10951061,8900749,0

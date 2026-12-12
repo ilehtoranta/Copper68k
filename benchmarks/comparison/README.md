@@ -71,7 +71,7 @@ $env:DOTNET_PROCESSOR_COUNT = '2'
 
 Use a clean Musashi checkout and a new output path. The driver builds the native adapter in a temporary directory, builds the Copper68k benchmark executable and writes a new CSV after validation. The default run produces 56 samples. Adding QEMU produces 70, matching the checked-in dataset.
 
-See the [initial interpreter profile](interpreter-profile/README.md), [retained-loop interpreter study](interpreter-profile/retained-loops/README.md) and [JIT optimization results](../../docs/JIT_OPTIMIZATION_RESULTS.md) for before-and-after measurements.
+See the [interpreter dispatch study](interpreter-profile/dispatch/README.md), [initial interpreter profile](interpreter-profile/README.md), [retained-loop interpreter study](interpreter-profile/retained-loops/README.md) and [JIT optimization results](../../docs/JIT_OPTIMIZATION_RESULTS.md) for before-and-after measurements.
 
 ## Optional system QEMU comparison
 
