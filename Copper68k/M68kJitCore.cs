@@ -2433,7 +2433,7 @@ namespace Copper68k
                     ObserveFastRamLoopBackedge(current.Root, pc, boundary);
 
                 _counters.V2TraceHandoffAttempts++;
-                if (_uncachedFastRamTraces &&
+                if ((_uncachedFastRamTraces || _cpuModel == M68kJitCpuModel.M68040 && _directRamBus != null) &&
                     Normalize(State.ProgramCounter) == pc &&
                     TryGetCachedV2HandoffTrace(current.Root, pc, out var linked))
                 {
@@ -3524,7 +3524,7 @@ namespace Copper68k
                     break;
                 }
 
-                if (!M68kDecoder.TryDecode(codeReader, pc, out var instruction, out var decodeReason, _cpuModel))
+                if (!M68kDecoder.TryDecode(codeReader, pc, out var instruction, out var decodeReason, _cpuModel, _v2Enabled))
                 {
                     CountBailout(decodeReason);
                     break;
@@ -5300,7 +5300,9 @@ namespace Copper68k
                     (_v2BusAccessEnabled && IsV2MemoryWriteEa(instruction.Destination)),
                 M68kJitOperation.Clr => instruction.Destination.Kind == M68kJitEaKind.DataRegister ||
                     (_v2BusAccessEnabled && IsV2MemoryWriteEa(instruction.Destination)),
-                M68kJitOperation.Tst => instruction.Destination.Kind == M68kJitEaKind.DataRegister ||
+                M68kJitOperation.ExtbLong or M68kJitOperation.SccRegister or
+                M68kJitOperation.BfextuRegister or M68kJitOperation.MultiplyLongRegister => _cpuModel == M68kJitCpuModel.M68040,
+                M68kJitOperation.Tst => instruction.Destination.Kind is M68kJitEaKind.DataRegister or M68kJitEaKind.AddressRegister ||
                     (allowMemoryRead && IsV2MemoryReadEa(instruction.Destination)),
                 M68kJitOperation.Addi or M68kJitOperation.Subi => instruction.Destination.Kind == M68kJitEaKind.DataRegister,
                 M68kJitOperation.Andi or M68kJitOperation.Ori or M68kJitOperation.Eori => instruction.Destination.Kind == M68kJitEaKind.DataRegister ||
@@ -5400,7 +5402,9 @@ namespace Copper68k
                     (options.V2BusAccessEnabled && IsV2MemoryWriteEa(instruction.Destination)),
                 M68kJitOperation.Clr => instruction.Destination.Kind == M68kJitEaKind.DataRegister ||
                     (options.V2BusAccessEnabled && IsV2MemoryWriteEa(instruction.Destination)),
-                M68kJitOperation.Tst => instruction.Destination.Kind == M68kJitEaKind.DataRegister ||
+                M68kJitOperation.ExtbLong or M68kJitOperation.SccRegister or
+                M68kJitOperation.BfextuRegister or M68kJitOperation.MultiplyLongRegister => options.CpuModel == M68kJitCpuModel.M68040,
+                M68kJitOperation.Tst => instruction.Destination.Kind is M68kJitEaKind.DataRegister or M68kJitEaKind.AddressRegister ||
                     (allowMemoryRead && IsV2MemoryReadEa(instruction.Destination)),
                 M68kJitOperation.Addi or M68kJitOperation.Subi => instruction.Destination.Kind == M68kJitEaKind.DataRegister,
                 M68kJitOperation.Andi or M68kJitOperation.Ori or M68kJitOperation.Eori => instruction.Destination.Kind == M68kJitEaKind.DataRegister ||
@@ -6165,6 +6169,10 @@ namespace Copper68k
             switch (instruction.Operation)
             {
                 case M68kJitOperation.Moveq:
+                case M68kJitOperation.ExtbLong:
+                case M68kJitOperation.SccRegister:
+                case M68kJitOperation.BfextuRegister:
+                case M68kJitOperation.MultiplyLongRegister:
                 case M68kJitOperation.Mulu:
                 case M68kJitOperation.Muls:
                 case M68kJitOperation.Divu:
@@ -6365,6 +6373,10 @@ namespace Copper68k
                 case M68kJitOperation.Divs:
                     MarkV2DataRegisterDirty(instruction.Register, ref loadDataRegisters);
                     return;
+                case M68kJitOperation.ExtbLong:
+                case M68kJitOperation.SccRegister:
+                case M68kJitOperation.BfextuRegister:
+                case M68kJitOperation.MultiplyLongRegister:
                 case M68kJitOperation.ExtWord:
                 case M68kJitOperation.ExtLong:
                 case M68kJitOperation.Swap:
@@ -7073,6 +7085,7 @@ namespace Copper68k
                     M68kJitOperation.Cmp or M68kJitOperation.Cmpa or M68kJitOperation.Cmpi or
                     M68kJitOperation.Andi or M68kJitOperation.Ori or M68kJitOperation.Eori or
                     M68kJitOperation.And or M68kJitOperation.Or or M68kJitOperation.Eor or
+                    M68kJitOperation.ExtbLong or M68kJitOperation.BfextuRegister or
                     M68kJitOperation.ExtWord or M68kJitOperation.ExtLong or M68kJitOperation.Swap or
                     M68kJitOperation.Exg;
         }
@@ -7195,8 +7208,18 @@ namespace Copper68k
                 case M68kJitOperation.ExtWord:
                     EmitV2Ext(il, context, instruction, M68kOperandSize.Word);
                     return;
+                case M68kJitOperation.ExtbLong:
                 case M68kJitOperation.ExtLong:
                     EmitV2Ext(il, context, instruction, M68kOperandSize.Long);
+                    return;
+                case M68kJitOperation.SccRegister:
+                    EmitV2SccRegister(il, context, instruction);
+                    return;
+                case M68kJitOperation.BfextuRegister:
+                    EmitV2BfextuRegister(il, context, instruction);
+                    return;
+                case M68kJitOperation.MultiplyLongRegister:
+                    EmitV2MultiplyLongRegister(il, context, instruction);
                     return;
                 case M68kJitOperation.Swap:
                     EmitV2Swap(il, context, instruction);
@@ -7929,8 +7952,9 @@ namespace Copper68k
             }
             else
             {
-                context.EmitLoadDataRegister(instruction.Register, M68kOperandSize.Word);
-                il.Emit(OpCodes.Conv_I2);
+                var fromByte = instruction.Operation == M68kJitOperation.ExtbLong;
+                context.EmitLoadDataRegister(instruction.Register, fromByte ? M68kOperandSize.Byte : M68kOperandSize.Word);
+                il.Emit(fromByte ? OpCodes.Conv_I1 : OpCodes.Conv_I2);
                 il.Emit(OpCodes.Conv_U4);
             }
 
@@ -7938,6 +7962,107 @@ namespace Copper68k
             context.EmitStoreDataRegister(instruction.Register, value, size);
             context.EmitSetPendingLogic(value, size);
             context.EmitAddCycles(4);
+        }
+
+        private static void EmitV2SccRegister(ILGenerator il, V2EmitContext context, M68kDecodedInstruction instruction)
+        {
+            var value = il.DeclareLocal(typeof(uint));
+            context.EmitCheckCondition(instruction.Condition);
+            il.Emit(OpCodes.Neg);
+            il.Emit(OpCodes.Conv_U1);
+            il.Emit(OpCodes.Stloc, value);
+            context.EmitStoreDataRegister(instruction.Register, value, M68kOperandSize.Byte);
+            context.EmitAddCycles(1);
+        }
+
+        private static void EmitV2BfextuRegister(ILGenerator il, V2EmitContext context, M68kDecodedInstruction instruction)
+        {
+            var offset = (instruction.Extension0 >> 6) & 31;
+            var width = instruction.Extension0 & 31;
+            if (width == 0)
+                width = 32;
+
+            // Register fields start at the MSB and wrap modulo 32. Read
+            // the entire field before modifying a possibly aliased Dn.
+            var reg = instruction.Source.Register;
+            var value = il.DeclareLocal(typeof(uint));
+            context.EmitLoadDataRegister(reg, M68kOperandSize.Long);
+            if (offset + width <= 32)
+            {
+                il.Emit(OpCodes.Ldc_I4, 32 - offset - width);
+                il.Emit(OpCodes.Shr_Un);
+            }
+            else
+            {
+                var rotate = offset + width - 32;
+                il.Emit(OpCodes.Ldc_I4, rotate);
+                il.Emit(OpCodes.Shl);
+                context.EmitLoadDataRegister(reg, M68kOperandSize.Long);
+                il.Emit(OpCodes.Ldc_I4, 32 - rotate);
+                il.Emit(OpCodes.Shr_Un);
+                il.Emit(OpCodes.Or);
+            }
+            EmitLoadUIntConstant(il, uint.MaxValue >> (32 - width));
+            il.Emit(OpCodes.And);
+            il.Emit(OpCodes.Stloc, value);
+            context.EmitStoreDataRegister(instruction.Register, value, M68kOperandSize.Long);
+
+            // N is the first bit of the field even for unsigned extraction.
+            var aligned = il.DeclareLocal(typeof(uint));
+            il.Emit(OpCodes.Ldloc, value);
+            il.Emit(OpCodes.Ldc_I4, 32 - width);
+            il.Emit(OpCodes.Shl);
+            il.Emit(OpCodes.Stloc, aligned);
+            context.EmitSetPendingLogic(aligned, M68kOperandSize.Long);
+            context.EmitAddCycles(1);
+        }
+
+        private static void EmitV2MultiplyLongRegister(ILGenerator il, V2EmitContext context, M68kDecodedInstruction instruction)
+        {
+            var widen = (instruction.Extension0 & 0x0800) != 0 ? OpCodes.Conv_I8 : OpCodes.Conv_U8;
+            var product = il.DeclareLocal(typeof(long));
+            var low = il.DeclareLocal(typeof(uint));
+            context.EmitLoadDataRegister(instruction.Register, M68kOperandSize.Long);
+            il.Emit(widen);
+            context.EmitLoadDataRegister(instruction.Source.Register, M68kOperandSize.Long);
+            il.Emit(widen);
+            il.Emit(OpCodes.Mul);
+            il.Emit(OpCodes.Stloc, product);
+            il.Emit(OpCodes.Ldloc, product);
+            il.Emit(OpCodes.Conv_U4);
+            il.Emit(OpCodes.Stloc, low);
+            context.EmitStoreDataRegister(instruction.Register, low, M68kOperandSize.Long);
+
+            // X is already live. NZ follow the low 32 bits of the product,
+            // V records whether widening it recovers the full product.
+            il.Emit(OpCodes.Ldc_I4_0);
+            il.Emit(OpCodes.Stloc, context.PendingKind);
+            il.Emit(OpCodes.Ldloc, context.StatusRegister);
+            il.Emit(OpCodes.Ldc_I4, ~LogicFlags);
+            il.Emit(OpCodes.And);
+            il.Emit(OpCodes.Ldloc, low);
+            il.Emit(OpCodes.Ldc_I4_0);
+            il.Emit(OpCodes.Clt);
+            il.Emit(OpCodes.Ldc_I4_3);
+            il.Emit(OpCodes.Shl);
+            il.Emit(OpCodes.Or);
+            il.Emit(OpCodes.Ldloc, low);
+            il.Emit(OpCodes.Ldc_I4_0);
+            il.Emit(OpCodes.Ceq);
+            il.Emit(OpCodes.Ldc_I4_2);
+            il.Emit(OpCodes.Shl);
+            il.Emit(OpCodes.Or);
+            il.Emit(OpCodes.Ldloc, low);
+            il.Emit(widen);
+            il.Emit(OpCodes.Ldloc, product);
+            il.Emit(OpCodes.Ceq);
+            il.Emit(OpCodes.Ldc_I4_1);
+            il.Emit(OpCodes.Xor);
+            il.Emit(OpCodes.Ldc_I4_1);
+            il.Emit(OpCodes.Shl);
+            il.Emit(OpCodes.Or);
+            il.Emit(OpCodes.Stloc, context.StatusRegister);
+            context.EmitAddCycles(1);
         }
 
         private static void EmitV2Swap(ILGenerator il, V2EmitContext context, M68kDecodedInstruction instruction)
@@ -8715,7 +8840,12 @@ namespace Copper68k
 
             il.MarkLabel(jumped);
             context.EmitReloadState();
-            context.EmitRecordOutOfBlockSideExit(root, target, codeStart, byteLength, isFallthrough: false);
+            // The call helper has already committed the stack transfer.
+            // Let the bus batch validate the successor and remaining budget.
+            if (context.M68040DirectRamEnabled)
+                context.EmitMarkOutOfBlockBranchExit(root, target, codeStart, byteLength, isFallthrough: false);
+            else
+                context.EmitRecordOutOfBlockSideExit(root, target, codeStart, byteLength, isFallthrough: false);
             il.Emit(OpCodes.Br, exit);
         }
 
@@ -8791,7 +8921,7 @@ namespace Copper68k
                 il.Emit(OpCodes.Ldarg_0);
                 EmitLoadUIntConstant(il, target);
                 context.EmitLoadAddressRegister(7);
-                il.Emit(OpCodes.Ldloca_S, returnTarget);
+                il.Emit(OpCodes.Ldloca, returnTarget);
                 il.Emit(OpCodes.Call, TryReadUncachedLeafReturnMethod);
                 il.Emit(OpCodes.Brfalse, regularBranch);
 
@@ -8811,6 +8941,10 @@ namespace Copper68k
                 context.EmitMarkOutOfBlockBranchExit(root, returnTarget, codeStart, byteLength, isFallthrough: false);
                 il.Emit(OpCodes.Br, exit);
                 il.MarkLabel(regularBranch);
+                context.EmitMarkOutOfBlockBranchExit(root, target, codeStart, byteLength, isFallthrough: false);
+            }
+            else if (context.M68040DirectRamEnabled)
+            {
                 context.EmitMarkOutOfBlockBranchExit(root, target, codeStart, byteLength, isFallthrough: false);
             }
             else
@@ -8854,7 +8988,7 @@ namespace Copper68k
                 var timedStack = il.DefineLabel();
                 il.Emit(OpCodes.Ldarg_0);
                 context.EmitLoadAddressRegister(7);
-                il.Emit(OpCodes.Ldloca_S, target);
+                il.Emit(OpCodes.Ldloca, target);
                 il.Emit(OpCodes.Call, TryPullM68000ZeroWaitReturnMethod);
                 il.Emit(OpCodes.Brfalse, timedStack);
                 EmitV2AdjustCallStack(il, context, pushing: false);
@@ -8872,7 +9006,7 @@ namespace Copper68k
                 var timedStack = il.DefineLabel();
                 il.Emit(OpCodes.Ldarg_0);
                 context.EmitLoadAddressRegister(7);
-                il.Emit(OpCodes.Ldloca_S, target);
+                il.Emit(OpCodes.Ldloca, target);
                 il.Emit(OpCodes.Call, TryPullZeroWaitReturnMethod);
                 il.Emit(OpCodes.Brfalse, timedStack);
                 EmitV2AdjustCallStack(il, context, pushing: false);
@@ -8897,7 +9031,7 @@ namespace Copper68k
                 EmitV2CallGraphReturnTargets(il, returnAddresses, target, labels, addressToIndex);
             }
 
-            if (context.GuardCodeWrites)
+            if (context.GuardCodeWrites || context.M68040DirectRamEnabled)
                 context.EmitMarkOutOfBlockBranchExit(root, target, codeStart, byteLength, isFallthrough: false);
             else
                 context.EmitRecordOutOfBlockSideExit(root, target, codeStart, byteLength, isFallthrough: false);
@@ -9175,16 +9309,18 @@ namespace Copper68k
                     var directValue = il.DeclareLocal(typeof(uint));
                     var directMiss = il.DefineLabel();
                     il.Emit(OpCodes.Ldarg_0);
-                    il.Emit(OpCodes.Ldloca_S, context.Cycles);
+                    il.Emit(OpCodes.Ldloca, context.Cycles);
                     il.Emit(OpCodes.Ldloc, address);
-                    il.Emit(OpCodes.Ldloca_S, directValue);
+                    // The local index can exceed 255 in large bus graphs.
+                    // Leave the short-form choice to ILGenerator.
+                    il.Emit(OpCodes.Ldloca, directValue);
                     il.Emit(OpCodes.Call, GetM68040DirectReadMethod(size));
                     il.Emit(OpCodes.Brfalse, directMiss);
                     il.Emit(OpCodes.Ldloc, directValue);
                     il.Emit(OpCodes.Br, done);
                     il.MarkLabel(directMiss);
                     il.Emit(OpCodes.Ldarg_0);
-                    il.Emit(OpCodes.Ldloca_S, context.Cycles);
+                    il.Emit(OpCodes.Ldloca, context.Cycles);
                     il.Emit(OpCodes.Call, FlushM68040DirectRamWorkRefMethod);
                 }
 
@@ -9253,7 +9389,7 @@ namespace Copper68k
                     il.Emit(OpCodes.Ldloc, fastMemoryBus);
                     il.Emit(OpCodes.Ldloc, address);
                     il.Emit(OpCodes.Ldc_I4, (int)size);
-                    il.Emit(OpCodes.Ldloca_S, fastValue);
+                    il.Emit(OpCodes.Ldloca, fastValue);
                     il.Emit(OpCodes.Callvirt, TryReadJitZeroWaitMemoryMethod);
                     il.Emit(OpCodes.Brfalse, slowRead);
                     il.Emit(OpCodes.Ldloc, fastValue);
@@ -9265,7 +9401,7 @@ namespace Copper68k
             if (context.M68040DirectRamEnabled)
             {
                 il.Emit(OpCodes.Ldarg_0);
-                il.Emit(OpCodes.Ldloca_S, context.Cycles);
+                il.Emit(OpCodes.Ldloca, context.Cycles);
                 il.Emit(OpCodes.Call, FlushM68040DirectRamWorkRefMethod);
             }
 
@@ -9289,7 +9425,7 @@ namespace Copper68k
                 il.BeginExceptionBlock();
             }
             il.Emit(OpCodes.Ldarg_0);
-            il.Emit(OpCodes.Ldloca_S, context.Cycles);
+            il.Emit(OpCodes.Ldloca, context.Cycles);
             il.Emit(OpCodes.Ldloc, address);
             if (context.M68000MemoryHelpers)
             {
@@ -9327,7 +9463,7 @@ namespace Copper68k
                 {
                     var directMiss = il.DefineLabel();
                     il.Emit(OpCodes.Ldarg_0);
-                    il.Emit(OpCodes.Ldloca_S, context.Cycles);
+                    il.Emit(OpCodes.Ldloca, context.Cycles);
                     il.Emit(OpCodes.Ldloc, address);
                     il.Emit(OpCodes.Ldloc, value);
                     il.Emit(OpCodes.Call, GetM68040DirectWriteMethod(size));
@@ -9335,7 +9471,7 @@ namespace Copper68k
                     il.Emit(OpCodes.Br, done);
                     il.MarkLabel(directMiss);
                     il.Emit(OpCodes.Ldarg_0);
-                    il.Emit(OpCodes.Ldloca_S, context.Cycles);
+                    il.Emit(OpCodes.Ldloca, context.Cycles);
                     il.Emit(OpCodes.Call, FlushM68040DirectRamWorkRefMethod);
                 }
 
@@ -9425,7 +9561,7 @@ namespace Copper68k
             if (context.M68040DirectRamEnabled)
             {
                 il.Emit(OpCodes.Ldarg_0);
-                il.Emit(OpCodes.Ldloca_S, context.Cycles);
+                il.Emit(OpCodes.Ldloca, context.Cycles);
                 il.Emit(OpCodes.Call, FlushM68040DirectRamWorkRefMethod);
             }
 
@@ -9443,7 +9579,7 @@ namespace Copper68k
             if (context.ReportM68040MemoryFaults)
                 il.BeginExceptionBlock();
             il.Emit(OpCodes.Ldarg_0);
-            il.Emit(OpCodes.Ldloca_S, context.Cycles);
+            il.Emit(OpCodes.Ldloca, context.Cycles);
             il.Emit(OpCodes.Ldloc, address);
             il.Emit(OpCodes.Ldloc, value);
             if (context.M68000MemoryHelpers)
@@ -16346,12 +16482,15 @@ namespace Copper68k
 
         private void DrainAsyncCompileResults()
         {
-            if (_asyncCompiler == null)
-            {
-                return;
-            }
+            // A failed TryDequeue clears a large result struct. Keep it
+            // off the dispatch path while the completion queue is empty.
+            if (_asyncCompiler != null && _asyncCompiler.HasCompleted)
+                InstallCompletedCompilations();
+        }
 
-            while (_asyncCompiler.TryDequeueCompleted(out var result))
+        private void InstallCompletedCompilations()
+        {
+            while (_asyncCompiler!.TryDequeueCompleted(out var result))
             {
                 _counters.AsyncWorkerCompilesStarted++;
                 _counters.AsyncWorkerCompileMilliseconds += Math.Max(0, result.CompileMilliseconds);
@@ -17419,7 +17558,7 @@ namespace Copper68k
                 _il.Emit(OpCodes.Ldc_I4, (int)GetClassicM68000MicrosequenceCore(in instruction).Kind);
                 _il.Emit(OpCodes.Ldc_I4, instruction.ExtensionCount);
                 _il.Emit(OpCodes.Ldc_I4, instruction.Extension0);
-                _il.Emit(OpCodes.Ldloca_S, Cycles);
+                _il.Emit(OpCodes.Ldloca, Cycles);
                 _il.Emit(OpCodes.Call, BeginM68000PipelineInstruction);
                 _il.Emit(OpCodes.Brfalse, exit);
             }
@@ -19071,6 +19210,8 @@ namespace Copper68k
                 }
                 return first;
             }
+
+            public bool HasCompleted => !_completed.IsEmpty;
 
             public bool TryDequeueCompleted(out M68kJitCompileResult result)
                 => _completed.TryDequeue(out result);

@@ -5,6 +5,113 @@ namespace Copper68k.Tests;
 
 public sealed class M68040UncachedJitTests
 {
+    [Theory]
+    [InlineData(0x4A88, 0)] // TST.L A0
+    [InlineData(0x4A48, 0)] // TST.W A0
+    [InlineData(0x49C0, 0)] // EXTB.L D0
+    [InlineData(0xE9C0, 0x1684)] // BFEXTU D0{26:4},D1
+    [InlineData(0xE9C0, 0x0507)] // Aliased destination
+    [InlineData(0xE9C0, 0x17C2)] // Wrap past bit 31
+    [InlineData(0xE9C0, 0x1000)] // Width zero encodes 32
+    [InlineData(0x4C01, 0x0800)] // MULS.L D1,D0
+    [InlineData(0x4C01, 0x0000)] // MULU.L D1,D0
+    [InlineData(0x4C00, 0x0800)] // Square
+    [InlineData(0x57C0, 0)] // SEQ D0
+    [InlineData(0x5DC5, 0)] // SLT D5
+    public void CompiledIntegerRegisterFormsMatchInterpreter(int opcode, int extension)
+    {
+        var extended = opcode is 0xE9C0 or 0x4C01 or 0x4C00;
+        CheckIntegerBlock(extended ? [(ushort)opcode, (ushort)extension] : [(ushort)opcode], 1);
+    }
+
+    [Fact]
+    public void RegisterConditionsReadPendingFlagsAndPreserveUpperBytes()
+    {
+        for (var condition = 0; condition < 16; condition++)
+            CheckIntegerBlock([0xB081, (ushort)(0x50C5 | condition << 8)], 2); // CMP.L D1,D0 / Scc D5
+    }
+
+    [Fact]
+    public void IntegerSequenceMatchesAtEveryCutoff()
+    {
+        // ADDQ.L sets X, BFEXTU sets NZ, MULS.L sets NZV and SLT reads N/V.
+        CheckIntegerBlock([0x5280, 0xE9C0, 0x1684, 0xE9C0, 0x0507, 0x4C01, 0x0800,
+            0x5DC5, 0x4A88, 0x57C0, 0x49C0], 8);
+    }
+
+    private static void CheckIntegerBlock(ushort[] words, int count)
+    {
+        const uint code = 0x00500000, stack = 0x00700000;
+        var bus = new WritableCodeBus();
+        for (var i = 0; i < words.Length; i++)
+            bus.Initialize(code + 2u * (uint)i, words[i], 2);
+        bus.Initialize(code + 2u * (uint)words.Length, (ushort)(0x6000 | (byte)(-2 * (words.Length + 1))), 2);
+        using var jit = M68kJitCore.CreateM68040ForTesting(bus, enableV2: true);
+        var scalar = new M68040Interpreter(bus, M68020CpuProfile.Ocs68040JitMaxSpeed);
+        var boundary = new Boundary();
+        jit.Reset(code, stack);
+        jit.State.CacheControlRegister = 0x8000;
+        var warm = 256 * (count + 1);
+        Assert.Equal(warm, jit.ExecuteInstructions(warm, long.MaxValue, boundary));
+        uint[] inputs = [0, 1, 0x80, 0x8000, 0x7FFF_FFFF, 0x8000_0000, 0xFFFF_FFFF, 0x5555_AA95];
+        foreach (var value in inputs)
+        for (var steps = 1; steps <= count; steps++)
+        {
+            scalar.Reset(code, stack);
+            jit.ResetForBenchmark(code, stack);
+            foreach (var state in new[] { scalar.State, jit.State })
+            {
+                state.CacheControlRegister = 0x8000;
+                state.StatusRegister = (ushort)(0x2700 | (value & 31));
+                state.D[0] = state.A[0] = value;
+                state.D[1] = value == 0x8000_0000 ? uint.MaxValue : 3;
+                state.D[5] = 0x1234_5678;
+            }
+            for (var i = 0; i < steps; i++)
+                scalar.ExecuteInstruction();
+            Assert.Equal(steps, jit.ExecuteInstructions(count, steps, boundary));
+            Assert.Equal(scalar.State.ProgramCounter, jit.State.ProgramCounter);
+            Assert.Equal(scalar.State.LastOpcode, jit.State.LastOpcode);
+            Assert.Equal(scalar.State.Cycles, jit.State.Cycles);
+            Assert.Equal(scalar.State.StatusRegister, jit.State.StatusRegister);
+            Assert.Equal(scalar.State.D, jit.State.D);
+            Assert.Equal(scalar.State.A, jit.State.A);
+            Assert.Equal(0, jit.GetJitStatistics().FallbackInstructions);
+        }
+    }
+
+    [Theory]
+    [InlineData(0x4A88)]
+    [InlineData(0x49C0)]
+    [InlineData(0xE9C0)]
+    [InlineData(0x4C01)]
+    [InlineData(0x57C0)]
+    public void RegisterExtensionsRemainScopedToM68040V2(int opcode)
+    {
+        const uint code = 0x00500000;
+        var bus = new WritableCodeBus();
+        bus.Initialize(code, (uint)opcode, 2);
+        bus.Initialize(code + 2, 0, 2);
+        Assert.False(M68kDecoder.TryDecode(bus, code, out _, out _, M68kJitCpuModel.M68000));
+        Assert.False(M68kDecoder.TryDecode(bus, code, out _, out _, M68kJitCpuModel.M68040, enableV2Registers: false));
+    }
+
+    [Theory]
+    [InlineData(0x4A08, 0)] // No byte TST on An
+    [InlineData(0xE9C0, 0x1801)] // Dynamic offset
+    [InlineData(0xE9C0, 0x1020)] // Dynamic width
+    [InlineData(0xE9C0, 0x8001)] // Reserved
+    [InlineData(0x4C01, 0x0400)] // Wide product
+    [InlineData(0x4C01, 0x0008)] // Reserved
+    public void IntegerFormsOutsideCompiledSubsetStayOnInterpreter(int opcode, int extension)
+    {
+        const uint code = 0x00500000;
+        var bus = new WritableCodeBus();
+        bus.Initialize(code, (uint)opcode, 2);
+        bus.Initialize(code + 2, (uint)extension, 2);
+        Assert.False(M68kDecoder.TryDecode(bus, code, out _, out _, M68kJitCpuModel.M68040));
+    }
+
     [Fact]
     public void PendingBusTargetKeepsCompiledListReversalLoop()
     {
@@ -530,14 +637,45 @@ public sealed class M68040UncachedJitTests
         return CompileV2ForTest(code, instructions, "Tier3", pureCpu);
     }
 
+    [Fact]
+    public void LongMemoryCopyTraceCanAddressLocalsBeyond255()
+    {
+        const uint code = 0x00500000, source = 0x00600000, destination = 0x00601000;
+        var bus = new WritableCodeBus();
+        var instructions = new M68kDecodedInstruction[48];
+        for (var i = 0; i < instructions.Length; i++)
+        {
+            var pc = code + (uint)i * 2;
+            bus.Initialize(pc, 0x20D9, 2); // MOVE.L (A1)+,(A0)+
+            bus.Initialize(source + (uint)i * 4, 0xC0FF0000u + (uint)i, 4);
+            Assert.True(M68kDecoder.TryDecode(bus, pc, out instructions[i], out _, M68kJitCpuModel.M68040));
+        }
+        var trace = CompileV2ForTest(code, instructions, "Tier3", pureCpu: false, directRam: true);
+        using var jit = M68kJitCore.CreateM68040ForTesting(bus, enableV2: true);
+        jit.Reset(code, 0x00700000);
+        jit.State.A[0] = destination;
+        jit.State.A[1] = source;
+        var count = instructions.Length;
+        Assert.Equal(count, (int)trace.DynamicInvoke(jit, count, long.MaxValue, new Boundary())!);
+        Assert.Equal(code + 2u * (uint)count, jit.State.ProgramCounter);
+        Assert.Equal(destination + 4u * (uint)count, jit.State.A[0]);
+        Assert.Equal(source + 4u * (uint)count, jit.State.A[1]);
+        for (var i = 0; i < count; i++)
+        {
+            var address = destination + 4u * (uint)i;
+            Assert.Equal(0xC0FF, bus.ReadHostWord(address));
+            Assert.Equal(i, bus.ReadHostWord(address + 2));
+        }
+    }
+
     private static Delegate CompileV2ForTest(
-        uint code, M68kDecodedInstruction[] instructions, string tierName, bool pureCpu)
+        uint code, M68kDecodedInstruction[] instructions, string tierName, bool pureCpu, bool directRam = false)
     {
         var compile = typeof(M68kJitCore).GetMethod("CompileV2", BindingFlags.NonPublic | BindingFlags.Static)!;
         var tier = Enum.Parse(compile.GetParameters()[1].ParameterType, tierName);
         return (Delegate)compile.Invoke(null,
             [code, tier, instructions, code, instructions.Sum(instruction => instruction.Length),
-                pureCpu, false, true, false, false, false, true, true, false])!;
+                pureCpu, false, true, false, false, directRam, true, true, false])!;
     }
 
     public enum CodeChange

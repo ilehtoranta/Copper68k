@@ -299,6 +299,56 @@ public sealed class M68040AcceleratedMovemTests
         Assert.Equal(1, jit.State.Cycles);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void DirectRamCallAndReturnChainRespectsInstructionCutoffs(bool absolute)
+    {
+        const uint code = MovemBus.Code, stack = 0x00700000;
+        var jitBus = new Move16Bus();
+        var scalarBus = new Move16Bus();
+        foreach (var bus in new[] { jitBus, scalarBus })
+        {
+            if (absolute)
+            {
+                bus.Initialize(code, 0x4EB9, 2); // JSR absolute long
+                bus.Initialize(code + 2, code + 0x40, 4);
+            }
+            else
+                bus.Initialize(code, 0x613E, 2); // BSR.S
+            var after = absolute ? 6u : 2u;
+            bus.Initialize(code + after, 0x5280, 2);
+            bus.Initialize(code + after + 2, absolute ? 0x60F6u : 0x60FAu, 2);
+            bus.Initialize(code + 0x40, 0x5481, 2);
+            bus.Initialize(code + 0x42, 0x4E75, 2);
+        }
+        using var jit = M68kJitCore.CreateM68040ForTesting(jitBus, enableV2: true);
+        var scalar = new M68040Interpreter(scalarBus, M68020CpuProfile.Ocs68040JitMaxSpeed);
+        var boundary = new Boundary();
+        jit.Reset(code, stack);
+        jit.State.CacheControlRegister = 0x8000;
+        Assert.Equal(5000, jit.ExecuteInstructions(5000, long.MaxValue, boundary));
+        for (var steps = 1; steps <= 5; steps++)
+        {
+            jit.ResetForBenchmark(code, stack);
+            scalar.Reset(code, stack);
+            jit.State.CacheControlRegister = scalar.State.CacheControlRegister = 0x8000;
+            for (var i = 0; i < steps; i++)
+                scalar.ExecuteInstruction();
+            Assert.Equal(steps, jit.ExecuteInstructions(steps, long.MaxValue, boundary));
+            Assert.Equal(scalar.State.ProgramCounter, jit.State.ProgramCounter);
+            Assert.Equal(scalar.State.LastOpcode, jit.State.LastOpcode);
+            Assert.Equal(scalar.State.Cycles, jit.State.Cycles);
+            Assert.Equal(scalar.State.StatusRegister, jit.State.StatusRegister);
+            Assert.Equal(scalar.State.D, jit.State.D);
+            Assert.Equal(scalar.State.A, jit.State.A);
+            Assert.Equal(scalarBus.ReadHostWord(stack - 4), jitBus.ReadHostWord(stack - 4));
+            Assert.Equal(scalarBus.ReadHostWord(stack - 2), jitBus.ReadHostWord(stack - 2));
+            if (steps == 5)
+                Assert.True(jit.Counters.V2TraceHandoffExecutions > 0);
+        }
+    }
+
     private sealed class Boundary : IM68kBusAccessTraceBatchBoundary, IM68kPureCpuTraceBatchBoundary
     {
         public bool BeforeInstruction() => true;
