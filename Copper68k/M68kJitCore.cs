@@ -146,6 +146,7 @@ namespace Copper68k
         private readonly IM68kJitTimedMemoryBus? _timedMemoryBus;
         private readonly IM68kJitDirectRamBus? _directRamBus;
         private readonly M68kJitDirectRamMap _directRamMap;
+        private readonly uint _zeroWaitRamLength;
         private readonly byte[] _m68000DirectZeroWaitBankKinds = Array.Empty<byte>();
         private readonly int[] _m68000DirectZeroWaitBankOffsets = Array.Empty<int>();
         private readonly byte[] _m68000DirectZeroWaitMemory = Array.Empty<byte>();
@@ -389,6 +390,10 @@ namespace Copper68k
             throw new MissingMethodException(typeof(M68kJitCore).FullName, nameof(PullLong));
         private static readonly MethodInfo TryReadUncachedLeafReturnMethod =
             RequiredV2MemoryHelper(nameof(TryReadUncachedLeafReturn), typeof(uint), typeof(uint), typeof(uint).MakeByRefType());
+        private static readonly MethodInfo TryPushDirectReturnMethod =
+            RequiredV2MemoryHelper(nameof(TryPushDirectReturn), typeof(uint), typeof(uint));
+        private static readonly MethodInfo TryPullDirectReturnMethod =
+            RequiredV2MemoryHelper(nameof(TryPullDirectReturn), typeof(uint), typeof(uint).MakeByRefType());
         private static readonly MethodInfo TryPushZeroWaitReturnMethod =
             RequiredV2MemoryHelper(nameof(TryPushZeroWaitReturn), typeof(uint), typeof(uint));
         private static readonly MethodInfo TryPullZeroWaitReturnMethod =
@@ -742,6 +747,16 @@ namespace Copper68k
                 directRamMap.IsValid)
             {
                 _directRamMap = directRamMap;
+                if (options.CpuModel == M68kJitCpuModel.M68040 && directRamMap.RealFastIsZeroWait &&
+                    directRamMap.BankShift >= 2 && directRamMap.BankKinds.Length != 0 &&
+                    directRamMap.BankKinds[0] == (byte)M68kJitDirectRamBankKind.RealFast &&
+                    directRamMap.BankOffsets[0] == 0)
+                {
+                    // Aligned byte, word and long transfers cannot straddle a
+                    // full bank. Leave partial trailing words to the resolver.
+                    _zeroWaitRamLength = Math.Min(1u << directRamMap.BankShift,
+                        (uint)directRamMap.RealFastMemory.Length & ~3u);
+                }
                 if (options.CpuModel == M68kJitCpuModel.M68000 &&
                     directRamMap.RealFastIsZeroWait &&
                     directRamMap.BankShift < 31)
@@ -6567,11 +6582,12 @@ namespace Copper68k
                 out var loadAddressRegisters,
                 out var dirtyDataRegisters,
                 out var dirtyAddressRegisters);
-            if (guardCodeWrites || useM68000MemoryHelpers)
+            if (guardCodeWrites || useM68000MemoryHelpers || m68040DirectRamEnabled)
             {
                 foreach (var instruction in instructions)
                 {
-                    if (instruction.Operation is M68kJitOperation.Bsr or M68kJitOperation.Rts)
+                    if (instruction.Operation is M68kJitOperation.Bsr or M68kJitOperation.Rts ||
+                        (m68040DirectRamEnabled && instruction.Operation == M68kJitOperation.Jsr))
                     {
                         loadAddressRegisters |= 1 << 7;
                         dirtyAddressRegisters |= 1 << 7;
@@ -6581,7 +6597,7 @@ namespace Copper68k
             }
             var preserveM68000Pipeline = useM68000MemoryHelpers && pureCpuBatchEligible &&
                 CanPreserveM68000RegisterPipeline(instructions);
-            if (!preserveM68000Pipeline && V2TraceNeedsFullEntryRegisterLoad(instructions))
+            if (!preserveM68000Pipeline && V2TraceNeedsFullEntryRegisterLoad(instructions, m68040DirectRamEnabled))
             {
                 loadDataRegisters = 0xFF;
                 loadAddressRegisters = 0xFF;
@@ -6623,10 +6639,18 @@ namespace Copper68k
                     minimalCycleTiming);
         }
 
-        private static bool V2TraceNeedsFullEntryRegisterLoad(M68kDecodedInstruction[] instructions)
+        private static bool V2TraceNeedsFullEntryRegisterLoad(M68kDecodedInstruction[] instructions, bool directRam)
         {
             for (var i = 0; i < instructions.Length; i++)
             {
+                // Calls track A7 and the EA explicitly. MOVEM and PEA use
+                // State after spilling live registers and reload them on return.
+                // Unreferenced registers are already authoritative in State.
+                if (directRam && instructions[i].Operation is
+                    M68kJitOperation.Jsr or M68kJitOperation.Bsr or M68kJitOperation.Rts or
+                    M68kJitOperation.Movem or M68kJitOperation.Pea)
+                    continue;
+
                 if (instructions[i].Operation is
                     M68kJitOperation.Divu or
                     M68kJitOperation.Divs or
@@ -6885,7 +6909,7 @@ namespace Copper68k
                     context.CallGraphReturns = [.. returns];
                 }
 
-                var entryPoints = guardCodeWrites && minimalCycleTiming
+                var entryPoints = (guardCodeWrites || m68040DirectRamEnabled) && minimalCycleTiming
                     ? CollectV2RegisterRunEntries(instructions, root, context.CallGraphReturns)
                     : null;
                 List<(Label Label, M68kDecodedInstruction Last, int Count)>? partialRuns = null;
@@ -8914,6 +8938,21 @@ namespace Copper68k
             var jumped = il.DefineLabel();
             EmitV2ResolveAddress(il, context, instruction.Source);
             il.Emit(OpCodes.Stloc, target);
+            if (context.M68040DirectRamEnabled)
+            {
+                var timedStack = il.DefineLabel();
+                il.Emit(OpCodes.Ldarg_0);
+                context.EmitLoadAddressRegister(7);
+                il.Emit(OpCodes.Ldloc, context.ProgramCounter);
+                il.Emit(OpCodes.Call, TryPushDirectReturnMethod);
+                il.Emit(OpCodes.Brfalse, timedStack);
+                EmitV2AdjustCallStack(il, context, pushing: true);
+                context.EmitSetProgramCounter(target);
+                context.EmitAddCycles(GetV2JsrCycles(instruction));
+                context.EmitMarkOutOfBlockBranchExit(root, target, codeStart, byteLength, isFallthrough: false);
+                il.Emit(OpCodes.Br, exit);
+                il.MarkLabel(timedStack);
+            }
             context.EmitStoreState(recordLazyWriteback: false);
             context.EmitBeginCoreInstructionCycleFloor();
             LocalBuilder? completed = null;
@@ -8984,13 +9023,13 @@ namespace Copper68k
             }
 
             var stackResolved = il.DefineLabel();
-            if (context.GuardCodeWrites)
+            if (context.GuardCodeWrites || context.M68040DirectRamEnabled)
             {
                 var timedStack = il.DefineLabel();
                 il.Emit(OpCodes.Ldarg_0);
                 context.EmitLoadAddressRegister(7);
                 il.Emit(OpCodes.Ldloc, context.ProgramCounter);
-                il.Emit(OpCodes.Call, TryPushZeroWaitReturnMethod);
+                il.Emit(OpCodes.Call, context.M68040DirectRamEnabled ? TryPushDirectReturnMethod : TryPushZeroWaitReturnMethod);
                 il.Emit(OpCodes.Brfalse, timedStack);
                 EmitV2AdjustCallStack(il, context, pushing: true);
                 il.Emit(OpCodes.Br, stackResolved);
@@ -9105,13 +9144,13 @@ namespace Copper68k
             }
 
             var stackResolved = il.DefineLabel();
-            if (context.GuardCodeWrites)
+            if (context.GuardCodeWrites || context.M68040DirectRamEnabled)
             {
                 var timedStack = il.DefineLabel();
                 il.Emit(OpCodes.Ldarg_0);
                 context.EmitLoadAddressRegister(7);
                 il.Emit(OpCodes.Ldloca, target);
-                il.Emit(OpCodes.Call, TryPullZeroWaitReturnMethod);
+                il.Emit(OpCodes.Call, context.M68040DirectRamEnabled ? TryPullDirectReturnMethod : TryPullZeroWaitReturnMethod);
                 il.Emit(OpCodes.Brfalse, timedStack);
                 EmitV2AdjustCallStack(il, context, pushing: false);
                 il.Emit(OpCodes.Br, stackResolved);
@@ -9161,6 +9200,12 @@ namespace Copper68k
             il.Emit(pushing ? OpCodes.Sub : OpCodes.Add);
             il.Emit(OpCodes.Stloc, stackPointer);
             context.EmitStoreAddressRegister(7, stackPointer);
+            if (context.M68040DirectRamEnabled)
+            {
+                il.Emit(OpCodes.Ldloc, context.State);
+                il.Emit(OpCodes.Ldloc, stackPointer);
+                il.Emit(OpCodes.Call, typeof(M68kCpuState).GetMethod(nameof(M68kCpuState.SetActiveStackPointer))!);
+            }
         }
 
         private static void EmitV2Bcc(
@@ -10870,6 +10915,20 @@ namespace Copper68k
         {
             _counters.V2LazyWritebacks++;
         }
+
+        private void RecordV2ProbedRead(int kind)
+        {
+            if (kind == 1)
+                _counters.V2ZeroWaitReadRom++;
+            else if (kind == 2)
+                _counters.V2ZeroWaitReadOverlay++;
+            else
+                _counters.V2ZeroWaitReadRealFast++;
+        }
+
+        private void RecordV2ProbedWrite() => _counters.V2ZeroWaitWriteRealFast++;
+        private void RecordV2SlowRead() => _counters.V2ZeroWaitReadSlow++;
+        private void RecordV2SlowWrite() => _counters.V2ZeroWaitWriteSlow++;
 
         private void RecordV2ZeroWaitTraceStats(
             int readRealFast,
@@ -14638,6 +14697,19 @@ namespace Copper68k
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private bool TryReadM68040DirectRamByte(ref long cycles, uint address, out uint value)
         {
+            if (address < _zeroWaitRamLength)
+            {
+                value = _directRamMap.RealFastMemory[(int)address];
+                RecordM68040DirectRamRead(ref cycles, M68kJitDirectRamBankKind.RealFast, M68kOperandSize.Byte);
+                return true;
+            }
+
+            return TryReadBankedRamByte(ref cycles, address, out value);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private bool TryReadBankedRamByte(ref long cycles, uint address, out uint value)
+        {
             if (!TryResolveM68040DirectRam(address, 1, out var memory, out var offset, out var kind))
             {
                 _counters.M68040DirectRamReadMisses++;
@@ -14652,6 +14724,19 @@ namespace Copper68k
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private bool TryReadM68040DirectRamWord(ref long cycles, uint address, out uint value)
+        {
+            if (address < _zeroWaitRamLength && (address & 1) == 0)
+            {
+                value = ReadDirectRamWord(_directRamMap.RealFastMemory, (int)address);
+                RecordM68040DirectRamRead(ref cycles, M68kJitDirectRamBankKind.RealFast, M68kOperandSize.Word);
+                return true;
+            }
+
+            return TryReadBankedRamWord(ref cycles, address, out value);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private bool TryReadBankedRamWord(ref long cycles, uint address, out uint value)
         {
             if ((address & 1) != 0 ||
                 !TryResolveM68040DirectRam(address, 2, out var memory, out var offset, out var kind))
@@ -14669,6 +14754,19 @@ namespace Copper68k
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private bool TryReadM68040DirectRamLong(ref long cycles, uint address, out uint value)
         {
+            if (address < _zeroWaitRamLength && (address & 3) == 0)
+            {
+                value = ReadDirectRamLong(_directRamMap.RealFastMemory, (int)address);
+                RecordM68040DirectRamRead(ref cycles, M68kJitDirectRamBankKind.RealFast, M68kOperandSize.Long);
+                return true;
+            }
+
+            return TryReadBankedRamLong(ref cycles, address, out value);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private bool TryReadBankedRamLong(ref long cycles, uint address, out uint value)
+        {
             if ((address & 3) != 0 ||
                 !TryResolveM68040DirectRam(address, 4, out var memory, out var offset, out var kind))
             {
@@ -14685,6 +14783,19 @@ namespace Copper68k
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private bool TryWriteM68040DirectRamByte(ref long cycles, uint address, uint value)
         {
+            if (address < _zeroWaitRamLength)
+            {
+                _directRamMap.RealFastMemory[(int)address] = (byte)value;
+                RecordM68040DirectRamWrite(ref cycles, M68kJitDirectRamBankKind.RealFast, M68kOperandSize.Byte, address, 1);
+                return true;
+            }
+
+            return TryWriteBankedRamByte(ref cycles, address, value);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private bool TryWriteBankedRamByte(ref long cycles, uint address, uint value)
+        {
             if (!TryResolveM68040DirectRam(address, 1, out var memory, out var offset, out var kind))
             {
                 _counters.M68040DirectRamWriteMisses++;
@@ -14698,6 +14809,19 @@ namespace Copper68k
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private bool TryWriteM68040DirectRamWord(ref long cycles, uint address, uint value)
+        {
+            if (address < _zeroWaitRamLength && (address & 1) == 0)
+            {
+                WriteDirectRamWord(_directRamMap.RealFastMemory, (int)address, (ushort)value);
+                RecordM68040DirectRamWrite(ref cycles, M68kJitDirectRamBankKind.RealFast, M68kOperandSize.Word, address, 2);
+                return true;
+            }
+
+            return TryWriteBankedRamWord(ref cycles, address, value);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private bool TryWriteBankedRamWord(ref long cycles, uint address, uint value)
         {
             if ((address & 1) != 0 ||
                 !TryResolveM68040DirectRam(address, 2, out var memory, out var offset, out var kind))
@@ -14713,6 +14837,19 @@ namespace Copper68k
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private bool TryWriteM68040DirectRamLong(ref long cycles, uint address, uint value)
+        {
+            if (address < _zeroWaitRamLength && (address & 3) == 0)
+            {
+                WriteDirectRamLong(_directRamMap.RealFastMemory, (int)address, value);
+                RecordM68040DirectRamWrite(ref cycles, M68kJitDirectRamBankKind.RealFast, M68kOperandSize.Long, address, 4);
+                return true;
+            }
+
+            return TryWriteBankedRamLong(ref cycles, address, value);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private bool TryWriteBankedRamLong(ref long cycles, uint address, uint value)
         {
             if ((address & 3) != 0 ||
                 !TryResolveM68040DirectRam(address, 4, out var memory, out var offset, out var kind))
@@ -15667,6 +15804,35 @@ namespace Copper68k
             }
 
             return TryPullZeroWaitReturn(stack, out returnAddress);
+        }
+
+        private bool TryPushDirectReturn(uint stackPointer, uint value)
+        {
+            var address = unchecked(stackPointer - 4);
+            if (address >= _zeroWaitRamLength || (address & 3) != 0 ||
+                !_hasStablePhysicalMapping || !State.M68040Mmu.DirectIdentityAccessEnabled ||
+                !IsM68040PhysicalAddressMapped(address, 4, M68kBusAccessKind.CpuDataWrite))
+                return false;
+
+            WriteDirectRamLong(_directRamMap.RealFastMemory, (int)address, value);
+            _counters.M68040DirectRealFastWrites++;
+            _counters.V2ZeroWaitWriteRealFast++;
+            RecordM68040DirectRamDirtyRange(address, 4);
+            return true;
+        }
+
+        private bool TryPullDirectReturn(uint address, out uint value)
+        {
+            value = 0;
+            if (address >= _zeroWaitRamLength || (address & 3) != 0 ||
+                !_hasStablePhysicalMapping || !State.M68040Mmu.DirectIdentityAccessEnabled ||
+                !IsM68040PhysicalAddressMapped(address, 4, M68kBusAccessKind.CpuDataRead))
+                return false;
+
+            value = ReadDirectRamLong(_directRamMap.RealFastMemory, (int)address);
+            _counters.M68040DirectRealFastReads++;
+            _counters.V2ZeroWaitReadRealFast++;
+            return true;
         }
 
         private bool TryPushZeroWaitReturn(uint stackPointer, uint value)
@@ -17961,8 +18127,20 @@ namespace Copper68k
                 _il.Emit(OpCodes.Call, CheckV2ConditionFromPendingFlagsMethod);
             }
 
+            private static readonly MethodInfo ProbedRead = GetInstanceMethod(nameof(RecordV2ProbedRead));
+            private static readonly MethodInfo ProbedWrite = GetInstanceMethod(nameof(RecordV2ProbedWrite));
+            private static readonly MethodInfo SlowRead = GetInstanceMethod(nameof(RecordV2SlowRead));
+            private static readonly MethodInfo SlowWrite = GetInstanceMethod(nameof(RecordV2SlowWrite));
+
             public void EmitIncrementZeroWaitRead(LocalBuilder targetKind)
             {
+                if (M68040DirectRamEnabled)
+                {
+                    _il.Emit(OpCodes.Ldarg_0);
+                    _il.Emit(OpCodes.Ldloc, targetKind);
+                    _il.Emit(OpCodes.Call, ProbedRead);
+                    return;
+                }
                 ZeroWaitStatsUsed = true;
                 var rom = _il.DefineLabel();
                 var overlay = _il.DefineLabel();
@@ -17991,18 +18169,36 @@ namespace Copper68k
 
             public void EmitIncrementZeroWaitWriteRealFast()
             {
+                if (M68040DirectRamEnabled)
+                {
+                    _il.Emit(OpCodes.Ldarg_0);
+                    _il.Emit(OpCodes.Call, ProbedWrite);
+                    return;
+                }
                 ZeroWaitStatsUsed = true;
                 EmitIncrementLocal(ZeroWaitWriteRealFast);
             }
 
             public void EmitIncrementZeroWaitSlowRead()
             {
+                if (M68040DirectRamEnabled)
+                {
+                    _il.Emit(OpCodes.Ldarg_0);
+                    _il.Emit(OpCodes.Call, SlowRead);
+                    return;
+                }
                 ZeroWaitStatsUsed = true;
                 EmitIncrementLocal(ZeroWaitReadSlow);
             }
 
             public void EmitIncrementZeroWaitSlowWrite()
             {
+                if (M68040DirectRamEnabled)
+                {
+                    _il.Emit(OpCodes.Ldarg_0);
+                    _il.Emit(OpCodes.Call, SlowWrite);
+                    return;
+                }
                 ZeroWaitStatsUsed = true;
                 EmitIncrementLocal(ZeroWaitWriteSlow);
             }
