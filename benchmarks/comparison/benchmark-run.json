@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "measured_on": "2026-12-12",
+  "workloads": [
+    "register",
+    "ram"
+  ],
+  "cpu_model": "MC68040",
+  "memory": "One MiB of flat big-endian memory",
+  "iterations": 20000000,
+  "guest_instructions_per_sample": 60000005,
+  "trials_per_cell": 7,
+  "sample_count": 70,
+  "warmup": "One complete untimed execution per fresh engine instance; restart the guest image with compiled code retained where applicable",
+  "ordering": "Rotate engine order each trial and alternate workload order",
+  "timing": {
+    "library": "Guest execution through the engine API, excluding process startup, engine setup, image loading and result checks",
+    "system_qemu": "Wall time from local GDB continue through breakpoint delivery after the completion store"
+  },
+  "validation": [
+    "Final program counter",
+    "D0",
+    "D1",
+    "Long word at guest address 0x80000",
+    "SHA-256 of each guest image"
+  ],
+  "host": {
+    "cpu": "AMD Ryzen 5 5600X",
+    "os": "Windows 11 Home x64 build 26300",
+    "power_plan": "Balanced",
+    "processor_affinity": "0xC00",
+    "dotnet_sdk": "11.0.100",
+    "dotnet_runtime": "11.0.0",
+    "python": "3.13.15"
+  },
+  "engines": {
+    "Copper68k": {
+      "revision": "c9cc488251ec40e09c016f4ff6bf816a33f30402",
+      "core_dll_sha256": "322a9ed3d3bf9ef59c7ccba7076a7026f6dc70816ae0c10bfb7f2fb55c8fdc6d",
+      "benchmark_dll_sha256": "62242dce27d7ee16608d89c9c27331c72ceeef946c3347023eae76873c57cd8a",
+      "configuration": "Release, net11.0, InterpreterM68040 and JitM68040; JIT CACR 0x00000001 with read-only-code trace eligibility",
+      "build": "Release from git archive, net11.0, DOTNET_PROCESSOR_COUNT=2"
+    },
+    "Musashi": {
+      "revision": "313ebf1bd9f4d0d93341eb5ce21fd8a119e9dbdd",
+      "compiler": "Zig 0.14.1 cc -O3 -DLSB_FIRST",
+      "configuration": "MC68040, default emulator options, flat memory callbacks"
+    },
+    "Unicorn": {
+      "version": "2.1.4",
+      "configuration": "Windows x64 wheel, M68040 model, native mapped memory, no per-instruction or memory hooks"
+    },
+    "QEMU-TCG-system": {
+      "version": "11.1.0 (v11.1.0-12130-ge470268ff4)",
+      "executable_sha256": "c53520b74010e112abfdeb845ca6095df167747f38b08f0252b114af06b935c8",
+      "configuration": "virt machine, MC68040, TCG, one MiB of RAM, local GDB hardware breakpoint"
+    }
+  },
+  "results": {
+    "file": "results.csv",
+    "sha256": "1cf91a1b9506026be3e9ace1c3e7a16912bbcef7df7d9b5f058ea3ff17bf1d69",
+    "aggregation": "Median library-call guest MIPS and median system QEMU wall seconds, using all seven trials per cell",
+    "library_median_guest_mips": {
+      "InterpreterM68040": {
+        "register": 33.5,
+        "ram": 25.2
+      },
+      "JitM68040": {
+        "register": 10070.0,
+        "ram": 338.8
+      },
+      "Musashi": {
+        "register": 144.3,
+        "ram": 140.3
+      },
+      "Unicorn": {
+        "register": 1343.5,
+        "ram": 61.1
+      }
+    },
+    "system_qemu_median_seconds": {
+      "register": 1.323,
+      "ram": 1.416
+    }
+  },
+  "scope": "Seven fresh trials of each hot loop on one host. System QEMU includes debugger transport. The integer programs use a separate paired study.",
+  "integer_programs": {
+    "measured_on": "2026-12-12",
+    "core_revision": "56e71f3a1f4e070805a7df01857074312464908a",
+    "core_dll_sha256": "1bd8c6d55c4221f620e9debd3584dd3e3b3451d77715b0162e9a54e4fb466248",
+    "unicorn_version": "2.1.4",
+    "source": "benchmarks/portable/results/transitions",
+    "aggregation": "Median milliseconds per guest run. Speedup is the median of paired Unicorn seconds divided by Copper68k JIT seconds.",
+    "unavailable": "Unicorn 2.1.4 stops on a wide multiply in the -m68040 CoreMark image.",
+    "results": [
+      {
+        "workload": "CoreMark",
+        "compiler_target": "-m68000",
+        "pairs": 128,
+        "interpreter_ms": 1827.96,
+        "jit_ms": 111.79,
+        "unicorn_ms": 117.1,
+        "jit_vs_unicorn": 1.047,
+        "jit_wins_vs_unicorn": 101
+      },
+      {
+        "workload": "Dhrystone",
+        "compiler_target": "-m68000",
+        "pairs": 128,
+        "interpreter_ms": 1984.12,
+        "jit_ms": 166.75,
+        "unicorn_ms": 313.71,
+        "jit_vs_unicorn": 1.903,
+        "jit_wins_vs_unicorn": 128
+      },
+      {
+        "workload": "CoreMark",
+        "compiler_target": "-m68040",
+        "pairs": 72,
+        "interpreter_ms": 1866.87,
+        "jit_ms": 105.06,
+        "unicorn_ms": null,
+        "jit_vs_unicorn": null,
+        "jit_wins_vs_unicorn": null
+      },
+      {
+        "workload": "Dhrystone",
+        "compiler_target": "-m68040",
+        "pairs": 32,
+        "interpreter_ms": 1698.11,
+        "jit_ms": 188.59,
+        "unicorn_ms": 275.06,
+        "jit_vs_unicorn": 1.456,
+        "jit_wins_vs_unicorn": 32
+      }
+    ],
+    "file": "program-results.csv",
+    "sha256": "8b06ad681f827f753e97d6389f1e33f62c0f6604d692b498052631d00765a441",
+    "pairs": 360
+  }
+}
