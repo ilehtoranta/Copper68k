@@ -79,8 +79,9 @@ and a paired ratio of 0.969×. The ranges overlapped at 658–820 and
 
 These results describe two flat-memory images and short control workloads.
 They do not establish whole-machine speed, hardware cycle accuracy, cold
-translation costs or performance on Arm. Dhrystone, CoreMark and Amiga
-application measurements remain [next steps](JIT_OPTIMIZATION_PLAN.md).
+translation costs or performance on Arm. The follow-up
+[Dhrystone and CoreMark comparison](JIT_WORKLOADS.md) and
+[Amiga replays](JIT_AMIGA_WORKLOADS.md) measure broader workloads.
 
 ## Correctness checks
 
@@ -94,8 +95,9 @@ count and branch statistics. The shortest and longest eligible bodies
 are included.
 
 The .NET 11 Release run with `--filter "Suite!=Synthetic"` passed 6,547
-tests with 109 skips. The full synthetic qualification gate remains
-separate. On .NET 10.0.12 the Release core ran the register image to the
+tests with 109 skips. The [follow-up report](JIT_WORKLOADS.md) covers
+the subsequent decoder fix and synthetic qualification.
+On .NET 10.0.12 the Release core ran the register image to the
 expected end state and matched the interpreter on all seven study
 workloads at 500,003 instructions each after a 1,000,000-instruction warmup.
 

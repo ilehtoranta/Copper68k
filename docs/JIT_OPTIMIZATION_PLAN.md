@@ -7,12 +7,16 @@ register and RAM images. Preserve the RAM lead while closing the register
 gap. [Measurements and reproduction steps](JIT_REGISTER_LOOPS.md) cover
 short-loop admission, flag liveness, direct zero tests and register residency.
 
-Next, profile loop coverage and actual slice lengths in Amiga software.
-Run Dhrystone with checked output and CoreMark with its reference CRCs
-once a freestanding m68k build and a shared completion protocol are in
-place. Compare the same images across engines. Evaluate additional branch
-conditions and DBRA separately, including exact exits and interrupt delivery.
-Keep any future arithmetic loop folding separate in throughput reports.
+The [checked Dhrystone and CoreMark runs](JIT_WORKLOADS.md) exposed an
+indexed-address decoding error and substantial variation in fallback
+counts across fresh CoreMark processes. [SysInfo and ProTracker
+replays](JIT_AMIGA_WORKLOADS.md) provide whole-machine controls.
+
+Next, investigate why the list-reversal loop in CoreMark sometimes falls
+back at every instruction. Measure trace entry, actual slice lengths and
+interrupt exits in Amiga software. Evaluate additional branch conditions
+and DBRA separately, including exact exits and interrupt delivery. Keep
+any future arithmetic loop folding separate in throughput reports.
 
 ## Programme 1
 

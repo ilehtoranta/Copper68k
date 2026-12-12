@@ -122,3 +122,33 @@ The guarded JIT exceeded Unicorn on both images in every trial.
 The [register-loop study](JIT_REGISTER_LOOPS.md) explains the optimized
 path. The [Amiga replays](JIT_AMIGA_WORKLOADS.md) cover SysInfo and
 ProTracker with real guest media and chipset emulation.
+
+## Synthetic qualification
+
+The [Release qualification record](../benchmarks/portable/results/qualification.json)
+uses the same guarded net11.0 core binary as the timed comparisons. The
+repository's [approved coverage](COPPER68K_QUALIFICATION_SCOPE.json) gate
+passed with 86,663,530 deterministic logical cases in 783 batches. The
+deep run added 320,000 cases across 32 reports. Each of the eight models
+ran 10,000 samples in each of four groups (move, arithmetic, logical
+and control) using seed 68020. All seeded cases passed with zero
+mismatches, unsupported cases or untested cases.
+
+The combined synthetic and deep filter passed 855 tests with no skips.
+The complementary filter passed 6,551 tests with 108 skips, including
+opt-in discovery and external reference tests. No tests failed. These
+are separate xUnit counts. The logical case counts describe how much
+work the tests performed. The scope's deferred items remain open, and
+the semantic checks do not certify physical CPU timing.
+
+To reproduce the validation, run the following from the repository root.
+The measured run used isolated Release output directories, six logical
+processors for the synthetic suite and three for the other tests. It ran
+the same filters against the built test DLL and checked the fresh reports
+with the script's `-Deep -ValidateReportsOnly` mode.
+
+```powershell
+dotnet build Copper68k -c Release
+dotnet test Copper68k.Tests -c Release --filter "Suite!=Synthetic&Suite!=SyntheticDeep"
+./scripts/test-copper68k-synthetic.ps1 -Deep -Seed 68020 -Samples 10000
+```
