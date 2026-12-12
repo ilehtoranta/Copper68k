@@ -186,7 +186,6 @@ namespace Copper68k
         private readonly Dictionary<uint, HashSet<uint>> _traceRootsByPage = new Dictionary<uint, HashSet<uint>>();
         private readonly Dictionary<uint, int> _hotCounters = new Dictionary<uint, int>();
         private readonly Dictionary<uint, int> _blacklist = new Dictionary<uint, int>();
-        private readonly Dictionary<uint, int> _v2TraceHits = new Dictionary<uint, int>();
         private readonly Dictionary<uint, int> _v2TraceBranchExits = new Dictionary<uint, int>();
         private readonly Dictionary<uint, int> _v2UnsupportedGraphHoleExits = new Dictionary<uint, int>();
         private readonly Dictionary<uint, int> _v2ZeroInstructionExits = new Dictionary<uint, int>();
@@ -213,6 +212,8 @@ namespace Copper68k
         private readonly Dictionary<M68kJitFallbackRootKey, long> _fallbackRootCauses = new Dictionary<M68kJitFallbackRootKey, long>();
         private readonly Dictionary<ulong, string> _fallbackInstructionCauseCache = new Dictionary<ulong, string>();
         private readonly HashSet<ulong> _v2HandoffTraceCache = new HashSet<ulong>();
+        private const int DirectHandoffCapacity = 1024;
+        private readonly (uint Source, TraceEntry? Target)[]? _directHandoffs;
         private readonly Dictionary<ulong, V2HandoffBlockCacheEntry> _v2HandoffBlockCache = new Dictionary<ulong, V2HandoffBlockCacheEntry>();
         private M68kJitFallbackReason _pendingFallbackReason;
         private bool _v2PendingOutOfBlockBranch;
@@ -770,6 +771,9 @@ namespace Copper68k
             _cpuModel = options.CpuModel;
             _architecturalTraceMask = _cpuModel == M68kJitCpuModel.M68040 ? (ushort)0xc000 : M68kCpuState.Trace;
             _cacheFlushOnlyInvalidation = options.CacheFlushOnlyInvalidation;
+            if (_cpuModel == M68kJitCpuModel.M68040 && _directRamBus != null &&
+                _cacheFlushOnlyInvalidation && options.EnableV2BusAccess)
+                _directHandoffs = new (uint, TraceEntry?)[DirectHandoffCapacity];
             // Deferred direct writes do not publish until the batch retires.
             _uncachedFastRamTraces = options.EnableUncachedFastRamTraces && options.EnableV2 &&
                 _directRamBus == null && bus is IM68kCodeReader;
@@ -1382,7 +1386,9 @@ namespace Copper68k
 
             if (TraceCodeWordsMatch(trace))
             {
+                var hits = trace.PromotionHits;
                 trace = RefreshTraceGenerations(trace);
+                trace.PromotionHits = hits;
                 _traces[pc] = trace;
                 return true;
             }
@@ -1564,7 +1570,8 @@ namespace Copper68k
                     ClearPendingV2OutOfBlockBranch();
                     break;
                 }
-                CompleteV2TraceExecution(current, executed);
+                if (NeedsV2Completion(current))
+                    CompleteV2TraceExecution(current, executed);
                 if (current.M68000V2Pipeline == M68000V2PipelineMode.Preserve)
                 {
                     // The next trace must make its own decision about this live queue.
@@ -1901,6 +1908,12 @@ namespace Copper68k
             return false;
         }
 
+        // This small cache mirrors positive edges only. Code-page generation
+        // validation is still required on buses without flush-only invalidation.
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static int DirectHandoffIndex(uint source, uint target)
+            => (int)((unchecked(source * 31 + target) >> 1) & (DirectHandoffCapacity - 1));
+
         private bool TryGetCachedV2HandoffTrace(uint sourceRoot, uint target, out TraceEntry trace)
         {
             trace = TraceEntry.Empty;
@@ -1919,6 +1932,8 @@ namespace Copper68k
                 return false;
             }
 
+            if (_directHandoffs != null)
+                _directHandoffs[DirectHandoffIndex(sourceRoot, target)] = (sourceRoot, trace);
             return true;
         }
 
@@ -2002,24 +2017,15 @@ namespace Copper68k
 
         private static ulong GetV2HandoffCacheKey(uint sourceRoot, uint target)
         {
-            sourceRoot = Normalize(sourceRoot);
-            target = Normalize(target);
-            return sourceRoot >= 0x1000_0000u || target >= 0x1000_0000u
-                ? ((ulong)(sourceRoot | 0x8000_0000u) << 32) | target
-                : ((ulong)sourceRoot << 24) | target;
+            // Both addresses must round-trip when invalidating a direct edge,
+            // including callers with bit 31 set.
+            return ((ulong)Normalize(sourceRoot) << 32) | Normalize(target);
         }
 
         private static void DecodeV2HandoffCacheKey(ulong key, out uint source, out uint target)
         {
-            if ((key & 0x8000_0000_0000_0000UL) != 0)
-            {
-                source = (uint)(key >> 32) & 0x7FFF_FFFFu;
-                target = (uint)key;
-                return;
-            }
-
-            source = (uint)(key >> 24);
-            target = (uint)(key & 0x00FF_FFFFu);
+            source = (uint)(key >> 32);
+            target = (uint)key;
         }
 
         private bool IsPendingV2GraphHoleTarget(uint target)
@@ -2309,7 +2315,7 @@ namespace Copper68k
                 current.V2Compiled != null &&
                 current.M68000V2Pipeline != M68000V2PipelineMode.Preserve)
             {
-                if (pendingHandoff && TryGetCompiledFetchFault(current.Root, out var fetchFault))
+                if (pendingHandoff && !_hasStablePhysicalMapping && TryGetCompiledFetchFault(current.Root, out var fetchFault))
                 {
                     ClearPendingV2OutOfBlockBranch();
                     DeliverM68040CompiledMmuFault(fetchFault, current.Root);
@@ -2326,8 +2332,9 @@ namespace Copper68k
                 ClearPendingV2OutOfBlockBranch();
                 var currentIsPure = current.V2PureCpuBatchEligible;
                 _fallbackFetchSynchronized = false;
-                var loopInstructions = TryExecuteFastRamLoop(
-                    current, remaining, batchTargetCycle, boundary, out var wholeLapInstructions);
+                var wholeLapInstructions = 0;
+                var loopInstructions = _canPromoteFastRamLoops ? TryExecuteFastRamLoop(
+                    current, remaining, batchTargetCycle, boundary, out wholeLapInstructions) : 0;
                 if (loopInstructions != 0)
                 {
                     _counters.V2BoundLapInstructions += wholeLapInstructions;
@@ -2339,29 +2346,23 @@ namespace Copper68k
                 int executed;
                 try
                 {
-                    if (_directRamBus == null)
-                    {
-                        executed = current.V2Compiled(this, remaining, batchTargetCycle, boundary);
-                    }
-                    else
-                    {
-                        try
-                        {
-                            executed = current.V2Compiled(this, remaining, batchTargetCycle, boundary);
-                        }
-                        finally
-                        {
-                            FlushM68040DirectRamWork();
-                        }
-                    }
+                    executed = current.V2Compiled(this, remaining, batchTargetCycle, boundary);
                 }
                 catch (M68040MmuFaultException ex) when (ex.CompiledInstructionsBeforeFault >= 0)
                 {
+                    FlushM68040DirectRamWork();
                     DeliverM68040CompiledMmuFault(ex.Fault, current.Root);
                     directMemoryInstructions += ex.CompiledInstructionsBeforeFault;
                     // The batch boundary includes the faulting instruction once.
                     return totalExecuted + ex.CompiledInstructionsBeforeFault + 1;
                 }
+                catch
+                {
+                    FlushM68040DirectRamWork();
+                    throw;
+                }
+                if (_directRamWritePending || _directPseudoFastAccessCount != 0)
+                    FlushM68040DirectRamWork();
                 if (executed == 0)
                 {
                     if (pendingHandoff)
@@ -2395,7 +2396,8 @@ namespace Copper68k
                     ClearPendingV2OutOfBlockBranch();
                     break;
                 }
-                CompleteV2TraceExecution(current, executed);
+                if (NeedsV2Completion(current))
+                    CompleteV2TraceExecution(current, executed);
                 if (!_v2PendingOutOfBlockBranch)
                 {
                     if (State.Cycles >= batchTargetCycle && remaining > 0)
@@ -2433,6 +2435,17 @@ namespace Copper68k
                     ObserveFastRamLoopBackedge(current.Root, pc, boundary);
 
                 _counters.V2TraceHandoffAttempts++;
+                if (_directHandoffs != null)
+                {
+                    ref var edge = ref _directHandoffs[DirectHandoffIndex(current.Root, pc)];
+                    if (edge.Source == current.Root && edge.Target is { } target && target.Root == pc &&
+                        target.M68040MmuGeneration == State.M68040Mmu.Generation)
+                    {
+                        current = target;
+                        pendingHandoff = true;
+                        continue;
+                    }
+                }
                 if ((_uncachedFastRamTraces || _cpuModel == M68kJitCpuModel.M68040 && _directRamBus != null) &&
                     Normalize(State.ProgramCounter) == pc &&
                     TryGetCachedV2HandoffTrace(current.Root, pc, out var linked))
@@ -4940,6 +4953,16 @@ namespace Copper68k
             return true;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private bool NeedsV2Completion(TraceEntry trace)
+        {
+            if (_directHandoffs == null)
+                return true;
+            if (trace.PromotionHits < int.MaxValue)
+                trace.PromotionHits++;
+            return trace.PromotionCheckAt != int.MaxValue && trace.PromotionHits >= trace.PromotionCheckAt;
+        }
+
         private void CompleteV2TraceExecution(TraceEntry trace, int executed)
         {
             if (trace.HasFastRamFusionEntries)
@@ -4955,7 +4978,8 @@ namespace Copper68k
                 return;
             }
 
-            if (!_v2Enabled || trace.V2Compiled == null || executed <= 0 || _v2DisabledRoots.Contains(trace.Root))
+            if (trace.V2Tier == V2TraceTier.Tier3 || !_v2Enabled || trace.V2Compiled == null ||
+                executed <= 0 || _v2DisabledRoots.Contains(trace.Root))
             {
                 return;
             }
@@ -4968,9 +4992,7 @@ namespace Copper68k
                 return;
             }
 
-            _v2TraceHits.TryGetValue(trace.Root, out var hits);
-            hits++;
-            _v2TraceHits[trace.Root] = hits;
+            var hits = _directHandoffs == null ? ++trace.PromotionHits : trace.PromotionHits;
             var nextTier = GetNextV2PromotionTier(
                 trace,
                 hits,
@@ -5037,7 +5059,7 @@ namespace Copper68k
                     ? GetM68000V2PipelineMode(promoted.Instructions, promoted.PureCpuBatchEligible, promoted.HasInternalLoop)
                     : M68000V2PipelineMode.Discard);
             AddTrace(updated);
-            _v2TraceHits[trace.Root] = hits;
+            updated.PromotionHits = hits;
             _v2TraceBranchExits[trace.Root] = 0;
             _v2BlockedPromotionTiers.Remove(trace.Root);
             _counters.V2TierPromotions++;
@@ -5070,6 +5092,27 @@ namespace Copper68k
         {
             _v2BlockedPromotionTiers.TryGetValue(root, out var blocked);
             _v2BlockedPromotionTiers[root] = blocked | (1 << (int)tier);
+            if (_directHandoffs != null && _traces.TryGetValue(root, out var trace))
+            {
+                _v2TraceBranchExits.TryGetValue(root, out var exits);
+                SetDirectPromotionThreshold(trace, exits);
+            }
+        }
+
+        // Between side exits only internal loops can become eligible. The
+        // threshold changes on installation, tier rejection or branch pressure.
+        private void SetDirectPromotionThreshold(TraceEntry trace, int exits)
+        {
+            if (GetHighestEligibleV2PromotionTier(trace, exits) != V2TraceTier.None)
+            {
+                trace.PromotionCheckAt = 0;
+                return;
+            }
+            trace.PromotionCheckAt =
+                TryGetV2PromotionCandidate(trace, int.MaxValue, exits, V2TraceTier.Tier1, out _) ? V2Tier1PromotionHits :
+                TryGetV2PromotionCandidate(trace, int.MaxValue, exits, V2TraceTier.Tier2, out _) ? V2Tier2PromotionHits :
+                TryGetV2PromotionCandidate(trace, int.MaxValue, exits, V2TraceTier.Tier3, out _) ? V2Tier3PromotionHits :
+                int.MaxValue;
         }
 
         private V2TraceTier GetNextV2PromotionTier(
@@ -10790,6 +10833,10 @@ namespace Copper68k
             _v2TraceBranchExits.TryGetValue(root, out var exits);
             exits++;
             _v2TraceBranchExits[root] = exits;
+            if (_directHandoffs != null &&
+                exits is (V2Tier1BranchExitPromotionExits or V2Tier2BranchExitPromotionExits or V2Tier3BranchExitPromotionExits) &&
+                _traces.TryGetValue(root, out var trace))
+                SetDirectPromotionThreshold(trace, exits);
             RecordV2TierCeilingBranchExit(root, target, exits);
             if (isFallthrough)
             {
@@ -11050,7 +11097,7 @@ namespace Copper68k
             root = Normalize(root);
             _v2DisabledRoots.Add(root);
             _v2DisabledRootReasons[root] = reason;
-            if (_uncachedFastRamTraces)
+            if (_uncachedFastRamTraces || _directHandoffs != null)
                 RemoveV2HandoffCacheEntries(root);
         }
 
@@ -16031,6 +16078,8 @@ namespace Copper68k
             RemoveTrace(trace.Root);
             RemoveV2HandoffCacheEntries(trace.Root);
             _traces[trace.Root] = trace;
+            if (_directHandoffs != null)
+                SetDirectPromotionThreshold(trace, 0);
             ForEachTracePage(trace, page =>
             {
                 if (!_traceRootsByPage.TryGetValue(page, out var roots))
@@ -16054,7 +16103,6 @@ namespace Copper68k
             _traces.Remove(root);
             if (ReferenceEquals(_fastRamFusionContinuation, trace))
                 _fastRamFusionContinuation = null;
-            _v2TraceHits.Remove(root);
             _v2TraceBranchExits.Remove(root);
             _v2UnsupportedGraphHoleExits.Remove(root);
             _v2ZeroInstructionExits.Remove(root);
@@ -16113,6 +16161,11 @@ namespace Copper68k
             foreach (var key in keysToRemove)
             {
                 _v2HandoffTraceCache.Remove(key);
+                if (_directHandoffs != null)
+                {
+                    DecodeV2HandoffCacheKey(key, out var source, out var target);
+                    _directHandoffs[DirectHandoffIndex(source, target)] = default;
+                }
             }
         }
 
@@ -16222,7 +16275,6 @@ namespace Copper68k
             _traceRootsByPage.Clear();
             _hotCounters.Clear();
             _blacklist.Clear();
-            _v2TraceHits.Clear();
             _v2TraceBranchExits.Clear();
             _v2UnsupportedGraphHoleExits.Clear();
             _v2ZeroInstructionExits.Clear();
@@ -16234,6 +16286,8 @@ namespace Copper68k
             _v2DisabledRoots.Clear();
             _v2DisabledRootReasons.Clear();
             _v2HandoffTraceCache.Clear();
+            if (_directHandoffs != null)
+                Array.Clear(_directHandoffs);
             _v2HandoffBlockCache.Clear();
             _fallbackReasonCauses.Clear();
             _fallbackInstructionCauses.Clear();
@@ -19412,6 +19466,8 @@ namespace Copper68k
             public int V2InstructionCount { get; }
 
             public bool V2HasInternalLoop { get; }
+            public int PromotionHits { get; set; }
+            public int PromotionCheckAt { get; set; }
 
             public bool V2PureCpuBatchEligible { get; }
 
