@@ -5,6 +5,58 @@ namespace Copper68k.Tests;
 
 public sealed class M68040UncachedJitTests
 {
+    [Theory]
+    [InlineData(0x2392, 0x0920)] // MOVE.L (A2),($0FB4,A1,D0.L)
+    [InlineData(0x2030, 0x0910)] // MOVE.L with a null base displacement
+    [InlineData(0x203B, 0x0930)] // MOVE.L with a PC-relative long base displacement
+    public void FullIndexExtensionsRequireThe040Interpreter(ushort opcode, ushort extension)
+    {
+        const uint code = 0x00500000;
+        var bus = new WritableCodeBus();
+        bus.Initialize(code, opcode, 2);
+        bus.Initialize(code + 2, extension, 2);
+        bus.Initialize(code + 4, 0x0FB4, 2);
+        bus.Initialize(code + 6, 0x7005, 2);
+        Assert.False(M68kDecoder.TryDecode(bus, code, out _, out var reason, M68kJitCpuModel.M68040));
+        Assert.Equal(M68kJitBailoutReason.UnsupportedEa, reason);
+
+        // The 68000 has only the brief form. On the 040 clearing bit 8
+        // makes the extension brief, retaining the scale and displacement.
+        Assert.True(M68kDecoder.TryDecode(bus, code, out var classic, out _, M68kJitCpuModel.M68000));
+        Assert.Equal(4, classic.Length);
+        bus.Initialize(code + 2, (uint)(extension & ~0x0100), 2);
+        Assert.True(M68kDecoder.TryDecode(bus, code, out var brief, out _, M68kJitCpuModel.M68040));
+        Assert.Equal(4, brief.Length);
+    }
+
+    [Fact]
+    public void DhrystoneFullIndexStoreDoesNotConsumeFollowingMoveq()
+    {
+        const uint code = 0x00500000, data = 0x00600000;
+        var bus = new WritableCodeBus();
+        // MOVEQ #12,D0; MOVE.L (A2),($0FB4,A1,D0.L); MOVEQ #5,D0; BRA.S start
+        ushort[] words = [0x700C, 0x2392, 0x0920, 0x0FB4, 0x7005, 0x60F4];
+        for (var i = 0; i < words.Length; i++)
+            bus.Initialize(code + (uint)(i * 2), words[i], 2);
+        bus.Initialize(data, 0x12345678, 4);
+        using var jit = M68kJitCore.CreateM68040ForTesting(bus, enableV2: true,
+            enableUncachedFastRamTraces: true);
+        jit.Reset(code, 0x00700000);
+        jit.State.A[1] = data;
+        jit.State.A[2] = data;
+        var boundary = new Boundary();
+        Assert.Equal(4098, jit.ExecuteInstructions(4098, long.MaxValue, boundary));
+        Assert.True(jit.Counters.CompiledTraces > 0);
+        Assert.Equal(code + 8, jit.State.ProgramCounter);
+        Assert.Equal(12u, jit.State.D[0]);
+        Assert.Equal(0x12345678u, bus.Peek(data + 0x0FC0, 4));
+        Assert.Equal(0u, bus.Peek(data + 0x2C, 4));
+        Assert.Equal(1, jit.ExecuteInstructions(1, long.MaxValue, boundary));
+        Assert.Equal(5u, jit.State.D[0]);
+        Assert.Equal(code + 10, jit.State.ProgramCounter);
+        Assert.Equal(0x7005, jit.State.LastOpcode);
+    }
+
     [Fact]
     public void TransparentFastRamFallbackReusesFetchedOpcodeWithoutChangingTimedAccesses()
     {

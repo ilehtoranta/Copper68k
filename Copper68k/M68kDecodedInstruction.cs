@@ -312,7 +312,7 @@ namespace Copper68k
 
                 if ((opcode & 0xF000) == 0xF000 && cpuModel == M68kJitCpuModel.M68040)
                 {
-                    return TryDecodeM68040LineF(programCounter, opcode, new DecodeCursor(codeReader, programCounter + 2), out instruction) &&
+                    return TryDecodeM68040LineF(programCounter, opcode, new DecodeCursor(codeReader, programCounter + 2, cpuModel), out instruction) &&
                         PreserveM68040InstructionAddresses(ref instruction, out reason);
                 }
 
@@ -328,7 +328,7 @@ namespace Copper68k
                     return false;
                 }
 
-                var cursor = new DecodeCursor(codeReader, programCounter + 2);
+                var cursor = new DecodeCursor(codeReader, programCounter + 2, cpuModel);
                 var decoded = (opcode >> 12) switch
                 {
                     0x0 => TryDecodeLine0(programCounter, opcode, ref cursor, out instruction, out reason),
@@ -1975,7 +1975,8 @@ namespace Copper68k
                 case 6 when allowed.HasFlag(EaAllowed.Memory):
                 {
                     var extensionAddress = cursor.Address;
-                    var extension = cursor.FetchWord();
+                    if (!cursor.TryFetchBriefIndex(out var extension))
+                        return false;
                     ea = new M68kDecodedEa(M68kJitEaKind.AddressIndex, reg, extensionAddress, extension, 0, 0);
                     return true;
                 }
@@ -2025,7 +2026,8 @@ namespace Copper68k
                 case 3 when allowed.HasFlag(EaAllowed.PcMemory):
                 {
                     var extensionAddress = cursor.Address;
-                    var extension = cursor.FetchWord();
+                    if (!cursor.TryFetchBriefIndex(out var extension))
+                        return false;
                     ea = new M68kDecodedEa(M68kJitEaKind.PcIndex, 0, extensionAddress, extension, 0, 0);
                     return true;
                 }
@@ -2134,10 +2136,12 @@ namespace Copper68k
         private struct DecodeCursor
         {
             private readonly IM68kCodeReader _codeReader;
+            private readonly M68kJitCpuModel _cpuModel;
 
-            public DecodeCursor(IM68kCodeReader codeReader, uint address)
+            public DecodeCursor(IM68kCodeReader codeReader, uint address, M68kJitCpuModel cpuModel)
             {
                 _codeReader = codeReader;
+                _cpuModel = cpuModel;
                 Address = Normalize(address);
                 ExtensionCount = 0;
                 Extension0 = 0;
@@ -2160,6 +2164,15 @@ namespace Copper68k
             public ushort Extension3 { get; private set; }
 
             public ushort Extension4 { get; private set; }
+
+            public bool TryFetchBriefIndex(out ushort extension)
+            {
+                extension = FetchWord();
+                // The emitter implements only brief indexing. A full 040
+                // extension can consume more words and perform indirection.
+                // Leave the entire instruction to the interpreter.
+                return _cpuModel != M68kJitCpuModel.M68040 || (extension & 0x0100) == 0;
+            }
 
             public ushort FetchWord()
             {
