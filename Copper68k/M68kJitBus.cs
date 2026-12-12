@@ -47,6 +47,22 @@ namespace Copper68k
         /// </summary>
         public bool RealFastIsZeroWait { get; }
 
+        internal bool TryGetZeroWaitLong(uint address, out Span<byte> operand)
+        {
+            operand = default;
+            if (!IsValid || !RealFastIsZeroWait || BankShift < 2 || (address & 3) != 0)
+                return false;
+            var bank = address >> BankShift;
+            if (bank >= BankKinds.Length || BankKinds[bank] != (byte)M68kJitDirectRamBankKind.RealFast)
+                return false;
+            // An aligned long cannot straddle a bank of at least four bytes.
+            var offset = (long)BankOffsets[bank] + (address & ((1u << BankShift) - 1));
+            if (offset < 0 || offset + 4 > RealFastMemory.Length)
+                return false;
+            operand = RealFastMemory.AsSpan((int)offset, 4);
+            return true;
+        }
+
         public bool IsValid =>
             BankShift > 0 &&
             BankShift < 32 &&

@@ -4785,6 +4785,14 @@ namespace Copper68k
 
                 if (State.ProgramCounter == block.StartAddress)
                 {
+                    if (block.Count is 2 or 3 && targetCycle is long deadline &&
+                        maxInstructions - executedInstructions >= block.Count &&
+                        TryRunRetainedLoop(in block, blockOffset, boundary, deadline,
+                            maxInstructions - executedInstructions, out var batched))
+                    {
+                        executedInstructions += batched;
+                        return true;
+                    }
                     instructionIndex = 0;
                     continue;
                 }
@@ -19403,6 +19411,13 @@ namespace Copper68k
         internal void CompleteTiming(
             M68kInstructionTimingKey key, long readStart = -1, long postedWriteStart = -1)
         {
+            // The default 040 has flat one-tick plans for every key. Timed bus
+            // accesses have already accounted for their own waits.
+            if (ReferenceEquals(_profile, M68020CpuProfile.Ocs68040Accelerator25Mhz))
+            {
+                CompleteFastTiming(key);
+                return;
+            }
             var plan = _timing.GetPlan(key);
             if (key is M68kInstructionTimingKey.DbccBranchTaken or M68kInstructionTimingKey.DbccExpired &&
                 ReferenceEquals(_profile, M68020CpuProfile.A1200Ec02014Mhz) && _timing.InstructionCache.Enabled)

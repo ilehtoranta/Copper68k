@@ -14,11 +14,11 @@ internal static class PortableGuest
     public static void Run(string[] args)
     {
         if (args is not [var file, var repeat, var engine, var count] ||
-            engine is not ("discover" or "interpreter" or "jit" or "profile") ||
+            engine is not ("discover" or "interpreter" or "jit" or "profile" or "discover-040" or "interpreter-040") ||
             !uint.TryParse(repeat, out var iterations) || iterations == 0 ||
             !int.TryParse(count, out var budget) || budget < 0 || budget > MaxInstructions ||
-            (budget == 0) != (engine == "discover"))
-            throw new ArgumentException("--portable <image> <iterations> <discover|interpreter|jit|profile> <budget (0 to discover)>");
+            (budget == 0) != (engine is "discover" or "discover-040"))
+            throw new ArgumentException("--portable <image> <iterations> <discover|interpreter|jit|profile|discover-040|interpreter-040> <budget (0 to discover)>");
 
         var bytes = File.ReadAllBytes(file);
         if (bytes.Length is < 14 or > (int)(Results - Entry))
@@ -29,15 +29,18 @@ internal static class PortableGuest
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(
             snapshot.Memory.AsSpan((int)Iterations), iterations);
 
+        // Keep the JIT studies on their original minimal-cycle profile.
+        bool default040 = engine is "discover-040" or "interpreter-040";
         using IM68kCore cpu = engine is "jit" or "profile" ? M68kJitCore.CreateM68040(bus) :
+            default040 ? new M68040Interpreter(bus) :
             new M68040Interpreter(bus, M68020CpuProfile.Ocs68040JitMaxSpeed);
         var jit = cpu as M68kJitCore;
         var state = cpu.State;
         bus.RestoreSnapshot(snapshot);
         cpu.Reset(Entry, Stack);
-        state.CacheControlRegister = 1;
+        if (!default040) state.CacheControlRegister = 1;
 
-        if (engine == "discover")
+        if (budget == 0)
         {
             while (state.ProgramCounter != ReturnPc && budget < MaxInstructions)
             {
@@ -51,6 +54,28 @@ internal static class PortableGuest
             return;
         }
 
+        // Older default 040 builds carried fallback bus time across resets.
+        // Use a fresh core per pass on both sides, outside the measured region.
+        // The worker stays resident so host code warms up as usual.
+        if (default040)
+        {
+            for (int pass = 0; pass < 2 || Console.ReadLine() == "run"; pass++)
+            {
+                bus.RestoreSnapshot(snapshot);
+                using var fresh = new M68040Interpreter(bus);
+                fresh.Reset(Entry, Stack);
+                state = fresh.State;
+                var before = GC.GetAllocatedBytesForCurrentThread();
+                var start = Stopwatch.GetTimestamp();
+                Execute(fresh);
+                var elapsed = Stopwatch.GetElapsedTime(start).TotalSeconds;
+                if (pass >= 2) Report(elapsed, GC.GetAllocatedBytesForCurrentThread() - before);
+                else CheckExit();
+                if (pass == 1) Console.WriteLine("ready");
+            }
+            return;
+        }
+
         // Attribution tables survive ResetForBenchmark. Only enable them for
         // one untimed profile pass so cold misses stay separate.
         var profile = engine == "profile";
@@ -59,7 +84,7 @@ internal static class PortableGuest
         var warmups = 0;
         while (true)
         {
-            Execute();
+            Execute(cpu);
             CheckExit();
             warmups++;
             var ready = jit == null || jit.AsyncCompilationIdle &&
@@ -74,7 +99,7 @@ internal static class PortableGuest
         {
             Reset();
             jit!.FallbackAttributionEnabled = true;
-            Execute();
+            Execute(cpu);
             Report(0, 0);
             var counters = jit.Counters;
             Console.WriteLine(JsonSerializer.Serialize(new
@@ -92,14 +117,14 @@ internal static class PortableGuest
             Reset();
             var before = GC.GetAllocatedBytesForCurrentThread();
             var start = Stopwatch.GetTimestamp();
-            Execute();
+            Execute(cpu);
             var elapsed = Stopwatch.GetElapsedTime(start).TotalSeconds;
             Report(elapsed, GC.GetAllocatedBytesForCurrentThread() - before);
         }
 
-        void Execute()
+        void Execute(IM68kCore active)
         {
-            var batch = (IM68kBatchCore)cpu;
+            var batch = (IM68kBatchCore)active;
             for (var left = budget; left > 0;)
             {
                 var done = batch.ExecuteInstructions(left, long.MaxValue, BenchmarkBoundary.Instance);
