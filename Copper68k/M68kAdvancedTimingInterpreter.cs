@@ -11034,10 +11034,11 @@ namespace Copper68k
                 return;
             }
 
+            var readStart = State.NativeCycles;
             var value = ReadWord(address);
             WriteDataRegisterWord(destination, value);
             SetMoveFlags(value, M68kOperandSize.Word);
-            CompleteTiming(M68kInstructionTimingKey.MoveLongAddressIndirectToData);
+            CompleteTiming(M68kInstructionTimingKey.MoveLongAddressIndirectToData, _timing.InstructionCache.Enabled ? readStart : -1);
         }
 
         private void ExecuteMoveLongAddressIndirectToAddress(ushort opcode)
@@ -11963,11 +11964,12 @@ namespace Copper68k
             var destinationRegister = (opcode >> 9) & 7;
             var sourceRegister = opcode & 7;
             var sourceAddress = State.A[sourceRegister];
+            var readStart = State.NativeCycles;
             var value = ReadWord(sourceAddress);
             WriteGeneralRegister(true, sourceRegister, sourceAddress + 2);
             WriteDataRegisterWord(destinationRegister, value);
             SetMoveFlags(value, M68kOperandSize.Word);
-            CompleteTiming(M68kInstructionTimingKey.MoveWordPostIncrementToData);
+            CompleteTiming(M68kInstructionTimingKey.MoveWordPostIncrementToData, _timing.InstructionCache.Enabled ? readStart : -1);
         }
 
         private void ExecuteMoveWordPostIncrementToAddress(ushort opcode)
@@ -18666,9 +18668,10 @@ namespace Copper68k
             BeginInstruction(opcode);
             _ = FetchWord();
             var destination = State.D[(opcode >> 9) & 7] & 0xFFFF;
+            var readStart = State.NativeCycles;
             var source = ReadWord(State.A[opcode & 7]);
             SetCompareFlags(destination, source, M68kOperandSize.Word);
-            CompleteTiming(M68kInstructionTimingKey.CmpWordAddressIndirectToData);
+            CompleteTiming(M68kInstructionTimingKey.CmpWordAddressIndirectToData, _timing.InstructionCache.Enabled ? readStart : -1);
         }
 
         private void ExecuteCmpWordPostIncrementToData(ushort opcode)
@@ -18677,10 +18680,11 @@ namespace Copper68k
             _ = FetchWord();
             var destination = State.D[(opcode >> 9) & 7] & 0xFFFF;
             var sourceRegister = opcode & 7;
+            var readStart = State.NativeCycles;
             var source = ReadWord(State.A[sourceRegister]);
             WriteGeneralRegister(true, sourceRegister, unchecked(State.A[sourceRegister] + 2u));
             SetCompareFlags(destination, source, M68kOperandSize.Word);
-            CompleteTiming(M68kInstructionTimingKey.CmpWordPostIncrementToData);
+            CompleteTiming(M68kInstructionTimingKey.CmpWordPostIncrementToData, _timing.InstructionCache.Enabled ? readStart : -1);
         }
 
         private void ExecuteCmpWordAddressDisplacementToData(ushort opcode)
