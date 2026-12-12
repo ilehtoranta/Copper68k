@@ -179,6 +179,33 @@ fingerprints in all three and four pairs respectively. The paired FPS
 ratios were 0.996× and 1.021×. These samples do not establish an
 application speedup.
 
+## Qualification and remaining work
+
+The [approved semantic gate](COPPER68K_QUALIFICATION_SCOPE.json) passed
+on the same .NET 11 Release core as the final timings. The
+[qualification record](../benchmarks/portable/results/transitions/qualification.json)
+includes the core, test and policy hashes. The .NET 10 and 11 builds
+both passed.
+
+* The deterministic suite covered 86,663,530 cases in 783 batches.
+  The deep suite checked another 320,000 cases across eight models and
+  four groups with seed 68020. All 32 seeded reports passed.
+* The synthetic filter passed 855 tests with no skips. The complementary
+  filter passed 6,598 with 108 skips, including optional external
+  references. There were no failures.
+
+We repeated the [qualification procedure](JIT_FALLBACK.md#qualification)
+with six logical processors for synthetic tests and two for the other
+tests. Only the final build's completed run is counted. Qualification
+of the intermediate first-bank build was stopped after the mirror fix.
+Physical timing and enabled-MMU coverage remain outside this gate.
+
+The next investigation should separate time waiting for the compiler
+from time generating code for large graphs, especially in the cold
+promoted loop. Also measure other RAM layouts before extending the
+mirror optimization. The 040 Dhrystone fallback count still warrants
+checking full-format addressing and signed division independently.
+
 ## Reproduce
 
 See the [host, binary hashes and profile counts](../benchmarks/portable/results/transitions/run.json)
