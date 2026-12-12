@@ -173,6 +173,33 @@ SysInfo startup scenario does not exercise Speed. The 2× Speed result
 measures host emulation throughput, independent of the number displayed
 inside SysInfo.
 
+## Qualification
+
+The [approved semantic gate](COPPER68K_QUALIFICATION_SCOPE.json) passed
+on the same net11.0 Release core used in the benchmarks. The
+[qualification record](../benchmarks/portable/results/fallback/qualification.json)
+includes the binary and policy hashes. Both net10.0 and net11.0 built
+successfully.
+
+* The deterministic suite covered 86,663,530 logical cases in 783 batches.
+  The deep suite added 320,000 cases in 32 reports with seed 68020.
+  Every required report passed with zero mismatches, unsupported or
+  untested cases.
+* The combined synthetic filter passed 855 tests with no skips. The
+  complementary filter passed 6,557 tests with 108 skips, including
+  opt-in and external references. No tests failed.
+
+The synthetic scope excludes enabled-MMU operation and physical timing.
+The targeted mapped-loop tests and matching Amiga replays provide
+separate evidence for the changed cache and translation path. The
+max-speed MC68040 timing policy remains approximate.
+
+To repeat the [qualification procedure](JIT_WORKLOADS.md), build in
+Release and run the complementary tests with two logical processors
+and the synthetic suite with six. This run used an isolated test
+assembly and validated the fresh reports with
+`scripts/test-copper68k-synthetic.ps1 -Deep -ValidateReportsOnly`.
+
 ## Reproduction
 
 The Ryzen 5 5600X ran Windows 11 Home with the Balanced power plan and
