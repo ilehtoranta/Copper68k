@@ -23,16 +23,27 @@
 <p class="details">Used by <a href="https://github.com/ilehtoranta/CopperMod">CopperMod</a> for music replay and <a href="https://github.com/ilehtoranta/CopperScreen">CopperScreen</a> for Amiga emulation.</p></section>
 
 <section id="benchmarks"><h2>MC68040 benchmarks</h2>
-<p>How much does the destination of an add instruction matter? Each engine executes the same three-instruction loop 20 million times, incrementing either a data register or a long word in RAM.</p>
-<table><caption>Median throughput · million guest instructions per second</caption>
+<p class="details">Unreleased Copper68k build · 12 December 2026 · Ryzen 5 5600X · Windows 11 x64 · .NET 11 Release</p>
+<h3>Register and RAM throughput</h3>
+<p>Each engine executes the same three-instruction loop 20 million times, incrementing either a data register or a long word in RAM.</p>
+<table><caption>Median million guest instructions per second · Higher is faster</caption>
 <thead><tr><th scope="col">Engine</th><th scope="col">Register</th><th scope="col">RAM</th></tr></thead>
-<tbody><tr><th scope="row">Copper68k interpreter</th><td>54.8</td><td>37.5</td></tr>
-<tr><th scope="row">Copper68k JIT</th><td>550.1</td><td>287.9</td></tr>
-<tr><th scope="row">Musashi interpreter</th><td>202.7</td><td>175.9</td></tr>
-<tr><th scope="row">Unicorn JIT</th><td>1,860.8</td><td>91.5</td></tr></tbody></table>
-<p class="details">11 December 2026 · Core i9-13950HX · Windows 11 x64 · Seven trials per cell after warm-up. Higher values indicate greater throughput.</p>
-<p class="details">Measured with optimized Copper68k source <a href="https://github.com/ilehtoranta/Copper68k/tree/6e6124313f2bafb7a792bdc0b667c829fda696ea">6e61243</a>, Musashi 313ebf1 and Unicorn 2.1.4. See the <a href="https://github.com/ilehtoranta/Copper68k/blob/6e6124313f2bafb7a792bdc0b667c829fda696ea/benchmarks/comparison/interpreter-profile/README.md">interpreter profiling and timing checks</a>.</p>
-<p>Unicorn uses a QEMU-derived JIT compiler. Musashi interprets guest instructions through generated opcode handlers. Unicorn led the register loop. Copper68k’s JIT led the RAM loop, which repeatedly updates one address on a flat bus. These timings describe hot integer code on this host. Device emulation, cold starts and timing accuracy need separate measurements.</p>
-<div class="actions"><a href="https://github.com/ilehtoranta/Copper68k/blob/6e6124313f2bafb7a792bdc0b667c829fda696ea/benchmarks/comparison/run.py">Reproduction harness</a><a href="benchmark-run.json">Run details (JSON)</a><a href="results.csv" download>Download all 56 samples (CSV)</a></div></section>
+<tbody><tr><th scope="row">Copper68k interpreter</th><td>33.5</td><td>25.2</td></tr>
+<tr><th scope="row">Copper68k JIT</th><td>10,070.0</td><td>338.8</td></tr>
+<tr><th scope="row">Musashi interpreter</th><td>144.3</td><td>140.3</td></tr>
+<tr><th scope="row">Unicorn JIT</th><td>1,343.5</td><td>61.1</td></tr></tbody></table>
+<p class="details">Seven trials per cell after warmup. Copper68k c9cc488, Musashi 313ebf1 and Unicorn 2.1.4.</p>
+<p>System QEMU 11.1.0 reached the completion breakpoint in a median of 1.323 s for the register loop and 1.416 s for the RAM loop. These times include the local GDB connection and breakpoint delivery.</p>
+<h3>CoreMark and Dhrystone</h3>
+<p>On the shared -m68000 images, Copper68k JIT was 1.047× as fast as Unicorn on CoreMark and 1.903× as fast on Dhrystone. It won 101 of 128 CoreMark pairs and all 128 Dhrystone pairs.</p>
+<table class="programs"><caption>Median milliseconds per guest run · Lower is faster</caption>
+<thead><tr><th scope="col">Guest</th><th scope="col">Copper68k interpreter</th><th scope="col">Copper68k JIT</th><th scope="col">Unicorn JIT</th></tr></thead>
+<tbody><tr><th scope="row">CoreMark <small>-m68000</small></th><td>1,827.96</td><td>111.79</td><td>117.10</td></tr>
+<tr><th scope="row">Dhrystone <small>-m68000</small></th><td>1,984.12</td><td>166.75</td><td>313.71</td></tr>
+<tr><th scope="row">CoreMark <small>-m68040</small></th><td>1,866.87</td><td>105.06</td><td>—</td></tr>
+<tr><th scope="row">Dhrystone <small>-m68040</small></th><td>1,698.11</td><td>188.59</td><td>275.06</td></tr></tbody></table>
+<p class="details">All engines emulate an MC68040. The flags identify the guest compiler targets. On the -m68040 images, Copper68k JIT was 1.456× as fast as Unicorn across 32 Dhrystone pairs. CoreMark ran for 72 pairs of Copper68k interpreter and JIT trials. Unicorn 2.1.4 stops on a wide multiply in that image.</p>
+<p class="details">The separate program study used Copper68k 56e71f3, with the same CPU source as the loop build. Speedups are medians of paired ratios. These timings do not establish official scores or hardware timing accuracy.</p>
+<div class="actions"><a href="https://github.com/ilehtoranta/Copper68k/blob/892c6cd809d2f15ef2e8c8f37d35c085dd21fb00/benchmarks/comparison/run.py">Loop harness</a><a href="benchmark-run.json">Run details (JSON)</a><a href="results.csv" download>70 loop samples (CSV)</a><a href="program-results.csv" download>360 program trials (CSV)</a></div></section>
 </main><footer><a href="https://github.com/ilehtoranta/Copper68k/blob/main/LICENSE">MIT license</a> · <a href="https://github.com/ilehtoranta/Copper68k/issues">Report an issue</a></footer>
 </body></html>
