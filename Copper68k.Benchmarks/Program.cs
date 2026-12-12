@@ -9,6 +9,12 @@ using CopperFloat;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
 
+if (args is ["--portable", .. var portableArgs])
+{
+    PortableGuest.Run(portableArgs);
+    return;
+}
+
 if (args is ["--jit-study", .. var studyArgs])
 {
     JitStudy.Run(studyArgs);
