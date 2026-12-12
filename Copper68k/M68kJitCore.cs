@@ -147,6 +147,7 @@ namespace Copper68k
         private readonly IM68kJitDirectRamBus? _directRamBus;
         private readonly M68kJitDirectRamMap _directRamMap;
         private readonly uint _zeroWaitRamLength;
+        private readonly uint _zeroWaitRamMask;
         private readonly byte[] _m68000DirectZeroWaitBankKinds = Array.Empty<byte>();
         private readonly int[] _m68000DirectZeroWaitBankOffsets = Array.Empty<int>();
         private readonly byte[] _m68000DirectZeroWaitMemory = Array.Empty<byte>();
@@ -754,8 +755,19 @@ namespace Copper68k
                 {
                     // Aligned byte, word and long transfers cannot straddle a
                     // full bank. Leave partial trailing words to the resolver.
-                    _zeroWaitRamLength = Math.Min(1u << directRamMap.BankShift,
-                        (uint)directRamMap.RealFastMemory.Length & ~3u);
+                    var bankSize = 1u << directRamMap.BankShift;
+                    _zeroWaitRamMask = bankSize - 1;
+                    _zeroWaitRamLength = Math.Min(bankSize, (uint)directRamMap.RealFastMemory.Length & ~3u);
+                    // Coalesce only whole banks that alias the exact same
+                    // bytes. Keep the physical address for write publication.
+                    if (_zeroWaitRamLength == bankSize)
+                    {
+                        for (var bank = 1; bank < directRamMap.BankKinds.Length &&
+                            _zeroWaitRamLength <= uint.MaxValue - bankSize &&
+                            directRamMap.BankKinds[bank] == (byte)M68kJitDirectRamBankKind.RealFast &&
+                            directRamMap.BankOffsets[bank] == 0; bank++)
+                            _zeroWaitRamLength += bankSize;
+                    }
                 }
                 if (options.CpuModel == M68kJitCpuModel.M68000 &&
                     directRamMap.RealFastIsZeroWait &&
@@ -14699,7 +14711,7 @@ namespace Copper68k
         {
             if (address < _zeroWaitRamLength)
             {
-                value = _directRamMap.RealFastMemory[(int)address];
+                value = _directRamMap.RealFastMemory[(int)(address & _zeroWaitRamMask)];
                 RecordM68040DirectRamRead(ref cycles, M68kJitDirectRamBankKind.RealFast, M68kOperandSize.Byte);
                 return true;
             }
@@ -14727,7 +14739,7 @@ namespace Copper68k
         {
             if (address < _zeroWaitRamLength && (address & 1) == 0)
             {
-                value = ReadDirectRamWord(_directRamMap.RealFastMemory, (int)address);
+                value = ReadDirectRamWord(_directRamMap.RealFastMemory, (int)(address & _zeroWaitRamMask));
                 RecordM68040DirectRamRead(ref cycles, M68kJitDirectRamBankKind.RealFast, M68kOperandSize.Word);
                 return true;
             }
@@ -14756,7 +14768,7 @@ namespace Copper68k
         {
             if (address < _zeroWaitRamLength && (address & 3) == 0)
             {
-                value = ReadDirectRamLong(_directRamMap.RealFastMemory, (int)address);
+                value = ReadDirectRamLong(_directRamMap.RealFastMemory, (int)(address & _zeroWaitRamMask));
                 RecordM68040DirectRamRead(ref cycles, M68kJitDirectRamBankKind.RealFast, M68kOperandSize.Long);
                 return true;
             }
@@ -14785,7 +14797,7 @@ namespace Copper68k
         {
             if (address < _zeroWaitRamLength)
             {
-                _directRamMap.RealFastMemory[(int)address] = (byte)value;
+                _directRamMap.RealFastMemory[(int)(address & _zeroWaitRamMask)] = (byte)value;
                 RecordM68040DirectRamWrite(ref cycles, M68kJitDirectRamBankKind.RealFast, M68kOperandSize.Byte, address, 1);
                 return true;
             }
@@ -14812,7 +14824,7 @@ namespace Copper68k
         {
             if (address < _zeroWaitRamLength && (address & 1) == 0)
             {
-                WriteDirectRamWord(_directRamMap.RealFastMemory, (int)address, (ushort)value);
+                WriteDirectRamWord(_directRamMap.RealFastMemory, (int)(address & _zeroWaitRamMask), (ushort)value);
                 RecordM68040DirectRamWrite(ref cycles, M68kJitDirectRamBankKind.RealFast, M68kOperandSize.Word, address, 2);
                 return true;
             }
@@ -14840,7 +14852,7 @@ namespace Copper68k
         {
             if (address < _zeroWaitRamLength && (address & 3) == 0)
             {
-                WriteDirectRamLong(_directRamMap.RealFastMemory, (int)address, value);
+                WriteDirectRamLong(_directRamMap.RealFastMemory, (int)(address & _zeroWaitRamMask), value);
                 RecordM68040DirectRamWrite(ref cycles, M68kJitDirectRamBankKind.RealFast, M68kOperandSize.Long, address, 4);
                 return true;
             }
@@ -15814,7 +15826,7 @@ namespace Copper68k
                 !IsM68040PhysicalAddressMapped(address, 4, M68kBusAccessKind.CpuDataWrite))
                 return false;
 
-            WriteDirectRamLong(_directRamMap.RealFastMemory, (int)address, value);
+            WriteDirectRamLong(_directRamMap.RealFastMemory, (int)(address & _zeroWaitRamMask), value);
             _counters.M68040DirectRealFastWrites++;
             _counters.V2ZeroWaitWriteRealFast++;
             RecordM68040DirectRamDirtyRange(address, 4);
@@ -15829,7 +15841,7 @@ namespace Copper68k
                 !IsM68040PhysicalAddressMapped(address, 4, M68kBusAccessKind.CpuDataRead))
                 return false;
 
-            value = ReadDirectRamLong(_directRamMap.RealFastMemory, (int)address);
+            value = ReadDirectRamLong(_directRamMap.RealFastMemory, (int)(address & _zeroWaitRamMask));
             _counters.M68040DirectRealFastReads++;
             _counters.V2ZeroWaitReadRealFast++;
             return true;

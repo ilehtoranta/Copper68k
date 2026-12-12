@@ -417,6 +417,36 @@ public sealed class M68040AcceleratedMovemTests
         }
     }
 
+    [Fact]
+    public void MirroredBankUsesBackingOffsetButPublishesPhysicalWriteAddress()
+    {
+        const uint code = MovemBus.Code, stack = 0x700000;
+        var bus = new Move16Bus(directStack: true, mirrored: true);
+        bus.Initialize(code, 0x2080, 2);      // MOVE.L D0,(A0)
+        bus.Initialize(code + 2, 0x2211, 2);  // MOVE.L (A1),D1
+        bus.Initialize(code + 4, 0x2412, 2);  // MOVE.L (A2),D2
+        bus.Initialize(code + 6, 0x60F8, 2);
+        using var jit = M68kJitCore.CreateM68040ForTesting(bus, enableV2: true);
+        var boundary = new Boundary();
+        jit.Reset(code, stack);
+        jit.State.CacheControlRegister = 0x8000;
+        Assert.Equal(4000, jit.ExecuteInstructions(4000, long.MaxValue, boundary));
+        jit.ResetForBenchmark(code, stack);
+        jit.State.CacheControlRegister = 0x8000;
+        bus.SeedLong(0x2FC, 0x12345678);
+        jit.State.D[0] = 0x89ABCDEF;
+        jit.State.A[0] = 0x1FC;
+        jit.State.A[1] = 0xFC;
+        jit.State.A[2] = 0x2FC;
+        Assert.Equal(3, jit.ExecuteInstructions(3, long.MaxValue, boundary));
+        Assert.Equal(0x89ABCDEFu, jit.State.D[1]);
+        Assert.Equal(0x12345678u, jit.State.D[2]);
+        Assert.Equal(0x89AB, bus.ReadHostWord(0x1FC));
+        Assert.Equal(0xCDEF, bus.ReadHostWord(0x1FE));
+        Assert.Equal(1, jit.Counters.M68040DirectRealFastWrites);
+        Assert.Equal(2, jit.Counters.M68040DirectRealFastReads);
+    }
+
     private sealed class Boundary : IM68kBusAccessTraceBatchBoundary, IM68kPureCpuTraceBatchBoundary
     {
         public bool BeforeInstruction() => true;
@@ -554,20 +584,30 @@ public sealed class M68040AcceleratedMovemTests
         }
     }
 
-    private sealed class Move16Bus(bool directStack = false) : StableMovemBus, IM68kBus, IM68kJitDirectRamBus
+    private sealed class Move16Bus(bool directStack = false, bool mirrored = false)
+        : StableMovemBus, IM68kBus, IM68kJitDirectRamBus
     {
         internal const uint Destination = Source + 0x100;
         private readonly byte[] _ram = new byte[0x200];
         private readonly uint _ramBase = directStack ? 0 : Source;
 
+        private int Offset(uint address) => mirrored && address >= 0x100
+            ? (int)address - 0x100 : unchecked((int)(address - _ramBase));
+
         internal void SeedLong(uint address, uint value)
         {
-            BinaryPrimitives.WriteUInt32BigEndian(_ram.AsSpan((int)(address - _ramBase), 4), value);
+            BinaryPrimitives.WriteUInt32BigEndian(_ram.AsSpan(Offset(address), 4), value);
             Initialize(address, value, 4);
         }
 
         bool IM68kJitDirectRamBus.TryGetJitDirectRamMap(out M68kJitDirectRamMap map)
         {
+            if (mirrored)
+            {
+                const byte ram = (byte)M68kJitDirectRamBankKind.RealFast;
+                map = new([ram, ram, ram], [0, 0, 0x100], [], _ram, 8, realFastIsZeroWait: true);
+                return true;
+            }
             const int bankShift = 16;
             int bank = (int)(_ramBase >> bankShift);
             var kinds = new byte[bank + 1];
@@ -579,14 +619,14 @@ public sealed class M68040AcceleratedMovemTests
         void IM68kBus.WriteLong(uint address, uint value, ref long cycle, M68kBusAccessKind kind)
         {
             base.WriteLong(address, value, ref cycle, kind);
-            if (unchecked(address - _ramBase) <= (uint)_ram.Length - 4)
-                BinaryPrimitives.WriteUInt32BigEndian(_ram.AsSpan((int)(address - _ramBase), 4), value);
+            if ((uint)Offset(address) <= (uint)_ram.Length - 4)
+                BinaryPrimitives.WriteUInt32BigEndian(_ram.AsSpan(Offset(address), 4), value);
         }
 
         public void CompleteJitDirectRamWrite(uint address, int count)
         {
             for (int i = 0; i < count; i++)
-                Initialize(address + (uint)i, _ram[(int)(address - _ramBase) + i], 1);
+                Initialize(address + (uint)i, _ram[Offset(address + (uint)i)], 1);
         }
 
         public void ReplayJitPseudoFastAccesses(ref long cycle, int accessCount, ulong longAccessBits)
