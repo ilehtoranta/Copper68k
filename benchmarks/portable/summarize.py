@@ -65,8 +65,9 @@ def summarize(target, name, pairs):
         rows = [p[engine] for p in pairs]
         times = [r["seconds"] for r in rows]
         ratios = [r["seconds"] / p["candidate"]["seconds"] for r, p in zip(rows, pairs)]
+        wins = "" if engine == "candidate" else f"  candidate wins {sum(r > 1 for r in ratios)}/{len(pairs)}"
         print(f"  {engine:12} {median(times):.5f} s [{min(times):.5f}, {max(times):.5f}]"
-              f"  candidate speedup {median(ratios):.3f}x [{min(ratios):.3f}, {max(ratios):.3f}]")
+              f"  candidate speedup {median(ratios):.3f}x [{min(ratios):.3f}, {max(ratios):.3f}]{wins}")
         if engine in ("baseline", "candidate"):
             rates = [100 * int(r["fallback"]) / int(r["instructions"]) for r in rows]
             allocations = [int(r["allocated"]) for r in rows]
@@ -108,16 +109,46 @@ def summarize_series(folder, target, workload, iterations, engines, trials, file
               f"  fallback medians {counts[0]:,} / {counts[1]:,}")
 
 
-def integer_study(folder, shared):
-    prefix = Path("integer")
+def loop_controls(path):
+    images = {
+        "register": "f00445d73c378e182f1e7ddc452f9f1e3c0831220c2989729667f69a1737b2ea",
+        "ram": "bb55b389f9e4022792a8c422fff5784b78a2649c3fffbdab993289ed16a03629",
+    }
+    groups = {name: [{} for _ in range(9)] for name in images}
+    with path.open(newline="") as stream:
+        for row in csv.DictReader(stream):
+            name, engine = row["workload"], row["engine"].lower()
+            trial, seconds = int(row["trial"]), float(row["seconds"])
+            state = tuple(int(row[key]) for key in ("instructions", "pc", "d0", "d1", "ram_80000"))
+            expected = (20_000_000, 0) if name == "register" else (0, 20_000_000)
+            if (name not in images or row["guest_sha256"] != images[name]
+                    or state != (60_000_005, 0x101C, 0, *expected) or not 0 < seconds < math.inf
+                    or not 1 <= trial <= 9 or engine in groups[name][trial - 1]):
+                raise ValueError(f"{path}: invalid loop sample {row}")
+            groups[name][trial - 1][engine] = seconds
+    for name, pairs in groups.items():
+        if any(pair.keys() != {"baseline", "candidate", "unicorn"} for pair in pairs):
+            raise ValueError(f"{path}: incomplete {name} series")
+        for engine in ("baseline", "candidate", "unicorn"):
+            rates = [60_000_005 / p[engine] / 1_000_000 for p in pairs]
+            ratios = [p[engine] / p["candidate"] for p in pairs]
+            print(f"{name} {engine} {median(rates):,.1f} MIPS  candidate speedup {median(ratios):.3f}x")
+
+
+def integer_study(folder, shared, transitions=False):
+    prefix = Path("transitions" if transitions else "integer")
+    trials = 32 if transitions else 16
     copper = [e for e in shared if e != "unicorn"]
     files = [prefix / f"portable-{i}.csv" for i in range(1, 5)]
     for name, count in (("dhrystone", 25000), ("coremark", 16)):
-        summarize_series(folder, "68000", name, count, shared, 16, files, split=True)
-    summarize_series(folder, "68040", "dhrystone", 25000, shared, 16,
+        summarize_series(folder, "68000", name, count, shared, trials, files, split=True)
+    summarize_series(folder, "68040", "dhrystone", 25000, shared, trials,
                      [prefix / "040-dhrystone.csv"], split=True)
     summarize_series(folder, "68040", "coremark", 20, copper, 18,
                      [prefix / f"040-coremark-{i}.csv" for i in range(1, 5)], split=True)
+    if transitions:
+        loop_controls(folder / prefix / "loops.csv")
+        return
     print("Historical regression control (41ec6cb to a1e27a1)")
     summarize_series(folder, "68040", "coremark", 20, copper, 18,
                      [prefix / f"control-{i}.csv" for i in (1, 2)], split=True)
@@ -129,12 +160,13 @@ def main():
     study = parser.add_mutually_exclusive_group()
     study.add_argument("--fallback", action="store_true", help="Audit results/fallback")
     study.add_argument("--integer", action="store_true", help="Audit results/integer and its regression controls")
+    study.add_argument("--transitions", action="store_true", help="Audit results/transitions")
     args = parser.parse_args()
     folder = args.results
     prefix = Path("fallback") if args.fallback else Path()
     shared = ["interpreter", "baseline", "candidate", "unicorn"]
-    if args.integer:
-        integer_study(folder, shared)
+    if args.integer or args.transitions:
+        integer_study(folder, shared, args.transitions)
         return
     series = 4 if args.fallback else 3
     files = [prefix / f"portable-{i}.csv" for i in range(1, series + 1)]

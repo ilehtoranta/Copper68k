@@ -35,7 +35,7 @@ def read_line(worker):
 
 
 @contextlib.contextmanager
-def worker(dll, image, iterations, mode, budget, priority):
+def worker_process(dll, image, iterations, mode, budget, priority):
     with subprocess.Popen(command(dll, image, iterations, mode, budget),
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           text=True, creationflags=priority) as child:
@@ -48,9 +48,15 @@ def worker(dll, image, iterations, mode, budget, priority):
                 child.stdin.flush()
                 return json.loads(read_line(child))
 
-            yield sample
+            yield child.pid, sample
         finally:
             child.stdin.close()
+
+
+@contextlib.contextmanager
+def worker(dll, image, iterations, mode, budget, priority):
+    with worker_process(dll, image, iterations, mode, budget, priority) as (_, sample):
+        yield sample
 
 
 def unicorn_worker(image, iterations):

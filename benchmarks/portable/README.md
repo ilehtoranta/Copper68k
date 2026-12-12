@@ -159,6 +159,59 @@ Omit `$out` from the last command to audit the recorded results. The
 summary includes every trial and also splits each series into equal
 halves to show the impact of compilation during the run.
 
+## Repeat the trace transition study
+
+Use the [integer study](#repeat-the-integer-study) setup with `b215fc8`
+as the baseline and `56e71f3` as the candidate. Keep the benchmark DLL
+identical in both directories. The shared and 040 Dhrystone series use
+32 trials so each half contains a full 16-trial window. Keep all passes,
+including those with active translation. The 040 CoreMark image still
+requires Copper68k alone because Unicorn 2.1.4 stops on a wide multiply.
+
+```powershell
+$study = "$out/transitions"
+New-Item -ItemType Directory $study
+$env:DOTNET_PROCESSOR_COUNT = '2'
+$measure = 'benchmarks/portable/measure.py'
+(Get-Process -Id $PID).ProcessorAffinity = 0xC00
+foreach ($i in 1..4) {
+    $order = @()
+    if ($i -in 2,3) { $order = @('--candidate-first') }
+    uv run --python 3.13 --with unicorn==2.1.4 python $measure $base $new "$out/68000" "$study/portable-$i.csv" --above-normal --trials 32 --dhrystone 25000 --coremark 16 @order
+}
+uv run --python 3.13 --with unicorn==2.1.4 python benchmarks/comparison/jit_pair.py $base $new "$study/loops.csv" --above-normal --trials 9
+uv run --python 3.13 --with unicorn==2.1.4 python $measure $base $new "$out/68040" "$study/040-dhrystone.csv" --above-normal --trials 32 --dhrystone 25000 --coremark 0
+foreach ($i in 1..4) {
+    $order = @()
+    if ($i -in 2,3) { $order = @('--candidate-first') }
+    uv run --python 3.13 --with unicorn==2.1.4 python $measure $base $new "$out/68040" "$study/040-coremark-$i.csv" --above-normal --trials 18 --dhrystone 0 --coremark 20 --copper-only @order
+}
+uv run --python 3.13 python benchmarks/portable/summarize.py $out --transitions
+```
+
+Omit `$out` from the last command to check the stored integer program
+results. The [study](../../docs/JIT_TRANSITIONS.md) also uses separate
+managed profiles. For these, use dotnet-trace 9.0.661903 on PATH or
+set `--tool` to its location. The profiler verifies every pass against
+a matching interpreter row. After at least 16 additional runs and two
+successive passes without new traces, it attaches for eight seconds.
+This keeps startup out of the samples. Profile runs never enter the
+timed CSVs.
+
+```powershell
+(Get-Process -Id $PID).ProcessorAffinity = 0x300
+$captures = @()
+foreach ($workload in 'coremark','dhrystone') {
+    foreach ($engine in 'baseline','candidate') {
+        $dll = if ($engine -eq 'baseline') { $base } else { $new }
+        $stem = "$study/$engine-$workload"
+        uv run --python 3.13 --with unicorn==2.1.4 python benchmarks/portable/profile_warm.py $dll "$out/68000/$workload.bin" "$study/portable-1.csv" "$stem.nettrace" > "$stem.json"
+        $captures += "$stem.speedscope.json"
+    }
+}
+uv run --python 3.13 python benchmarks/jit/summarize_profile.py @captures > "$study/samples.csv"
+```
+
 ## Execution and validation
 
 The image starts at `$1000` in 1 MiB of flat RAM, loads A7 with `$F0000`

@@ -21,8 +21,13 @@ compiles more register forms and fixes large IL traces. Shared Dhrystone
 reaches parity with Unicorn on the test host. Shared CoreMark reaches
 60% of Unicorn's throughput.
 
-Next, profile warm CoreMark trace transitions and cold worker latency
-separately. Test long division and full-format addressing on 040 Dhrystone.
+The [trace transition study](JIT_TRANSITIONS.md) measures warm dispatch
+and promotion costs separately from compiler startup. Faster register,
+call and direct RAM paths brought shared CoreMark to 1.047× Unicorn's
+throughput in 128 pairs. All four series favored Copper68k on this host.
+
+Next, profile cold worker latency and reduce the cost of large emitted
+methods. Test long division and full-format addressing on 040 Dhrystone.
 Measure trace entry, slice lengths and interrupt exits in ProTracker.
 Evaluate additional branch conditions and DBRA separately,
 including exact exits and interrupt delivery. Keep any future arithmetic

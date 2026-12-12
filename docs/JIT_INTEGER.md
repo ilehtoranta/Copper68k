@@ -1,5 +1,8 @@
 # MC68040 JIT programme 2 — integer programs
 
+The [follow-up study](JIT_TRANSITIONS.md) uses this build as its baseline
+and compares warmed trace dispatch and execution against Unicorn.
+
 This study compares `a1e27a1`, the [previously qualified core](JIT_FALLBACK.md),
 with `b215fc8` on 12 December 2026. All engines emulate an MC68040.
 The compiler targets label different guest binaries. Compare engines
