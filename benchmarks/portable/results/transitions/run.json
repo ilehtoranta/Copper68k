@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "date": "2026-12-12",
+  "host": "AMD Ryzen 5 5600X, Windows 11 Home x64 build 26300, Balanced, concurrent jobs",
+  "runtime": ".NET 11.0.0 (SDK 11.0.100), Release",
+  "driver": "CPython 3.13",
+  "unicorn": "2.1.4",
+  "cpu": "MC68040",
+  "timed": {
+    "affinity": "0xC00",
+    "priority": "AboveNormal",
+    "DOTNET_PROCESSOR_COUNT": 2,
+    "benchmarkSource": "03112393f8720ea5fa2fa011f16316f88bd071ee",
+    "benchmarkSha256": "D0C7D9213C3B71615639FA814A6F7D3AD2BC24BAFDE1A9951CC7E93DC6B94D7C",
+    "candidateFirstSeries": [
+      2,
+      3
+    ],
+    "sharedTrialsPerSeries": 32,
+    "coremark040TrialsPerSeries": 18,
+    "dhrystone040Trials": 32,
+    "loopTrials": 9
+  },
+  "guestToolchain": {
+    "archive": "https://github.com/ddraig68k/m68k-elf-toolchain/releases/download/2020508/m68k-elf.zip",
+    "archiveSha256": "1A399B8ADE46B977BCC1BCA47F628FE543EEBA11C0396D5A5BDE68045614F1F4",
+    "gccSha256": "C829B87DE90E2E5C4955645C13617C2872DA307B664D515179B0DC9C10A876F3"
+  },
+  "core": {
+    "baseline": {
+      "source": "b215fc8c54fd00c330affefbd931390f1d632ea7",
+      "sha256": "16B0C00EC6C3321335EE44A224930F3E88E5838ED3715A5A99C817618D8DE62C"
+    },
+    "candidate": {
+      "source": "56e71f3a1f4e070805a7df01857074312464908a",
+      "sha256": "1BD8C6D55C4221F620E9DEBD3584DD3E3B3451D77715B0162E9A54E4FB466248"
+    }
+  },
+  "profile": {
+    "timed": false,
+    "tool": "dotnet-trace 9.0.661903",
+    "benchmarkSha256": "D0C7D9213C3B71615639FA814A6F7D3AD2BC24BAFDE1A9951CC7E93DC6B94D7C",
+    "affinity": "0x300",
+    "durationSeconds": 8,
+    "additionalWarmupsMinimum": 16,
+    "passesWithoutInstallsRequired": 2,
+    "captures": {
+      "baseline-coremark": {
+        "warmups": 52,
+        "runs": 57,
+        "installs": 0,
+        "min_fallback": 4,
+        "max_fallback": 4
+      },
+      "baseline-dhrystone": {
+        "warmups": 16,
+        "runs": 39,
+        "installs": 0,
+        "min_fallback": 0,
+        "max_fallback": 0
+      },
+      "candidate-coremark": {
+        "warmups": 43,
+        "runs": 101,
+        "installs": 0,
+        "min_fallback": 4,
+        "max_fallback": 4
+      },
+      "candidate-dhrystone": {
+        "warmups": 16,
+        "runs": 59,
+        "installs": 0,
+        "min_fallback": 0,
+        "max_fallback": 0
+      }
+    }
+  },
+  "tier1NativeBytes": {
+    "baseline": {
+      "reg-001010": 2408,
+      "ram-001010": 4436,
+      "coremark-001B70": 9051,
+      "coremark-0024B8": 10719,
+      "coremark-002426": 11138
+    },
+    "candidate": {
+      "reg-001010": 2052,
+      "ram-001010": 3504,
+      "coremark-001B70": 5842,
+      "coremark-0024B8": 6128,
+      "coremark-002426": 6765
+    }
+  }
+}

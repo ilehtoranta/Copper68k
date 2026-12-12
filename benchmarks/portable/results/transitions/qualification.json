@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "date": "2026-12-12",
+  "coreSource": "56e71f3a1f4e070805a7df01857074312464908a",
+  "runtime": "Release net11.0, Windows x64, SDK 11.0.100",
+  "coreSha256": "1BD8C6D55C4221F620E9DEBD3584DD3E3B3451D77715B0162E9A54E4FB466248",
+  "testsSha256": "58FFC95DA0AC8063E9D988717F9B71729EA406AAD5844A6495D5BA3BC6717E9B",
+  "policySha256": "0d86f932dee5290bb2d341129f56bf528bb06a3ee2819851ca7a2c71135a4b06",
+  "approvedCoverageGate": "passing",
+  "deterministicLogicalCases": 86663530,
+  "deterministicXunitBatches": 783,
+  "seed": 68020,
+  "models": [
+    "68000",
+    "68010",
+    "68EC020",
+    "68020",
+    "68030",
+    "68040",
+    "68060",
+    "A1200"
+  ],
+  "groups": [
+    "move",
+    "arithmetic",
+    "logical",
+    "control"
+  ],
+  "samplesPerGroupPerModel": 10000,
+  "seededReports": 32,
+  "seededLogicalCases": 320000,
+  "synthetic": {
+    "passed": 855,
+    "failed": 0,
+    "skipped": 0
+  },
+  "other": {
+    "passed": 6598,
+    "failed": 0,
+    "skipped": 108
+  }
+}

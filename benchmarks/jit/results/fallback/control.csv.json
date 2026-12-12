@@ -1,0 +1,49 @@
+{
+  "processor_affinity": "0xC",
+  "dotnet_core_runtimes": [
+    "Microsoft.NETCore.App 11.0.0"
+  ],
+  "os": "Microsoft Windows 11 Home 10.0.26300",
+  "builds": {
+    "baseline": {
+      "benchmark_sha256": "D0C7D9213C3B71615639FA814A6F7D3AD2BC24BAFDE1A9951CC7E93DC6B94D7C",
+      "core_sha256": "87A42D25591C98C08F7F5DDCDC297875AC9BD7888B5F5D43195770AF128A4E08"
+    },
+    "candidate": {
+      "benchmark_sha256": "D0C7D9213C3B71615639FA814A6F7D3AD2BC24BAFDE1A9951CC7E93DC6B94D7C",
+      "core_sha256": "542D561BF2CB04DCD4084315DC985D9B14899531BEEF31E163B474B361C5750F"
+    }
+  },
+  "source_head": "a1e27a1062f82ef17b9df75c03287e7635b35d2d",
+  "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Tasapainotettu)",
+  "backend": "jit",
+  "trials": 11,
+  "groups": [
+    {
+      "workloads": [
+        "register",
+        "conditional",
+        "read",
+        "sequential",
+        "random",
+        "mixed"
+      ],
+      "phase": "warm",
+      "count": 60000001
+    },
+    {
+      "workloads": [
+        "fallback",
+        "self-modifying"
+      ],
+      "phase": "warm",
+      "count": 600003
+    }
+  ],
+  "above_normal_priority": true,
+  "cpu": "AMD Ryzen 5 5600X 6-Core Processor",
+  "dotnet_sdk": "11.0.100",
+  "warmup": 10000000,
+  "dotnet_processor_count": 2,
+  "baseline_source": "41ec6cb8109f8439de7bf140808d710f6b530fd4"
+}

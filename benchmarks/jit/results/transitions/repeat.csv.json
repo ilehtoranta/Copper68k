@@ -1,0 +1,61 @@
+{
+  "builds": {
+    "baseline": {
+      "benchmark_sha256": "D0C7D9213C3B71615639FA814A6F7D3AD2BC24BAFDE1A9951CC7E93DC6B94D7C",
+      "core_sha256": "16B0C00EC6C3321335EE44A224930F3E88E5838ED3715A5A99C817618D8DE62C"
+    },
+    "candidate": {
+      "benchmark_sha256": "D0C7D9213C3B71615639FA814A6F7D3AD2BC24BAFDE1A9951CC7E93DC6B94D7C",
+      "core_sha256": "1BD8C6D55C4221F620E9DEBD3584DD3E3B3451D77715B0162E9A54E4FB466248"
+    }
+  },
+  "processor_affinity": "0x300",
+  "dotnet_sdk": "11.0.100",
+  "dotnet_core_runtimes": [
+    "Microsoft.NETCore.App 8.0.21",
+    "Microsoft.NETCore.App 8.0.31",
+    "Microsoft.NETCore.App 10.0.12",
+    "Microsoft.NETCore.App 11.0.0"
+  ],
+  "cpu": "AMD Ryzen 5 5600X 6-Core Processor",
+  "backend": "jit",
+  "warmup": 5000000,
+  "above_normal_priority": true,
+  "os": "Microsoft Windows 11 Home 10.0.26300",
+  "groups": [
+    {
+      "count": 12000001,
+      "phase": "warm",
+      "workloads": [
+        "register",
+        "promoted-loop"
+      ]
+    },
+    {
+      "count": 200003,
+      "phase": "warm",
+      "workloads": [
+        "call-return",
+        "fallback"
+      ]
+    },
+    {
+      "count": 20003,
+      "phase": "cold",
+      "workloads": [
+        "register",
+        "promoted-loop",
+        "call-return",
+        "fallback"
+      ]
+    }
+  ],
+  "trials": 15,
+  "source_head": "56e71f3a1f4e070805a7df01857074312464908a",
+  "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Tasapainotettu)",
+  "core_revisions": {
+    "baseline": "b215fc8c54fd00c330affefbd931390f1d632ea7",
+    "candidate": "56e71f3a1f4e070805a7df01857074312464908a"
+  },
+  "host_load_observation": "Concurrent synthetic qualification and other jobs"
+}

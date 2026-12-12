@@ -1,0 +1,19 @@
+{
+  "workload": "coremark",
+  "upstream_revision": "1f483d5b8316753a742cbf5590caf5bd0a4e4777",
+  "data_start": 12288,
+  "compiler": "m68k-elf-gcc (GCC) 9.3.1 20200508",
+  "options": [
+    "-m68040",
+    "-msoft-float",
+    "-O2",
+    "-ffreestanding",
+    "-fno-builtin",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fno-common",
+    "-Dmain=upstream_main"
+  ],
+  "sha256": "D707B63B357340FCBB7876A4D90816B48F8BBDCF96C525B10F9E055CEDE2BB09",
+  "size": 5262
+}

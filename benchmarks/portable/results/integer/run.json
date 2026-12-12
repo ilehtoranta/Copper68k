@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "date": "2026-12-12",
+  "host": "AMD Ryzen 5 5600X, Windows 11 Home x64 build 26300, Balanced, concurrent jobs",
+  "runtime": ".NET 11.0.0 (SDK 11.0.100), Release",
+  "driver": "CPython 3.13",
+  "unicorn": "2.1.4",
+  "cpu": "MC68040",
+  "timed": {
+    "affinity": "0xC00",
+    "priority": "AboveNormal",
+    "DOTNET_PROCESSOR_COUNT": 2,
+    "benchmarkSource": "03112393f8720ea5fa2fa011f16316f88bd071ee",
+    "benchmarkSha256": "D0C7D9213C3B71615639FA814A6F7D3AD2BC24BAFDE1A9951CC7E93DC6B94D7C",
+    "candidateFirstSeries": [
+      2,
+      3
+    ],
+    "sharedTrialsPerSeries": 16,
+    "coremark040TrialsPerSeries": 18,
+    "dhrystone040Trials": 16
+  },
+  "guestToolchain": {
+    "archive": "https://github.com/ddraig68k/m68k-elf-toolchain/releases/download/2020508/m68k-elf.zip",
+    "archiveSha256": "1A399B8ADE46B977BCC1BCA47F628FE543EEBA11C0396D5A5BDE68045614F1F4",
+    "gccSha256": "C829B87DE90E2E5C4955645C13617C2872DA307B664D515179B0DC9C10A876F3"
+  },
+  "core": {
+    "baseline": {
+      "source": "a1e27a1062f82ef17b9df75c03287e7635b35d2d",
+      "sha256": "542D561BF2CB04DCD4084315DC985D9B14899531BEEF31E163B474B361C5750F"
+    },
+    "candidate": {
+      "source": "b215fc8c54fd00c330affefbd931390f1d632ea7",
+      "sha256": "16B0C00EC6C3321335EE44A224930F3E88E5838ED3715A5A99C817618D8DE62C"
+    }
+  },
+  "historicalControls": {
+    "core": {
+      "baseline": {
+        "source": "41ec6cb8109f8439de7bf140808d710f6b530fd4",
+        "sha256": "87A42D25591C98C08F7F5DDCDC297875AC9BD7888B5F5D43195770AF128A4E08"
+      },
+      "candidate": {
+        "source": "a1e27a1062f82ef17b9df75c03287e7635b35d2d",
+        "sha256": "542D561BF2CB04DCD4084315DC985D9B14899531BEEF31E163B474B361C5750F"
+      }
+    },
+    "affinity": "0x300",
+    "candidateFirstSeries": [
+      2
+    ]
+  },
+  "profile": {
+    "timed": false,
+    "tool": "dotnet-trace 9.0.661903",
+    "benchmarkSha256": "D0C7D9213C3B71615639FA814A6F7D3AD2BC24BAFDE1A9951CC7E93DC6B94D7C",
+    "diagnosticBenchmarkSha256": "BEA0F6E38BEB9E6A0464BB86AA4C03104DC429D289C2F3F45938AF8A8E77E4DC"
+  }
+}

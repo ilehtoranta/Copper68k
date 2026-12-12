@@ -1,0 +1,86 @@
+{
+  "builds": {
+    "baseline": {
+      "core_sha256": "16B0C00EC6C3321335EE44A224930F3E88E5838ED3715A5A99C817618D8DE62C",
+      "benchmark_sha256": "D0C7D9213C3B71615639FA814A6F7D3AD2BC24BAFDE1A9951CC7E93DC6B94D7C"
+    },
+    "candidate": {
+      "core_sha256": "1022D756D463DDCDDBBF690BCB734C2C6400F0E2A6065068D3BBE237D6E1E155",
+      "benchmark_sha256": "D0C7D9213C3B71615639FA814A6F7D3AD2BC24BAFDE1A9951CC7E93DC6B94D7C"
+    }
+  },
+  "cpu": "AMD Ryzen 5 5600X 6-Core Processor",
+  "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Tasapainotettu)",
+  "processor_affinity": "0xC00",
+  "source_head": "945c536e29c0a630bc6471996f852d9a562295db",
+  "above_normal_priority": true,
+  "backend": "jit",
+  "dotnet_core_runtimes": [
+    "Microsoft.NETCore.App 8.0.21",
+    "Microsoft.NETCore.App 8.0.31",
+    "Microsoft.NETCore.App 10.0.12",
+    "Microsoft.NETCore.App 11.0.0"
+  ],
+  "groups": [
+    {
+      "workloads": [
+        "register",
+        "conditional",
+        "conditional-uncached",
+        "promoted-loop",
+        "read",
+        "sequential",
+        "random",
+        "effective-address",
+        "mixed"
+      ],
+      "phase": "warm",
+      "count": 12000001
+    },
+    {
+      "workloads": [
+        "movem",
+        "call-return",
+        "fallback",
+        "self-modifying"
+      ],
+      "phase": "warm",
+      "count": 200003
+    },
+    {
+      "workloads": [
+        "cache-misses"
+      ],
+      "phase": "cold",
+      "count": 256
+    },
+    {
+      "workloads": [
+        "register",
+        "conditional",
+        "conditional-uncached",
+        "promoted-loop",
+        "read",
+        "sequential",
+        "random",
+        "effective-address",
+        "mixed",
+        "movem",
+        "call-return",
+        "fallback",
+        "self-modifying"
+      ],
+      "phase": "cold",
+      "count": 20003
+    }
+  ],
+  "os": "Microsoft Windows 11 Home 10.0.26300",
+  "trials": 5,
+  "dotnet_sdk": "11.0.100",
+  "warmup": 5000000,
+  "core_revisions": {
+    "baseline": "b215fc8c54fd00c330affefbd931390f1d632ea7",
+    "candidate": "945c536e29c0a630bc6471996f852d9a562295db"
+  },
+  "host_load_observation": "Concurrent synthetic qualification and other jobs"
+}

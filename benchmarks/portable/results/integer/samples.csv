@@ -1,0 +1,91 @@
+capture,function,managed_exclusive_percent,managed_inclusive_percent
+68000-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteInstructions(int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary)",13.17,99.25
+68000-coremark.speedscope,Copper68k!Copper68k.M68kJitCore.DrainAsyncCompileResults(),8.29,8.53
+68000-coremark.speedscope,Copper68k!Copper68k.M68kJitCore.ObserveHotRoot(unsigned int32),6.30,8.79
+68000-coremark.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteInstructionWithTrace(),4.39,27.11
+68000-coremark.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteInstructionBody(),4.17,22.73
+68000-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteV2BusAccessTraceBatchChain(class TraceEntry,int32,int64,class Copper68k.IM68kBusAccessTraceBatchBoundary,int32&,int32&,bool&)",3.69,28.81
+68000-coremark.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.FetchWord(),2.63,2.91
+68000-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.TryExecuteV2TraceBatch(class TraceEntry,int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary,bool)",2.53,32.43
+68000-coremark.speedscope,"Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteDispatchedInstruction(unsigned int16,value class Copper68k.M68020OpcodeKind)",2.49,13.21
+68000-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteFallbackInstruction(class Copper68k.IM68kInstructionBoundary,bool)",2.40,43.13
+68000-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier3_0024B8(pMT: 00007FF980C61DF8,int32,int64,pMT: 00007FF980D2FBC8)",2.26,3.71
+68000-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier3_001B70(pMT: 00007FF980C61DF8,int32,int64,pMT: 00007FF980D2FBC8)",2.20,3.80
+68000-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.TryReadInstructionWord(unsigned int32,unsigned int16&)",2.00,2.28
+68000-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.CompleteV2TraceExecution(class TraceEntry,int32)",1.69,3.23
+68000-coremark.speedscope,"System.Private.CoreLib.il!System.Buffer.BulkMoveWithWriteBarrier(unsigned int8&,unsigned int8&,unsigned int)",1.67,1.67
+68000-dhrystone.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteInstructions(int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary)",6.88,97.47
+68000-dhrystone.speedscope,"Copper68k!Copper68k.M68kJitCore.TryExecuteV2TraceBatch(class TraceEntry,int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary,bool)",6.50,49.49
+68000-dhrystone.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteV2BusAccessTraceBatchChain(class TraceEntry,int32,int64,class Copper68k.IM68kBusAccessTraceBatchBoundary,int32&,int32&,bool&)",6.13,42.99
+68000-dhrystone.speedscope,"Copper68k!Copper68k.M68kJitCore.RecordV2OutOfBlockSideExit(unsigned int32,unsigned int32,unsigned int32,int32,bool)",4.74,7.99
+68000-dhrystone.speedscope,Copper68k!Copper68k.M68kJitCore.DrainAsyncCompileResults(),3.63,4.72
+68000-dhrystone.speedscope,"System.Private.CoreLib.il!System.Buffer.BulkMoveWithWriteBarrier(unsigned int8&,unsigned int8&,unsigned int)",3.26,3.26
+68000-dhrystone.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteDecodedInstruction(unsigned int16),2.87,16.98
+68000-dhrystone.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteFallbackInstruction(class Copper68k.IM68kInstructionBoundary,bool)",2.54,34.98
+68000-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier3_00153C(pMT: 00007FF980C61DF8,int32,int64,pMT: 00007FF980D2FBC8)",1.47,2.55
+68000-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier3_001056(pMT: 00007FF980C61DF8,int32,int64,pMT: 00007FF980D2FBC8)",1.47,3.31
+68000-dhrystone.speedscope,"Copper68k!Copper68k.M68kJitCore.TryQueueV2BranchPressureTarget(unsigned int32,unsigned int32,int32,bool)",1.44,2.15
+68000-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier3_00165E(pMT: 00007FF980C61DF8,int32,int64,pMT: 00007FF980D2FBC8)",1.42,1.42
+68000-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier3_0011FA(pMT: 00007FF980C61DF8,int32,int64,pMT: 00007FF980D2FBC8)",1.42,1.79
+68000-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier3_001504(pMT: 00007FF980C61DF8,int32,int64,pMT: 00007FF980D2FBC8)",1.11,1.50
+68000-dhrystone.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.TryExecuteM68020Instruction(unsigned int16),1.11,6.22
+68040-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteInstructions(int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary)",14.30,99.59
+68040-coremark.speedscope,Copper68k!Copper68k.M68kJitCore.DrainAsyncCompileResults(),7.53,8.09
+68040-coremark.speedscope,Copper68k!Copper68k.M68kJitCore.ObserveHotRoot(unsigned int32),5.92,9.18
+68040-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteV2BusAccessTraceBatchChain(class TraceEntry,int32,int64,class Copper68k.IM68kBusAccessTraceBatchBoundary,int32&,int32&,bool&)",4.97,28.19
+68040-coremark.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteInstructionBody(),4.05,19.90
+68040-coremark.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteInstructionWithTrace(),3.90,23.80
+68040-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.TryExecuteV2BusAccessTraceBatch(class TraceEntry,int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary,class System.String&,bool&)",3.37,31.80
+68040-coremark.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.FetchWord(),3.02,3.28
+68040-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteFallbackInstruction(class Copper68k.IM68kInstructionBoundary,bool)",2.76,41.54
+68040-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.CompleteV2TraceExecution(class TraceEntry,int32)",2.45,4.27
+68040-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.TryReadInstructionWord(unsigned int32,unsigned int16&)",2.25,2.50
+68040-coremark.speedscope,"Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteDispatchedInstruction(unsigned int16,value class Copper68k.M68020OpcodeKind)",1.80,10.26
+68040-coremark.speedscope,"System.Private.CoreLib.il!System.Collections.Generic.Dictionary`2[System.UInt32,System.__Canon].FindValue(!0)",1.76,1.77
+68040-coremark.speedscope,Copper68k!Copper68k.M68040Interpreter.ExecuteInstruction(),1.47,25.80
+68040-coremark.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.TryExecuteGeneralLogical(unsigned int16),1.45,2.00
+new-68000-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteInstructions(int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary)",12.73,99.71
+new-68000-coremark.speedscope,Copper68k!Copper68k.M68kJitCore.ObserveHotRoot(unsigned int32),7.97,12.17
+new-68000-coremark.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteInstructionBody(),5.59,24.99
+new-68000-coremark.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteInstructionWithTrace(),5.34,30.33
+new-68000-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteV2BusAccessTraceBatchChain(class TraceEntry,int32,int64,class Copper68k.IM68kBusAccessTraceBatchBoundary,int32&,int32&,bool&)",4.75,29.95
+new-68000-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteFallbackInstruction(class Copper68k.IM68kInstructionBoundary,bool)",4.75,54.26
+new-68000-coremark.speedscope,"Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteDispatchedInstruction(unsigned int16,value class Copper68k.M68020OpcodeKind)",4.28,14.65
+new-68000-coremark.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.FetchWord(),3.23,3.46
+new-68000-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.CompleteV2TraceExecution(class TraceEntry,int32)",2.88,3.04
+new-68000-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_001B70(pMT: 00007FF980C91DF8,int32,int64,pMT: 00007FF980D60060)",2.64,2.91
+new-68000-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.TryReadInstructionWord(unsigned int32,unsigned int16&)",2.44,2.57
+new-68000-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier3_0024B8(pMT: 00007FF980C91DF8,int32,int64,pMT: 00007FF980D60060)",2.42,2.57
+new-68000-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_002426(pMT: 00007FF980C91DF8,int32,int64,pMT: 00007FF980D60060)",2.01,2.36
+new-68000-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_002042(pMT: 00007FF980C91DF8,int32,int64,pMT: 00007FF980D60060)",1.81,2.40
+new-68000-coremark.speedscope,"System.Private.CoreLib.il!System.Collections.Generic.Dictionary`2[System.UInt32,System.__Canon].FindValue(!0)",1.74,1.74
+new-68000-dhrystone.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteV2BusAccessTraceBatchChain(class TraceEntry,int32,int64,class Copper68k.IM68kBusAccessTraceBatchBoundary,int32&,int32&,bool&)",12.80,96.28
+new-68000-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_001622(pMT: 00007FF980C81DF8,int32,int64,pMT: 00007FF980D4FBC8)",6.65,6.70
+new-68000-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_001040(pMT: 00007FF980C81DF8,int32,int64,pMT: 00007FF980D4FBC8)",6.51,8.04
+new-68000-dhrystone.speedscope,"Copper68k!Copper68k.M68kJitCore.CompleteV2TraceExecution(class TraceEntry,int32)",6.04,9.77
+new-68000-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_00165E(pMT: 00007FF980C81DF8,int32,int64,pMT: 00007FF980D4FBC8)",5.91,6.15
+new-68000-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_00154E(pMT: 00007FF980C81DF8,int32,int64,pMT: 00007FF980D4FBC8)",4.68,7.25
+new-68000-dhrystone.speedscope,"Copper68k!Copper68k.M68kAdvancedTimingInterpreter.PushInstructionStackLong(unsigned int32,unsigned int32,bool)",4.09,4.57
+new-68000-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_00153C(pMT: 00007FF980C81DF8,int32,int64,pMT: 00007FF980D4FBC8)",3.72,4.31
+new-68000-dhrystone.speedscope,"Copper68k!Copper68k.M68040LogicalBus.TransferMisalignedLongword(unsigned int32,value class Copper68k.M68kBusAccessKind,bool,unsigned int32,int64&,value class System.Nullable`1<unsigned int8>,bool)",2.90,2.93
+new-68000-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_00121C(pMT: 00007FF980C81DF8,int32,int64,pMT: 00007FF980D4FBC8)",2.60,3.58
+new-68000-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_001178(pMT: 00007FF980C81DF8,int32,int64,pMT: 00007FF980D4FBC8)",2.48,3.70
+new-68000-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_0016A0(pMT: 00007FF980C81DF8,int32,int64,pMT: 00007FF980D4FBC8)",2.31,2.39
+new-68000-dhrystone.speedscope,"System.Private.CoreLib.il!System.Buffer.BulkMoveWithWriteBarrier(unsigned int8&,unsigned int8&,unsigned int)",2.22,2.22
+new-68000-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_0015B2(pMT: 00007FF980C81DF8,int32,int64,pMT: 00007FF980D4FBC8)",2.18,2.31
+new-68000-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_0015CA(pMT: 00007FF980C81DF8,int32,int64,pMT: 00007FF980D4FBC8)",2.04,2.26
+new-68040-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteInstructions(int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary)",12.55,99.79
+new-68040-coremark.speedscope,Copper68k!Copper68k.M68kJitCore.ObserveHotRoot(unsigned int32),8.11,13.70
+new-68040-coremark.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteInstructionWithTrace(),8.00,41.48
+new-68040-coremark.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteInstructionBody(),7.19,33.47
+new-68040-coremark.speedscope,Copper68k!Copper68k.M68kAdvancedTimingInterpreter.FetchWord(),5.83,6.28
+new-68040-coremark.speedscope,"Copper68k!Copper68k.M68kAdvancedTimingInterpreter.ExecuteDispatchedInstruction(unsigned int16,value class Copper68k.M68020OpcodeKind)",4.43,19.93
+new-68040-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteFallbackInstruction(class Copper68k.IM68kInstructionBoundary,bool)",3.91,65.51
+new-68040-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.TryReadInstructionWord(unsigned int32,unsigned int16&)",2.97,3.35
+new-68040-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteV2BusAccessTraceBatchChain(class TraceEntry,int32,int64,class Copper68k.IM68kBusAccessTraceBatchBoundary,int32&,int32&,bool&)",2.73,18.28
+new-68040-coremark.speedscope,Copper68k!Copper68k.M68040Interpreter.ExecuteInstruction(),2.54,44.40
+new-68040-coremark.speedscope,"System.Private.CoreLib.il!System.Collections.Generic.Dictionary`2[System.UInt32,System.__Canon].FindValue(!0)",2.18,2.18
+new-68040-coremark.speedscope,"System.Private.CoreLib.il!System.Buffer.BulkMoveWithWriteBarrier(unsigned int8&,unsigned int8&,unsigned int)",1.96,1.96
+new-68040-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_00232E(pMT: 00007FF980C71DF8,int32,int64,pMT: 00007FF980D401C8)",1.63,1.92
+new-68040-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_0014D6(pMT: 00007FF980C71DF8,int32,int64,pMT: 00007FF980D401C8)",1.45,1.46
+new-68040-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.TryQueueAsyncTraceCompilation(unsigned int32,value class V2TraceTier,value class M68kJitCompileReason,int32,bool,value class M68kAsyncJitQueueResult&)",1.43,3.95

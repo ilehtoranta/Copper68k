@@ -1,0 +1,2 @@
+# Preserve the measured byte hashes in the Windows replay metadata.
+inputs/*.json text eol=crlf
