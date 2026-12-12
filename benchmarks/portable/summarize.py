@@ -89,9 +89,15 @@ def controls(folder):
                   f"  fallback medians {counts[0]:,.0f} / {counts[1]:,.0f}")
 
 
-def summarize_series(folder, target, workload, iterations, engines, trials, files):
+def summarize_series(folder, target, workload, iterations, engines, trials, files, split=False):
     pairs = collect(folder, target, workload, iterations, engines, trials, files)
     summarize(target, workload, pairs)
+    if split:
+        # Keep every sample. Split within each process, never by speed or
+        # fallback count, to expose work still compiling after warmup.
+        for half, label in enumerate(("first half", "second half")):
+            window = [pair for i, pair in enumerate(pairs) if (i % trials) * 2 // trials == half]
+            summarize(target, f"{workload} {label}", window)
     if len(files) == 1:
         return
     for i in range(0, len(pairs), trials):
@@ -102,15 +108,34 @@ def summarize_series(folder, target, workload, iterations, engines, trials, file
               f"  fallback medians {counts[0]:,} / {counts[1]:,}")
 
 
+def integer_study(folder, shared):
+    prefix = Path("integer")
+    copper = [e for e in shared if e != "unicorn"]
+    files = [prefix / f"portable-{i}.csv" for i in range(1, 5)]
+    for name, count in (("dhrystone", 25000), ("coremark", 16)):
+        summarize_series(folder, "68000", name, count, shared, 16, files, split=True)
+    summarize_series(folder, "68040", "dhrystone", 25000, shared, 16,
+                     [prefix / "040-dhrystone.csv"], split=True)
+    summarize_series(folder, "68040", "coremark", 20, copper, 18,
+                     [prefix / f"040-coremark-{i}.csv" for i in range(1, 5)], split=True)
+    print("Historical regression control (41ec6cb to a1e27a1)")
+    summarize_series(folder, "68040", "coremark", 20, copper, 18,
+                     [prefix / f"control-{i}.csv" for i in (1, 2)], split=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("results", type=Path, nargs="?", default=Path(__file__).with_name("results"))
-    parser.add_argument("--fallback", action="store_true",
-                        help="Audit the fallback study in results/fallback using the same guest manifests")
+    study = parser.add_mutually_exclusive_group()
+    study.add_argument("--fallback", action="store_true", help="Audit results/fallback")
+    study.add_argument("--integer", action="store_true", help="Audit results/integer and its regression controls")
     args = parser.parse_args()
     folder = args.results
     prefix = Path("fallback") if args.fallback else Path()
     shared = ["interpreter", "baseline", "candidate", "unicorn"]
+    if args.integer:
+        integer_study(folder, shared)
+        return
     series = 4 if args.fallback else 3
     files = [prefix / f"portable-{i}.csv" for i in range(1, series + 1)]
     for name, count in (("dhrystone", 25000), ("coremark", 16)):

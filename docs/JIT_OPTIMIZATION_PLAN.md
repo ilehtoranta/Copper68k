@@ -16,9 +16,15 @@ The [fallback study](JIT_FALLBACK.md) keeps the shared CoreMark
 list-reversal trace available during asynchronous compilation and admits
 guarded translated Fast RAM loops in SysInfo Speed with both caches on.
 
-Next, profile allocations and unsupported instructions in the 040
-CoreMark image. Measure trace entry, slice lengths and interrupt exits
-in ProTracker. Evaluate additional branch conditions and DBRA separately,
+The [integer study](JIT_INTEGER.md) recovers the 040 CoreMark regression,
+compiles more register forms and fixes large IL traces. Shared Dhrystone
+reaches parity with Unicorn on the test host. Shared CoreMark reaches
+60% of Unicorn's throughput.
+
+Next, profile warm CoreMark trace transitions and cold worker latency
+separately. Test long division and full-format addressing on 040 Dhrystone.
+Measure trace entry, slice lengths and interrupt exits in ProTracker.
+Evaluate additional branch conditions and DBRA separately,
 including exact exits and interrupt delivery. Keep any future arithmetic
 loop folding separate in throughput reports.
 

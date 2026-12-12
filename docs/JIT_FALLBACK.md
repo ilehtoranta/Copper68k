@@ -1,5 +1,8 @@
 # MC68040 JIT programme 2 — interpreter fallback
 
+The [integer follow-up](JIT_INTEGER.md) investigates the 040 CoreMark
+regression recorded here and repeats the shared comparisons.
+
 On 12 December 2026 we compared the [previously qualified](JIT_WORKLOADS.md)
 core `41ec6cb` with `a1e27a1`. The two changes target different causes of
 fallback. Both use the existing translator, timing model and public API.

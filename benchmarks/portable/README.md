@@ -6,6 +6,8 @@ also cover the short-loop controls. The
 [Amiga replays](../../docs/JIT_AMIGA_WORKLOADS.md) exercise a full machine.
 The [fallback study](../../docs/JIT_FALLBACK.md) compares the guarded
 baseline with the follow-up MC68040 changes.
+The [integer study](../../docs/JIT_INTEGER.md) investigates the 040
+CoreMark slowdown and repeats the cross-engine comparisons.
 
 Every engine runs an MC68040. The compiler option selects the instructions
 in the image. Use `-m68000` for direct four-engine comparison, since
@@ -121,6 +123,41 @@ uv run --python 3.13 python benchmarks/portable/summarize.py $out --fallback
 ```
 
 Omit `$out` from the last command to audit the checked-in results.
+
+## Repeat the integer study
+
+Use the image build and binary setup above. For this comparison
+`$base` uses core `a1e27a1`, `$new` uses `b215fc8` and `$older` uses
+`41ec6cb`. Each points at an identical benchmark DLL in a separate
+directory containing the corresponding core. The two controls repeat
+the historical comparison. Only the JIT worker launch order changes.
+The interpreter uses the second core in each comparison.
+
+```powershell
+$study = "$out/integer"
+New-Item -ItemType Directory $study
+$env:DOTNET_PROCESSOR_COUNT = '2'
+$measure = 'benchmarks/portable/measure.py'
+(Get-Process -Id $PID).ProcessorAffinity = 0xC00
+foreach ($i in 1..4) {
+    $order = @()
+    if ($i -in 2,3) { $order = @('--candidate-first') }
+    uv run --python 3.13 --with unicorn==2.1.4 python $measure $base $new "$out/68000" "$study/portable-$i.csv" --above-normal --trials 16 --dhrystone 25000 --coremark 16 @order
+    uv run --python 3.13 --with unicorn==2.1.4 python $measure $base $new "$out/68040" "$study/040-coremark-$i.csv" --above-normal --trials 18 --dhrystone 0 --coremark 20 --copper-only @order
+}
+uv run --python 3.13 --with unicorn==2.1.4 python $measure $base $new "$out/68040" "$study/040-dhrystone.csv" --above-normal --trials 16 --dhrystone 25000 --coremark 0
+(Get-Process -Id $PID).ProcessorAffinity = 0x300
+foreach ($i in 1..2) {
+    $order = @()
+    if ($i -eq 2) { $order = @('--candidate-first') }
+    uv run --python 3.13 --with unicorn==2.1.4 python $measure $older $base "$out/68040" "$study/control-$i.csv" --above-normal --trials 18 --dhrystone 0 --coremark 20 --copper-only @order
+}
+uv run --python 3.13 python benchmarks/portable/summarize.py $out --integer
+```
+
+Omit `$out` from the last command to audit the recorded results. The
+summary includes every trial and also splits each series into equal
+halves to show the impact of compilation during the run.
 
 ## Execution and validation
 
