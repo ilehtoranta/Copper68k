@@ -46,17 +46,23 @@ def unicorn_sample(image):
             cpu.reg_read(UC_M68K_REG_D1), int.from_bytes(cpu.mem_read(0x80000, 4), "big"))
 
 
-def build(src, tmp):
+def build_musashi(src, tmp, portable=False):
     if subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=src, text=True).strip() != MUSASHI:
         raise ValueError("Check out the documented Musashi revision")
     cc = [sys.executable, "-m", "ziglang", "cc", "-O3"]
     gen = tmp / "m68kmake.exe"
     subprocess.run([*cc, src / "m68kmake.c", "-o", gen], check=True)
     subprocess.run([gen, tmp, src / "m68k_in.c"], check=True)
-    exe = tmp / "musashi.exe"
-    subprocess.run([*cc, "-DLSB_FIRST", "-I", tmp, "-I", src, HERE / "musashi.c",
+    exe = tmp / ("musashi-portable.exe" if portable else "musashi.exe")
+    flags = ["-DM68K_MONITOR_PC=1", "-DCOPPER68K_PORTABLE"] if portable else []
+    subprocess.run([*cc, *flags, "-DLSB_FIRST", "-I", tmp, "-I", src, HERE / "musashi.c",
                     src / "m68kcpu.c", tmp / "m68kops.c", src / "softfloat/softfloat.c",
                     "-o", exe], check=True)
+    return exe
+
+
+def build(src, tmp):
+    exe = build_musashi(src, tmp)
     subprocess.run(["dotnet", "build", "Copper68k.Benchmarks", "-c", "Release"], cwd=ROOT, check=True)
     return exe
 

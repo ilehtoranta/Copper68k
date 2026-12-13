@@ -3006,6 +3006,9 @@ namespace Copper68k
         {
             _accessErrorDoubleFaultHalted = false;
             base.Reset(programCounter, stackPointer);
+            // The integer fallback shares the registers, but keeps its own
+            // bus timeline. A new run must not inherit its last access time.
+            ((IM68kJitFallbackFetchSynchronization)_approximateIntegerFallback).SynchronizeInstructionFetch();
             State.M68040Fpu.Reset();
             State.M68040Mmu.Reset();
         }

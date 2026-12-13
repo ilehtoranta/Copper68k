@@ -1337,6 +1337,21 @@ namespace Copper68k
             return _lastInstructionTiming;
         }
 
+        // The default 25 MHz 040 uses a single tick with no overlap or
+        // barriers for every fixed plan. Materialize the plan on inspection.
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal void CompleteFixed040Instruction(M68kInstructionTimingKey key)
+        {
+            var start = GetInstructionStartNativeCycle();
+            var end = start + 1;
+            _state.NativeCycles = end;
+            _state.Cycles = Math.Max(_state.Cycles, (end + 3) >> 2);
+            Pipeline.InstructionBoundaryNativeCycle = end;
+            Pipeline.PendingTailCycles = 0;
+            Pipeline.SuppressNextOverlap = false;
+            SetLastFlatTiming(key, 0, start, end, Pipeline.BusControllerAvailableNativeCycle);
+        }
+
         internal void CompleteFlatInstruction(M68kInstructionPlan plan)
         {
             if (_profile.Model is not (
@@ -1798,6 +1813,33 @@ namespace Copper68k
             return true;
         }
 
+        // A branch back within the first six bytes reuses the holding register.
+        // Compare its actual words, since host memory may already have changed.
+        internal bool RetainsM68040Loop(ReadOnlySpan<M68kAdvancedHotInstruction> instructions)
+        {
+            if (!_useM68040UncachedHalfLine || _exceptionFetchValid || _timing.InstructionCache.Enabled ||
+                _fetchSupervisor != ((_state.StatusRegister & M68kCpuState.Supervisor) != 0) ||
+                _fetchMmuGeneration != _state.M68040Mmu.Generation ||
+                _fetchMapGeneration != (_physicalAddressMap?.CpuPhysicalAddressMapGeneration ?? 0))
+                return false;
+
+            foreach (ref readonly var instruction in instructions)
+            {
+                var offset = unchecked(instruction.Address - _fetchHalfLineAddress);
+                if (offset >= 6 || (offset >> 2) >= _fetchValidLongs ||
+                    HeldM68040Word(instruction.Address) != instruction.Opcode)
+                    return false;
+            }
+            return true;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal ushort HeldM68040Word(uint address)
+        {
+            var data = (address & 4) == 0 ? _fetchFirstLong : _fetchSecondLong;
+            return (ushort)(data >> ((address & 2) == 0 ? 16 : 0));
+        }
+
         private ushort ReadM68040UncachedInstructionWord(
             uint address,
             out bool cacheHit,
@@ -1856,8 +1898,7 @@ namespace Copper68k
                 requiresSynchronization = true;
             }
 
-            var data = (address & 4) == 0 ? _fetchFirstLong : _fetchSecondLong;
-            var word = (ushort)(data >> ((address & 2) == 0 ? 16 : 0));
+            var word = HeldM68040Word(address);
             // MC68040UM 4.2 guarantees retention for loops within the first six
             // bytes. Retire at the fourth word in this demand-driven frontend;
             // speculative next-half-line traffic and pipeline overlap are not

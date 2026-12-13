@@ -22,12 +22,14 @@ namespace Copper68k
         private Dictionary<uint, int>? _fastRamLoopEntries;
         private Dictionary<uint, FastRamLoop>? _fastRamLoops;
 
-        // The 040 timed data path currently accesses RAM directly with the
-        // data cache enabled. Keep instruction caching and other CACR modes
-        // on their existing paths.
+        // Translated 040 instruction fetches bypass the host instruction
+        // cache even with IC enabled. TryBindMemory still requires ready
+        // identity ATC entries and unchanged Fast RAM code generations.
         private bool CanUseFastRamLoopCacheState =>
             State.CacheControlRegister == 0 ||
-            (State.CacheControlRegister == 0x8000_0000 && State.M68040Mmu.CanGuardIdentityAtc);
+            (State.M68040Mmu.CanGuardIdentityAtc &&
+             (State.CacheControlRegister == 0x8000_0000 ||
+              State.CacheControlRegister == 0x8000_8000 && UsesM68040TranslationDispatch));
 
         private bool CanUseFastRamLoopAddress(uint address, int bytes, M68kBusAccessKind kind)
         {

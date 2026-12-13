@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "measured_on": "2026-12-12",
+  "workloads": [
+    "register",
+    "ram"
+  ],
+  "cpu_model": "MC68040",
+  "memory": "One MiB of flat big-endian memory",
+  "iterations": 20000000,
+  "guest_instructions_per_sample": 60000005,
+  "trials_per_cell": 7,
+  "sample_count": 70,
+  "warmup": "One complete untimed execution per fresh engine instance; restart the guest image with compiled code retained where applicable",
+  "ordering": "Rotate engine order each trial and alternate workload order",
+  "timing": {
+    "library": "Guest execution through the engine API, excluding process startup, engine setup, image loading and result checks",
+    "system_qemu": "Wall time from local GDB continue through breakpoint delivery after the completion store"
+  },
+  "validation": [
+    "Final program counter",
+    "D0",
+    "D1",
+    "Long word at guest address 0x80000",
+    "SHA-256 of each guest image"
+  ],
+  "host": {
+    "cpu": "AMD Ryzen 5 5600X",
+    "os": "Windows 11 Home x64 build 26300",
+    "power_plan": "Balanced",
+    "processor_affinity": "0xC00",
+    "dotnet_sdk": "11.0.100",
+    "dotnet_runtime": "11.0.0",
+    "python": "3.13.15"
+  },
+  "engines": {
+    "Copper68k": {
+      "revision": "892c6cd809d2f15ef2e8c8f37d35c085dd21fb00",
+      "core_dll_sha256": "af007984b0647746fb7455a20cd87a69148cad2605e40b0d850594e92e01fbc7",
+      "benchmark_dll_sha256": "67f63a61b6d104f964c66632c3d35d117a8965d00d0dec2071a7bb025455acc5",
+      "configuration": "Release, net11.0, InterpreterM68040 and JitM68040; JIT CACR 0x00000001 with read-only-code trace eligibility"
+    },
+    "Musashi": {
+      "revision": "313ebf1bd9f4d0d93341eb5ce21fd8a119e9dbdd",
+      "compiler": "Zig 0.14.1 cc -O3 -DLSB_FIRST",
+      "configuration": "MC68040, default emulator options, flat memory callbacks"
+    },
+    "Unicorn": {
+      "version": "2.1.4",
+      "configuration": "Windows x64 wheel, M68040 model, native mapped memory, no per-instruction or memory hooks"
+    },
+    "QEMU-TCG-system": {
+      "version": "11.1.0 (v11.1.0-12130-ge470268ff4)",
+      "executable_sha256": "c53520b74010e112abfdeb845ca6095df167747f38b08f0252b114af06b935c8",
+      "configuration": "virt machine, MC68040, TCG, one MiB of RAM, local GDB hardware breakpoint"
+    }
+  },
+  "results": {
+    "file": "results.csv",
+    "sha256": "8d117c7d0de96d6ed2d2010a6616fd7e17c784f7517ee5a1ca372abb2b6e8f24",
+    "aggregation": "Median library-call guest MIPS and median system QEMU wall seconds, using all seven trials per cell",
+    "library_median_guest_mips": {
+      "InterpreterM68040": {
+        "register": 22.0,
+        "ram": 19.9
+      },
+      "JitM68040": {
+        "register": 369.0,
+        "ram": 170.2
+      },
+      "Musashi": {
+        "register": 132.7,
+        "ram": 116.6
+      },
+      "Unicorn": {
+        "register": 1002.0,
+        "ram": 49.7
+      }
+    },
+    "system_qemu_median_seconds": {
+      "register": 1.531,
+      "ram": 1.811
+    }
+  },
+  "scope": "Two hot integer loops on one host. Individual trial timings vary with host load. System QEMU includes debugger transport."
+}

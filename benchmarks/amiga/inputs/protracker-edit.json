@@ -1,0 +1,50 @@
+[
+  {
+    "frame": 1100,
+    "keyCode": 320
+  },
+  {
+    "frame": 1106,
+    "keyCode": 448
+  },
+  {
+    "frame": 1160,
+    "keyCode": 305
+  },
+  {
+    "frame": 1166,
+    "keyCode": 433
+  },
+  {
+    "frame": 1220,
+    "keyCode": 306
+  },
+  {
+    "frame": 1226,
+    "keyCode": 434
+  },
+  {
+    "frame": 1280,
+    "keyCode": 307
+  },
+  {
+    "frame": 1286,
+    "keyCode": 435
+  },
+  {
+    "frame": 1400,
+    "keyCode": 357
+  },
+  {
+    "frame": 1406,
+    "keyCode": 485
+  },
+  {
+    "frame": 1700,
+    "keyCode": 320
+  },
+  {
+    "frame": 1706,
+    "keyCode": 448
+  }
+]

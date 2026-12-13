@@ -1,0 +1,66 @@
+{
+  "workload": "68040/coremark",
+  "iterations": 20,
+  "runs": [
+    {
+      "series": 1,
+      "build": "baseline",
+      "instructions": 12143202,
+      "fallback": 816813,
+      "installs": 0,
+      "state": "52F33714C4D32708F6A2DEEFA51C7B658C9F95A5837856B4224D19FFC8905916",
+      "ram": "E4805E77459167C849130A1905E106A4C5E6F0010E4FFF6E80168181EAE0C23B",
+      "attribution": {
+        "warmups": 14,
+        "FallbackReasonTop": "warming:527499|blacklisted:254157|no-trace:35157",
+        "FallbackInstructionTop": "warming:opcode:0x4A88:172748|warming:opcode:0xE9C0:167250|warming:opcode:0x4C01:83625|blacklisted:opcode:0x4A88:67119|blacklisted:opcode:0xE9C0:55322",
+        "FallbackRootTop": "warming:0x0014F4 opcode:0x4A88:85309|warming:0x001AE0 opcode:0xE9C0:83625|warming:0x001AE4 opcode:0xE9C0:83625|warming:0x001AE8 opcode:0x4C01:83625|warming:0x001516 opcode:0x4A88:82050"
+      }
+    },
+    {
+      "series": 1,
+      "build": "candidate",
+      "instructions": 12143202,
+      "fallback": 816708,
+      "installs": 61,
+      "state": "52F33714C4D32708F6A2DEEFA51C7B658C9F95A5837856B4224D19FFC8905916",
+      "ram": "E4805E77459167C849130A1905E106A4C5E6F0010E4FFF6E80168181EAE0C23B",
+      "attribution": {
+        "warmups": 16,
+        "FallbackReasonTop": "warming:542941|blacklisted:237560|no-trace:36207",
+        "FallbackInstructionTop": "warming:opcode:0x4A88:174491|warming:opcode:0xE9C0:165471|warming:opcode:0x4C01:82710|blacklisted:opcode:0x4A88:65255|blacklisted:opcode:0xE9C0:57217",
+        "FallbackRootTop": "warming:0x0014F4 opcode:0x4A88:83481|warming:0x001AE0 opcode:0xE9C0:82760|warming:0x001AE4 opcode:0xE9C0:82710|warming:0x001AE8 opcode:0x4C01:82710|warming:0x001516 opcode:0x4A88:82104"
+      }
+    },
+    {
+      "series": 2,
+      "build": "baseline",
+      "instructions": 12143202,
+      "fallback": 816708,
+      "installs": 67,
+      "state": "52F33714C4D32708F6A2DEEFA51C7B658C9F95A5837856B4224D19FFC8905916",
+      "ram": "E4805E77459167C849130A1905E106A4C5E6F0010E4FFF6E80168181EAE0C23B",
+      "attribution": {
+        "warmups": 16,
+        "FallbackReasonTop": "warming:599632|blacklisted:177094|no-trace:39982",
+        "FallbackInstructionTop": "warming:opcode:0x4A88:199067|warming:opcode:0xE9C0:178068|warming:opcode:0x4C01:89149|warming:MOVEA.L d16(An)->An:58946|blacklisted:opcode:0xE9C0:43780",
+        "FallbackRootTop": "warming:0x0014F4 opcode:0x4A88:99081|warming:0x001516 opcode:0x4A88:90266|warming:0x001AE4 opcode:0xE9C0:89149|warming:0x001AE8 opcode:0x4C01:89149|warming:0x001AE0 opcode:0xE9C0:88909"
+      }
+    },
+    {
+      "series": 2,
+      "build": "candidate",
+      "instructions": 12143202,
+      "fallback": 816813,
+      "installs": 0,
+      "state": "52F33714C4D32708F6A2DEEFA51C7B658C9F95A5837856B4224D19FFC8905916",
+      "ram": "E4805E77459167C849130A1905E106A4C5E6F0010E4FFF6E80168181EAE0C23B",
+      "attribution": {
+        "warmups": 13,
+        "FallbackReasonTop": "blacklisted:400237|warming:390553|no-trace:26023",
+        "FallbackInstructionTop": "warming:opcode:0x4A88:135507|warming:opcode:0xE9C0:126193|blacklisted:opcode:0x4A88:106843|blacklisted:opcode:0xE9C0:99114|warming:opcode:0x4C01:62882",
+        "FallbackRootTop": "warming:0x001516 opcode:0x4A88:67663|warming:0x0014F4 opcode:0x4A88:65268|warming:0x001AE4 opcode:0xE9C0:63123|warming:0x001AE0 opcode:0xE9C0:63070|warming:0x001AE8 opcode:0x4C01:62882"
+      }
+    }
+  ]
+}

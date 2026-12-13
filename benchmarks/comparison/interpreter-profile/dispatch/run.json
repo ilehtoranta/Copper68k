@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-12",
+  "baseline": "957bc7b07204c819d8e3bd7e0a0a93d221bf08f5",
+  "host": "AMD Ryzen 5 5600X, Windows x64, Balanced",
+  "affinity": "0xC00",
+  "DOTNET_PROCESSOR_COUNT": 2,
+  "profile": "Ocs68040Accelerator25Mhz",
+  "sdk": "11.0.100",
+  "runtime": "11.0.0",
+  "configuration": "Release net11.0, source archives",
+  "musashi": "313ebf1bd9f4d0d93341eb5ce21fd8a119e9dbdd",
+  "zig": "0.14.1",
+  "sha256": {
+    "driver": "991161a7b8ee2637f3a5f2757e9ce417503b0fa8017338b478ad5a0357a166b4",
+    "baseline_core": "2c7240e23588ff85a18d7f04f2917b0ad658d1a622c07475ee190a55876ce94d",
+    "candidate_core": "6724b80e07cff84e145ac36cdd3787c5e1f09d954daff44cb58ad55cfdb4b353",
+    "tests": "133669cdfa1dd8fe5b25424856c3897e13d85eaf3f856e1fbfd45f81391362ed",
+    "changed_files_lf": {
+      "Copper68k.Tests/M68040RetainedLoopTests.cs": "da8b92e3b7350f70790bbf2f5c7a0d42f7309ace907a99a69e49e15311a946fe",
+      "Copper68k/M68kAdvancedTimingInterpreter.RetainedLoops.cs": "6ff1a00ad6de2cc3bc55eea95b9508d555cf4b99dd05620cec73f6a8474d2daa",
+      "Copper68k/M68kAdvancedTimingInterpreter.cs": "9329b303e827afc8d8ec84ea7931468793531aa87982348385d90d6d957868e4",
+      "Copper68k/M68kTimingEngine.cs": "75acc0c8f8507f6c46644685f6731c9525bdf1a0bea472247fd00f52b58776d0"
+    }
+  },
+  "qualification": {
+    "passed": 7469,
+    "failed": 0,
+    "skipped": 109,
+    "approvedCoverageGate": "passing",
+    "deterministicXunitBatches": 783,
+    "deterministicLogicalCases": 86663530
+  }
+}

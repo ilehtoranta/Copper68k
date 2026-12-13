@@ -1,5 +1,10 @@
 # MC68040 JIT performance baseline
 
+The [second programme](JIT_REGISTER_LOOPS.md) uses merge `892c6cd` as its
+baseline. The [trace transition comparison](JIT_TRANSITIONS.md) uses
+`b215fc8`, the qualified integer build, with the same benchmark DLL
+on both sides. The protocol and numbers below describe the first programme.
+
 | Item | Value |
 | --- | --- |
 | Baseline core | `b7654b73728a546fd251dbc80f6cc971d8bd1fab` |

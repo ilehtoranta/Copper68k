@@ -1,0 +1,91 @@
+name: Publish stable Copper68k
+run-name: Publish Copper68k ${{ inputs.version }} from CI run ${{ inputs.run_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Stable version with a matching copper68k-v tag
+        required: true
+        type: string
+      run_id:
+        description: Successful Copper68k CI push run on main for that tag
+        required: true
+        type: string
+
+permissions: {}
+concurrency:
+  group: nuget-copper68k-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ilehtoranta/Copper68k'
+    runs-on: windows-latest
+    environment: nuget
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    env:
+      VERSION: ${{ inputs.version }}
+      CI_RUN: ${{ inputs.run_id }}
+    steps:
+      - name: Verify the tag and completed CI run
+        id: source
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ($env:VERSION -cnotmatch '^\d+\.\d+\.\d+$' -or $env:CI_RUN -notmatch '^\d+$') { throw 'Invalid release inputs' }
+          $repo = "repos/$env:GITHUB_REPOSITORY"
+          $run = gh api "$repo/actions/runs/$env:CI_RUN" | ConvertFrom-Json
+          $ref = gh api "$repo/git/ref/tags/copper68k-v$env:VERSION" | ConvertFrom-Json
+          if ($ref.object.type -ne 'tag') { throw 'Expected an annotated release tag' }
+          $tag = gh api "$repo/git/tags/$($ref.object.sha)" --jq .object.sha
+          if (!$tag -or $run.head_sha -ne $tag -or $run.path -ne '.github/workflows/ci.yml' -or
+              $run.head_branch -ne 'main' -or $run.event -ne 'push' -or
+              $run.head_repository.full_name -ne $env:GITHUB_REPOSITORY -or $run.conclusion -ne 'success') {
+            throw 'The tagged commit must have passed the main branch CI workflow'
+          }
+          "commit=$tag" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: copper68k-validation
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: validated
+
+      - name: Verify the package identity and source revision
+        shell: pwsh
+        env:
+          COMMIT: ${{ steps.source.outputs.commit }}
+        run: |
+          foreach ($ext in 'nupkg', 'snupkg') {
+            $file = Get-Item -LiteralPath "validated/packages/Copper68k.$env:VERSION.$ext"
+            $zip = [IO.Compression.ZipFile]::OpenRead($file.FullName)
+            try {
+              $reader = [IO.StreamReader]::new($zip.GetEntry('Copper68k.nuspec').Open())
+              try { $meta = ([xml]$reader.ReadToEnd()).package.metadata } finally { $reader.Dispose() }
+              if ($meta.id -cne 'Copper68k' -or $meta.version -ne $env:VERSION -or
+                  $meta.repository.commit -ne $env:COMMIT -or
+                  $meta.repository.url -ne "https://github.com/$env:GITHUB_REPOSITORY.git") {
+                throw "Package metadata mismatch in $file"
+              }
+            } finally { $zip.Dispose() }
+            Get-FileHash $file.FullName
+          }
+
+      - uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+        id: login
+        with:
+          user: ilehtoranta
+
+      - name: Publish the tested package and symbols
+        shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          if (!$env:NUGET_API_KEY) { throw 'NuGet did not issue a temporary API key' }
+          dotnet nuget push "validated/packages/Copper68k.$env:VERSION.nupkg" --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json
+          if ($LASTEXITCODE) { throw 'NuGet push failed' }

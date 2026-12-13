@@ -1,0 +1,37 @@
+{
+  "backend": "jit",
+  "source_head": "892c6cd809d2f15ef2e8c8f37d35c085dd21fb00",
+  "warmup": 10000000,
+  "builds": {
+    "baseline": {
+      "core_sha256": "AF007984B0647746FB7455A20CD87A69148CAD2605E40B0D850594E92E01FBC7",
+      "benchmark_sha256": "67F63A61B6D104F964C66632C3D35D117A8965D00D0DEC2071A7BB025455ACC5"
+    },
+    "candidate": {
+      "core_sha256": "55F51226B5382EA3A46B9669142A1A4B11C2B687470FAC11672A7F0247BCD5B0",
+      "benchmark_sha256": "67F63A61B6D104F964C66632C3D35D117A8965D00D0DEC2071A7BB025455ACC5"
+    }
+  },
+  "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Tasapainotettu)",
+  "groups": [
+    {
+      "workloads": [
+        "register"
+      ],
+      "count": 72000001,
+      "phase": "warm"
+    }
+  ],
+  "processor_affinity": "0xC00",
+  "cpu": "AMD Ryzen 5 5600X 6-Core Processor             ",
+  "os": "Microsoft Windows 11 Home 10.0.26300",
+  "trials": 9,
+  "dotnet_sdk": "11.0.100",
+  "above_normal_priority": true,
+  "dotnet_core_runtimes": [
+    "Microsoft.NETCore.App 8.0.21 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+    "Microsoft.NETCore.App 8.0.31 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+    "Microsoft.NETCore.App 10.0.12 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+    "Microsoft.NETCore.App 11.0.0 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]"
+  ]
+}

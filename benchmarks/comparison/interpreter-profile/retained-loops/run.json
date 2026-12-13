@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-12",
+  "baseline": "eb0175736d6c32c685f639cb4087fa3d9435316f",
+  "host": "AMD Ryzen 5 5600X, Windows x64, Balanced",
+  "affinity": "0xC00",
+  "DOTNET_PROCESSOR_COUNT": 2,
+  "sdk": "11.0.100",
+  "runtime": "11.0.0",
+  "configuration": "Release net11.0, source archives",
+  "musashi": "313ebf1bd9f4d0d93341eb5ce21fd8a119e9dbdd",
+  "zig": "0.14.1",
+  "musashi_program_options": [
+    "-DM68K_MONITOR_PC=1",
+    "-DCOPPER68K_PORTABLE"
+  ],
+  "profile": "Ocs68040Accelerator25Mhz",
+  "sha256": {
+    "benchmark_driver": "d8c8617a8f71fc64a5d6eeaf29d6d36cca78c8ddb13221f7127d81ab62f1d7de",
+    "baseline_core": "c965f0f588f3095e54085ed0e00d81b8f70c8be3626fb9f8745ebd5a64cf1930",
+    "candidate_core": "ae83951376ef7329cea37c938b044797f5046181a49709b1fad5a2aedd1f2868",
+    "test_core": "a4f13f16c8277a2faa5fb8ea83ef3d176a81ff33e05e5a178954a5ae8ff1cbc7",
+    "tests": "2a41fca899da5cb2ec363e117ca6016a427c8b6c630020a6202f96faf371415a",
+    "changed_cpu_files_lf": {
+      "M68kAdvancedTimingInterpreter.cs": "772f8a691c9130b7aa14498859ef24ce6611876e79f4cfe10190c0b4d0afdb31",
+      "M68kTimingEngine.cs": "2db8dad3dc13e71064f17c1528413725931f69d9d2376927977c2d7712d49d4d",
+      "M68kAdvancedTimingInterpreter.RetainedLoops.cs": "c07799a884ac906af9ef7866e5a1c95304cff71e35d03b64ccd3620069f61b8d",
+      "M68kJitBus.cs": "04c4be32eeacb24306b9799c38a7b89e202f73890bdbf60decc3868be0403a58",
+      "M68040Support.cs": "899eb34a57860442cca31887fe745ceb943740fe740c6999722065286137fc66"
+    }
+  },
+  "qualification": {
+    "passed": 7465,
+    "failed": 0,
+    "skipped": 109,
+    "approvedCoverageGate": "passing",
+    "deterministicXunitBatches": 783,
+    "deterministicLogicalCases": 86663530
+  }
+}

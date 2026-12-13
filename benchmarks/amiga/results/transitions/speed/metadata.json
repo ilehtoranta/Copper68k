@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "os": "Microsoft Windows 11 Home",
+  "cpu": "AMD Ryzen 5 5600X 6-Core Processor             ",
+  "runtime": [
+    "Microsoft.NETCore.App 10.0.12"
+  ],
+  "runner_source": "389321e66d0c576f32c79f3b37cd600e3174fbaf",
+  "builds": {
+    "baseline": {
+      "runner_sha256": "E3BCC478F64DD89272D96C7DF5521D3FB9364C21728B787495674CD50DF2EF8B",
+      "engine_sha256": "779C699C50FED74DABF5527BDB0B7042A85A4B50354712034EBFC064A30A1B01",
+      "core_sha256": "6D5B14DB4AA14ED60D8785C687F8DDA187FBB4506D6B5E151D645905F77F57D1"
+    },
+    "candidate": {
+      "runner_sha256": "E3BCC478F64DD89272D96C7DF5521D3FB9364C21728B787495674CD50DF2EF8B",
+      "engine_sha256": "779C699C50FED74DABF5527BDB0B7042A85A4B50354712034EBFC064A30A1B01",
+      "core_sha256": "5E1312360BF9D5B94C291DF8085BEAAAD7AB05736EF58B9AC14D4B578B3B60DC"
+    }
+  },
+  "inputs": {
+    "rom": "8C8A0CF04F91B88EAF0C4F1126041987067E2286A8EE590BDBAE447A8000C5EE",
+    "sysinfo": "77E64513B230B2DCEB8012FC747AC6B0FBA2C0297B662DFAC30EE1E11599830C",
+    "sysinfoInput": "97E6FEBD7D6C96BC238771DF4897A9BE1F17CEDE7347C073B8A1B539C88B0B2F"
+  },
+  "scenarios": [
+    {
+      "name": "sysinfo-speed",
+      "warmup": 3750,
+      "frames": 1250,
+      "disk": "sysinfo_4.4.adf",
+      "input": "sysinfo-speed-target-v1.json"
+    }
+  ],
+  "trials": 3,
+  "start_trial": 1,
+  "cpu_clock_multiplier": 2,
+  "above_normal": true,
+  "affinity_mask": "0xC0",
+  "dotnet_processor_count": 2,
+  "core_revisions": {
+    "baseline": "b215fc8c54fd00c330affefbd931390f1d632ea7",
+    "candidate": "56e71f3a1f4e070805a7df01857074312464908a"
+  },
+  "host_load_observation": "Concurrent synthetic qualification and portable timings"
+}

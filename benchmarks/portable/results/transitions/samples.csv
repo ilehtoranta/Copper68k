@@ -1,0 +1,61 @@
+capture,function,managed_exclusive_percent,managed_inclusive_percent
+baseline-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteV2BusAccessTraceBatchChain(class TraceEntry,int32,int64,class Copper68k.IM68kBusAccessTraceBatchBoundary,int32&,int32&,bool&)",17.29,96.92
+baseline-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_0024B8(pMT: 00007FF988721DF8,int32,int64,pMT: 00007FF9887EFBC8)",9.09,9.75
+baseline-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_001B70(pMT: 00007FF988721DF8,int32,int64,pMT: 00007FF9887EFBC8)",8.32,9.17
+baseline-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_002426(pMT: 00007FF988721DF8,int32,int64,pMT: 00007FF9887EFBC8)",6.25,6.91
+baseline-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_002042(pMT: 00007FF988721DF8,int32,int64,pMT: 00007FF9887EFBC8)",5.94,7.46
+baseline-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.CompleteV2TraceExecution(class TraceEntry,int32)",4.39,4.39
+baseline-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_0014EA(pMT: 00007FF988721DF8,int32,int64,pMT: 00007FF9887EFBC8)",4.16,4.28
+baseline-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_001B88(pMT: 00007FF988721DF8,int32,int64,pMT: 00007FF9887EFBC8)",4.05,4.10
+baseline-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier3_001636(pMT: 00007FF988721DF8,int32,int64,pMT: 00007FF9887EFBC8)",3.85,3.85
+baseline-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier3_002088(pMT: 00007FF988721DF8,int32,int64,pMT: 00007FF9887EFBC8)",2.79,2.87
+baseline-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteMovem(value class Copper68k.M68kDecodedEa,value class Copper68k.M68kOperandSize,unsigned int16,bool,bool)",2.32,2.75
+baseline-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier2_001AAC(pMT: 00007FF988721DF8,int32,int64,pMT: 00007FF9887EFBC8)",1.92,1.97
+baseline-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.TryExecuteV2TraceBatch(class TraceEntry,int32,value class System.Nullable`1<int64>,class Copper68k.IM68kInstructionBoundary,bool)",1.72,98.81
+baseline-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_002228(pMT: 00007FF988721DF8,int32,int64,pMT: 00007FF9887EFBC8)",1.47,1.70
+baseline-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteCompiledMovemForV2Batch(int32,int32,unsigned int32,unsigned int16,unsigned int16,int32,unsigned int16,int32)",1.43,1.71
+candidate-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteV2BusAccessTraceBatchChain(class TraceEntry,int32,int64,class Copper68k.IM68kBusAccessTraceBatchBoundary,int32&,int32&,bool&)",14.13,94.68
+candidate-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_0024B8(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812760)",7.29,7.29
+candidate-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_001B70(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812760)",6.65,6.65
+candidate-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_002042(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812760)",6.61,9.80
+candidate-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_002426(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812760)",5.83,6.85
+candidate-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier3_001636(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812760)",5.47,5.47
+candidate-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_0014EA(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812760)",5.28,5.28
+candidate-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_001B88(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812760)",4.30,4.38
+candidate-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteMovem(value class Copper68k.M68kDecodedEa,value class Copper68k.M68kOperandSize,unsigned int16,bool,bool)",3.84,4.39
+candidate-coremark.speedscope,Copper68k.Benchmarks!PortableGuest+<>c__DisplayClass6_0.<Run>g__Execute|0(),3.27,99.76
+candidate-coremark.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteCompiledMovemForV2Batch(int32,int32,unsigned int32,unsigned int16,unsigned int16,int32,unsigned int16,int32)",3.03,3.53
+candidate-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier2_001AAC(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812760)",2.61,2.67
+candidate-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier3_002088(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812760)",2.57,2.81
+candidate-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_0020D0(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812760)",2.11,2.16
+candidate-coremark.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_00232E(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812760)",1.93,1.98
+baseline-dhrystone.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteV2BusAccessTraceBatchChain(class TraceEntry,int32,int64,class Copper68k.IM68kBusAccessTraceBatchBoundary,int32&,int32&,bool&)",18.48,99.98
+baseline-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_00165E(pMT: 00007FF988751DF8,int32,int64,pMT: 00007FF98881FBC8)",7.31,7.56
+baseline-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_001040(pMT: 00007FF988751DF8,int32,int64,pMT: 00007FF98881FBC8)",6.14,6.73
+baseline-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_001622(pMT: 00007FF988751DF8,int32,int64,pMT: 00007FF98881FBC8)",5.82,5.91
+baseline-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_00154E(pMT: 00007FF988751DF8,int32,int64,pMT: 00007FF98881FBC8)",5.43,7.49
+baseline-dhrystone.speedscope,"Copper68k!Copper68k.M68kJitCore.CompleteV2TraceExecution(class TraceEntry,int32)",4.40,4.40
+baseline-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_00153C(pMT: 00007FF988751DF8,int32,int64,pMT: 00007FF98881FBC8)",3.25,3.66
+baseline-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_00121C(pMT: 00007FF988751DF8,int32,int64,pMT: 00007FF98881FBC8)",3.20,3.84
+baseline-dhrystone.speedscope,"Copper68k!Copper68k.M68kAdvancedTimingInterpreter.PushInstructionStackLong(unsigned int32,unsigned int32,bool)",2.90,2.90
+baseline-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_00100E(pMT: 00007FF988751DF8,int32,int64,pMT: 00007FF98881FBC8)",2.83,3.73
+baseline-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_0015B2(pMT: 00007FF988751DF8,int32,int64,pMT: 00007FF98881FBC8)",2.67,2.72
+baseline-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_0011D4(pMT: 00007FF988751DF8,int32,int64,pMT: 00007FF98881FBC8)",2.60,3.18
+baseline-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_0011AA(pMT: 00007FF988751DF8,int32,int64,pMT: 00007FF98881FBC8)",2.47,3.15
+baseline-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_0016A0(pMT: 00007FF988751DF8,int32,int64,pMT: 00007FF98881FBC8)",2.34,2.62
+baseline-dhrystone.speedscope,"Copper68k!Copper68k.M68040LogicalBus.TransferMisalignedLongword(unsigned int32,value class Copper68k.M68kBusAccessKind,bool,unsigned int32,int64&,value class System.Nullable`1<unsigned int8>,bool)",2.26,2.26
+candidate-dhrystone.speedscope,"Copper68k!Copper68k.M68kJitCore.ExecuteV2BusAccessTraceBatchChain(class TraceEntry,int32,int64,class Copper68k.IM68kBusAccessTraceBatchBoundary,int32&,int32&,bool&)",14.58,99.82
+candidate-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_001622(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812420)",8.10,8.10
+candidate-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_00165E(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812420)",6.81,6.81
+candidate-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_00154E(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812420)",6.63,10.38
+candidate-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_001040(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812420)",5.62,6.27
+candidate-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_0011AA(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812420)",3.68,6.09
+candidate-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_00153C(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812420)",3.64,3.92
+candidate-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_00121C(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812420)",3.52,3.97
+candidate-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_00100E(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812420)",3.33,4.59
+candidate-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_0015CA(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812420)",3.23,3.23
+candidate-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_0016A0(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812420)",3.03,3.25
+candidate-dhrystone.speedscope,"Copper68k!Copper68k.M68040LogicalBus.TransferMisalignedLongword(unsigned int32,value class Copper68k.M68kBusAccessKind,bool,unsigned int32,int64&,value class System.Nullable`1<unsigned int8>,bool)",2.95,2.95
+candidate-dhrystone.speedscope,"Copper68k!Copper68k.M68kAdvancedTimingInterpreter.PushInstructionStackLong(unsigned int32,unsigned int32,bool)",2.88,2.88
+candidate-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_0011D4(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812420)",2.22,2.73
+candidate-dhrystone.speedscope,"Copper68k!dynamicClass.M68kV2BusAccessTrace_Tier1_00107E(pMT: 00007FF988742028,int32,int64,pMT: 00007FF988812420)",2.09,2.40

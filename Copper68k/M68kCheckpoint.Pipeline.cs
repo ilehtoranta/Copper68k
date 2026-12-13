@@ -228,7 +228,14 @@ internal sealed partial class M68kJitCore : ICheckpointProcessor
         // restored bus, without executing instructions or trusting saved IL.
         TransferDispatchMap(f, _hotCounters);
         TransferDispatchMap(f, _blacklist);
-        TransferDispatchMap(f, _v2TraceHits);
+        // Keep the checkpoint's root-keyed map even though promotion
+        // counters now live on the compiled traces.
+        var promotionHits = new Dictionary<uint, int>();
+        if (!f.Loading)
+            foreach (var trace in _traces.Values)
+                if (trace.PromotionHits != 0)
+                    promotionHits.Add(trace.Root, trace.PromotionHits);
+        TransferDispatchMap(f, promotionHits);
         TransferDispatchMap(f, _v2TraceBranchExits);
         TransferDispatchMap(f, _v2BlockedPromotionTiers);
         var count = f.Field(_traces.Count);
@@ -250,7 +257,10 @@ internal sealed partial class M68kJitCore : ICheckpointProcessor
                 throw new InvalidDataException("Invalid JIT dispatch root.");
             if (!TryCreateTraceCompilationPlan(root, tier == V2TraceTier.None ? V2TraceTier.Tier0 : tier,
                 M68kJitCompileReason.HotRoot, out var plan)) continue;
-            AddTrace(CompileTraceFromPlan(plan));
+            var restored = CompileTraceFromPlan(plan);
+            if (promotionHits.TryGetValue(root, out var hits))
+                restored.PromotionHits = hits;
+            AddTrace(restored);
         }
     }
 

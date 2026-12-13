@@ -281,14 +281,18 @@ public sealed class M68040FastRamLoopTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void MappedLoopWithDataCacheEnabledMatchesAtEveryCutoff(bool cycleLimit)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void MappedLoopWithDataCacheEnabledMatchesAtEveryCutoff(bool cycleLimit, bool instructionCache)
     {
         var controlBus = new FastRamBus(mappedFixture: true);
         var compiledBus = new FastRamBus(mappedFixture: true);
         using var control = CreateMappedCpu(controlBus, jit: false);
         using var compiled = CreateMappedCpu(compiledBus, jit: true);
+        if (instructionCache)
+            control.State.CacheControlRegister = compiled.State.CacheControlRegister = 0x8000_8000;
         WarmMappedLoop(control, compiled, warmupLaps: 4);
 
         for (var split = 1; split <= LoopLength; split++)
@@ -402,14 +406,18 @@ public sealed class M68040FastRamLoopTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void AStackAtcChangeAtTheDeviceBoundaryFallsBack(bool resume)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void AStackAtcChangeAtTheDeviceBoundaryFallsBack(bool resume, bool instructionCache)
     {
         var controlBus = new FastRamBus(mappedFixture: true);
         var compiledBus = new FastRamBus(mappedFixture: true);
         using var control = CreateMappedCpu(controlBus, jit: false);
         using var compiled = CreateMappedCpu(compiledBus, jit: true);
+        if (instructionCache)
+            control.State.CacheControlRegister = compiled.State.CacheControlRegister = 0x8000_8000;
         WarmMappedLoop(control, compiled);
         if (resume)
             AssertMappedSlice(control, compiled, 2, cycleLimit: true); // Inside the first call.
@@ -436,6 +444,30 @@ public sealed class M68040FastRamLoopTests
         Assert.Equal(count, compiled.ExecuteInstructions(count, deadline, boundary));
         Assert.Null(boundary.AtBatchEntry);
         Assert.Equal(before, compiled.GetJitStatistics().CompiledInstructions);
+        AssertSameState(control, controlBus, compiled, compiledBus);
+    }
+
+    [Fact]
+    public void MappedLoopWithBothCachesRechecksCodeAtBatchEntry()
+    {
+        var controlBus = new FastRamBus(mappedFixture: true);
+        var compiledBus = new FastRamBus(mappedFixture: true);
+        using var control = CreateMappedCpu(controlBus, jit: false);
+        using var compiled = CreateMappedCpu(compiledBus, jit: true);
+        control.State.CacheControlRegister = compiled.State.CacheControlRegister = 0x8000_8000;
+        WarmMappedLoop(control, compiled, warmupLaps: 4);
+        AssertMappedSlice(control, compiled, LoopLength, cycleLimit: false);
+
+        const ushort addTwo = 0x5487;
+        controlBus.PatchWord(Code, addTwo);
+        var boundary = new SliceBoundary(true) { AtBatchEntry = () => compiledBus.PatchWord(Code, addTwo) };
+        var before = compiled.GetJitStatistics();
+        var deadline = control.State.Cycles + 1;
+        Assert.Equal(1, control.ExecuteInstructions(1, deadline, new SliceBoundary(true)));
+        Assert.Equal(1, compiled.ExecuteInstructions(1, deadline, boundary));
+        Assert.Null(boundary.AtBatchEntry);
+        Assert.Equal(before.FallbackInstructions + 1, compiled.GetJitStatistics().FallbackInstructions);
+        Assert.Equal(addTwo, compiled.State.LastOpcode);
         AssertSameState(control, controlBus, compiled, compiledBus);
     }
 

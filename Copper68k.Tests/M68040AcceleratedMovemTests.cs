@@ -299,6 +299,154 @@ public sealed class M68040AcceleratedMovemTests
         Assert.Equal(1, jit.State.Cycles);
     }
 
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    [InlineData(false, true)]
+    public void DirectRamCallAndReturnChainRespectsInstructionCutoffs(bool absolute, bool directStack)
+    {
+        const uint code = MovemBus.Code;
+        uint stack = directStack ? 0x200u : 0x00700000u;
+        var jitBus = new Move16Bus(directStack);
+        var scalarBus = new Move16Bus(directStack);
+        foreach (var bus in new[] { jitBus, scalarBus })
+        {
+            if (absolute)
+            {
+                bus.Initialize(code, 0x4EB9, 2); // JSR absolute long
+                bus.Initialize(code + 2, code + 0x40, 4);
+            }
+            else
+                bus.Initialize(code, 0x613E, 2); // BSR.S
+            var after = absolute ? 6u : 2u;
+            bus.Initialize(code + after, 0x5280, 2);
+            bus.Initialize(code + after + 2, absolute ? 0x60F6u : 0x60FAu, 2);
+            bus.Initialize(code + 0x40, 0x5481, 2);
+            bus.Initialize(code + 0x42, 0x4E75, 2);
+        }
+        using var jit = M68kJitCore.CreateM68040ForTesting(jitBus, enableV2: true);
+        var scalar = new M68040Interpreter(scalarBus, M68020CpuProfile.Ocs68040JitMaxSpeed);
+        var boundary = new Boundary();
+        jit.Reset(code, stack);
+        jit.State.CacheControlRegister = 0x8000;
+        Assert.Equal(5000, jit.ExecuteInstructions(5000, long.MaxValue, boundary));
+        for (var steps = 1; steps <= 5; steps++)
+        {
+            jit.ResetForBenchmark(code, stack);
+            scalar.Reset(code, stack);
+            jit.State.CacheControlRegister = scalar.State.CacheControlRegister = 0x8000;
+            for (var i = 0; i < steps; i++)
+                scalar.ExecuteInstruction();
+            Assert.Equal(steps, jit.ExecuteInstructions(steps, long.MaxValue, boundary));
+            Assert.Equal(scalar.State.ProgramCounter, jit.State.ProgramCounter);
+            Assert.Equal(scalar.State.LastOpcode, jit.State.LastOpcode);
+            Assert.Equal(scalar.State.Cycles, jit.State.Cycles);
+            Assert.Equal(scalar.State.StatusRegister, jit.State.StatusRegister);
+            Assert.Equal(scalar.State.D, jit.State.D);
+            Assert.Equal(scalar.State.A, jit.State.A);
+            Assert.Equal(scalarBus.ReadHostWord(stack - 4), jitBus.ReadHostWord(stack - 4));
+            Assert.Equal(scalarBus.ReadHostWord(stack - 2), jitBus.ReadHostWord(stack - 2));
+            Assert.Equal(scalar.State.SupervisorStackPointer, jit.State.SupervisorStackPointer);
+            if (steps == 5)
+            {
+                Assert.True(jit.Counters.V2TraceHandoffExecutions > 0);
+                if (directStack)
+                {
+                    Assert.True(jit.Counters.M68040DirectRealFastReads > 0);
+                    Assert.True(jit.Counters.M68040DirectRealFastWrites > 0);
+                }
+            }
+        }
+
+        // A newly compiled caller must not reach the previous callee via
+        // an edge cached before the reset.
+        jitBus.Initialize(code + 0x40, 0x5681, 2); // ADDQ.L #3,D1
+        jit.Reset(code, stack);
+        jit.State.CacheControlRegister = 0x8000;
+        jit.State.D[1] = 0;
+        Assert.Equal(5000, jit.ExecuteInstructions(5000, long.MaxValue, boundary));
+        Assert.Equal(3000u, jit.State.D[1]);
+    }
+
+    [Theory]
+    [InlineData(0x1080, 0x1210, 1)]
+    [InlineData(0x3080, 0x3210, 2)]
+    [InlineData(0x2080, 0x2210, 4)]
+    public void DirectRamTransfersAtBackingStoreLimitMatchInterpreter(int store, int load, int width)
+    {
+        const uint code = MovemBus.Code, stack = 0x700000;
+        var jitBus = new Move16Bus(directStack: true);
+        var scalarBus = new Move16Bus(directStack: true);
+        foreach (var bus in new[] { jitBus, scalarBus })
+        {
+            bus.Initialize(code, (uint)store, 2);      // MOVE D0,(A0)
+            bus.Initialize(code + 2, (uint)load, 2);   // MOVE (A0),D1
+            bus.Initialize(code + 4, 0x60FA, 2);
+        }
+        using var jit = M68kJitCore.CreateM68040ForTesting(jitBus, enableV2: true);
+        var scalar = new M68040Interpreter(scalarBus, M68020CpuProfile.Ocs68040JitMaxSpeed);
+        var boundary = new Boundary();
+        jit.Reset(code, stack);
+        jit.State.CacheControlRegister = 0x8000;
+        jit.State.A[0] = 0x100;
+        Assert.Equal(3000, jit.ExecuteInstructions(3000, long.MaxValue, boundary));
+        foreach (var address in new[] { 0x200u - (uint)width, 0x200u, 0x1FFu })
+        {
+            jit.ResetForBenchmark(code, stack);
+            scalar.Reset(code, stack);
+            foreach (var state in new[] { scalar.State, jit.State })
+            {
+                state.CacheControlRegister = 0x8000;
+                state.A[0] = address;
+                state.D[0] = 0x89ABCDEF;
+                state.D[1] = 0x12345678;
+            }
+            scalar.ExecuteInstruction();
+            scalar.ExecuteInstruction();
+            Assert.Equal(2, jit.ExecuteInstructions(10, 2, boundary));
+            Assert.Equal(scalar.State.D, jit.State.D);
+            Assert.Equal(scalar.State.StatusRegister, jit.State.StatusRegister);
+            Assert.Equal(scalar.State.ProgramCounter, jit.State.ProgramCounter);
+            Assert.Equal(scalar.State.Cycles, jit.State.Cycles);
+            for (uint offset = 0x1FC; offset < 0x204; offset += 2)
+                Assert.Equal(scalarBus.ReadHostWord(offset), jitBus.ReadHostWord(offset));
+            var fits = address == 0x200u - (uint)width;
+            Assert.Equal(fits, jit.Counters.M68040DirectRealFastReads > 0);
+            Assert.Equal(fits, jit.Counters.M68040DirectRealFastWrites > 0);
+        }
+    }
+
+    [Fact]
+    public void MirroredBankUsesBackingOffsetButPublishesPhysicalWriteAddress()
+    {
+        const uint code = MovemBus.Code, stack = 0x700000;
+        var bus = new Move16Bus(directStack: true, mirrored: true);
+        bus.Initialize(code, 0x2080, 2);      // MOVE.L D0,(A0)
+        bus.Initialize(code + 2, 0x2211, 2);  // MOVE.L (A1),D1
+        bus.Initialize(code + 4, 0x2412, 2);  // MOVE.L (A2),D2
+        bus.Initialize(code + 6, 0x60F8, 2);
+        using var jit = M68kJitCore.CreateM68040ForTesting(bus, enableV2: true);
+        var boundary = new Boundary();
+        jit.Reset(code, stack);
+        jit.State.CacheControlRegister = 0x8000;
+        Assert.Equal(4000, jit.ExecuteInstructions(4000, long.MaxValue, boundary));
+        jit.ResetForBenchmark(code, stack);
+        jit.State.CacheControlRegister = 0x8000;
+        bus.SeedLong(0x2FC, 0x12345678);
+        jit.State.D[0] = 0x89ABCDEF;
+        jit.State.A[0] = 0x1FC;
+        jit.State.A[1] = 0xFC;
+        jit.State.A[2] = 0x2FC;
+        Assert.Equal(3, jit.ExecuteInstructions(3, long.MaxValue, boundary));
+        Assert.Equal(0x89ABCDEFu, jit.State.D[1]);
+        Assert.Equal(0x12345678u, jit.State.D[2]);
+        Assert.Equal(0x89AB, bus.ReadHostWord(0x1FC));
+        Assert.Equal(0xCDEF, bus.ReadHostWord(0x1FE));
+        Assert.Equal(1, jit.Counters.M68040DirectRealFastWrites);
+        Assert.Equal(2, jit.Counters.M68040DirectRealFastReads);
+    }
+
     private sealed class Boundary : IM68kBusAccessTraceBatchBoundary, IM68kPureCpuTraceBatchBoundary
     {
         public bool BeforeInstruction() => true;
@@ -436,21 +584,32 @@ public sealed class M68040AcceleratedMovemTests
         }
     }
 
-    private sealed class Move16Bus : StableMovemBus, IM68kBus, IM68kJitDirectRamBus
+    private sealed class Move16Bus(bool directStack = false, bool mirrored = false)
+        : StableMovemBus, IM68kBus, IM68kJitDirectRamBus
     {
         internal const uint Destination = Source + 0x100;
         private readonly byte[] _ram = new byte[0x200];
+        private readonly uint _ramBase = directStack ? 0 : Source;
+
+        private int Offset(uint address) => mirrored && address >= 0x100
+            ? (int)address - 0x100 : unchecked((int)(address - _ramBase));
 
         internal void SeedLong(uint address, uint value)
         {
-            BinaryPrimitives.WriteUInt32BigEndian(_ram.AsSpan((int)(address - Source), 4), value);
+            BinaryPrimitives.WriteUInt32BigEndian(_ram.AsSpan(Offset(address), 4), value);
             Initialize(address, value, 4);
         }
 
         bool IM68kJitDirectRamBus.TryGetJitDirectRamMap(out M68kJitDirectRamMap map)
         {
+            if (mirrored)
+            {
+                const byte ram = (byte)M68kJitDirectRamBankKind.RealFast;
+                map = new([ram, ram, ram], [0, 0, 0x100], [], _ram, 8, realFastIsZeroWait: true);
+                return true;
+            }
             const int bankShift = 16;
-            int bank = (int)(Source >> bankShift);
+            int bank = (int)(_ramBase >> bankShift);
             var kinds = new byte[bank + 1];
             kinds[bank] = (byte)M68kJitDirectRamBankKind.RealFast;
             map = new(kinds, new int[kinds.Length], [], _ram, bankShift, realFastIsZeroWait: true);
@@ -460,14 +619,14 @@ public sealed class M68040AcceleratedMovemTests
         void IM68kBus.WriteLong(uint address, uint value, ref long cycle, M68kBusAccessKind kind)
         {
             base.WriteLong(address, value, ref cycle, kind);
-            if (unchecked(address - Source) <= (uint)_ram.Length - 4)
-                BinaryPrimitives.WriteUInt32BigEndian(_ram.AsSpan((int)(address - Source), 4), value);
+            if ((uint)Offset(address) <= (uint)_ram.Length - 4)
+                BinaryPrimitives.WriteUInt32BigEndian(_ram.AsSpan(Offset(address), 4), value);
         }
 
         public void CompleteJitDirectRamWrite(uint address, int count)
         {
             for (int i = 0; i < count; i++)
-                Initialize(address + (uint)i, _ram[(int)(address - Source) + i], 1);
+                Initialize(address + (uint)i, _ram[Offset(address + (uint)i)], 1);
         }
 
         public void ReplayJitPseudoFastAccesses(ref long cycle, int accessCount, ulong longAccessBits)

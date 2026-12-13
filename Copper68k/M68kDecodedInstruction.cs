@@ -73,7 +73,11 @@ namespace Copper68k
         M68040Fdbcc,
         M68040Fscc,
         M68040Ftrapcc,
-        M68040Fallback
+        M68040Fallback,
+        ExtbLong,
+        SccRegister,
+        BfextuRegister,
+        MultiplyLongRegister
     }
 
     internal enum M68kJitEaKind
@@ -284,7 +288,8 @@ namespace Copper68k
             uint programCounter,
             out M68kDecodedInstruction instruction,
             out M68kJitBailoutReason reason,
-            M68kJitCpuModel cpuModel = M68kJitCpuModel.M68000)
+            M68kJitCpuModel cpuModel = M68kJitCpuModel.M68000,
+            bool enableV2Registers = true)
         {
             instruction = default;
             reason = M68kJitBailoutReason.None;
@@ -312,7 +317,7 @@ namespace Copper68k
 
                 if ((opcode & 0xF000) == 0xF000 && cpuModel == M68kJitCpuModel.M68040)
                 {
-                    return TryDecodeM68040LineF(programCounter, opcode, new DecodeCursor(codeReader, programCounter + 2), out instruction) &&
+                    return TryDecodeM68040LineF(programCounter, opcode, new DecodeCursor(codeReader, programCounter + 2, cpuModel), out instruction) &&
                         PreserveM68040InstructionAddresses(ref instruction, out reason);
                 }
 
@@ -328,7 +333,12 @@ namespace Copper68k
                     return false;
                 }
 
-                var cursor = new DecodeCursor(codeReader, programCounter + 2);
+                var cursor = new DecodeCursor(codeReader, programCounter + 2, cpuModel);
+                if (cpuModel == M68kJitCpuModel.M68040 && enableV2Registers &&
+                    TryDecodeM68040Registers(programCounter, opcode, cursor, out instruction))
+                {
+                    return PreserveM68040InstructionAddresses(ref instruction, out reason);
+                }
                 var decoded = (opcode >> 12) switch
                 {
                     0x0 => TryDecodeLine0(programCounter, opcode, ref cursor, out instruction, out reason),
@@ -360,6 +370,50 @@ namespace Copper68k
                 instruction = default;
                 return false;
             }
+        }
+
+        private static bool TryDecodeM68040Registers(
+            uint pc, ushort opcode, DecodeCursor cursor, out M68kDecodedInstruction instruction)
+        {
+            instruction = default;
+            var reg = opcode & 7;
+            var op = opcode & 0xFFF8;
+            if (op is 0x4A48 or 0x4A88)
+            {
+                var ea = new M68kDecodedEa(M68kJitEaKind.AddressRegister, reg, 0, 0, 0, 0);
+                instruction = Create(pc, opcode, M68kJitOperation.Tst,
+                    op == 0x4A48 ? M68kOperandSize.Word : M68kOperandSize.Long,
+                    ea, ea, 0, 0, 0, 0, 0, 0, pc + 2, cursor, false);
+                return true;
+            }
+
+            var none = M68kDecodedEa.None;
+            if (op == 0x49C0)
+            {
+                instruction = Create(pc, opcode, M68kJitOperation.ExtbLong, M68kOperandSize.Long,
+                    none, none, reg, 0, 0, 0, 0, 0, pc + 2, cursor, false);
+                return true;
+            }
+            if ((opcode & 0xF0F8) == 0x50C0)
+            {
+                instruction = Create(pc, opcode, M68kJitOperation.SccRegister, M68kOperandSize.Byte,
+                    none, none, reg, 0, (opcode >> 8) & 15, 0, 0, 0, pc + 2, cursor, false);
+                return true;
+            }
+            if (op is not (0xE9C0 or 0x4C00))
+                return false;
+
+            // BFEXTU with immediate offset and width, or MULx.L with a
+            // single 32-bit result. Reject reserved extension bits too.
+            var extract = op == 0xE9C0;
+            var extension = cursor.FetchWord();
+            if ((extension & (extract ? 0x8820 : 0x87F8)) != 0)
+                return false;
+            var source = new M68kDecodedEa(M68kJitEaKind.DataRegister, reg, 0, 0, 0, 0);
+            instruction = Create(pc, opcode,
+                extract ? M68kJitOperation.BfextuRegister : M68kJitOperation.MultiplyLongRegister,
+                M68kOperandSize.Long, source, none, extension >> 12, 0, 0, 0, 0, 0, pc + 2, cursor, false);
+            return true;
         }
 
         internal static bool IsInterpreterOnlySystemOpcode(ushort opcode)
@@ -1975,7 +2029,8 @@ namespace Copper68k
                 case 6 when allowed.HasFlag(EaAllowed.Memory):
                 {
                     var extensionAddress = cursor.Address;
-                    var extension = cursor.FetchWord();
+                    if (!cursor.TryFetchBriefIndex(out var extension))
+                        return false;
                     ea = new M68kDecodedEa(M68kJitEaKind.AddressIndex, reg, extensionAddress, extension, 0, 0);
                     return true;
                 }
@@ -2025,7 +2080,8 @@ namespace Copper68k
                 case 3 when allowed.HasFlag(EaAllowed.PcMemory):
                 {
                     var extensionAddress = cursor.Address;
-                    var extension = cursor.FetchWord();
+                    if (!cursor.TryFetchBriefIndex(out var extension))
+                        return false;
                     ea = new M68kDecodedEa(M68kJitEaKind.PcIndex, 0, extensionAddress, extension, 0, 0);
                     return true;
                 }
@@ -2134,10 +2190,12 @@ namespace Copper68k
         private struct DecodeCursor
         {
             private readonly IM68kCodeReader _codeReader;
+            private readonly M68kJitCpuModel _cpuModel;
 
-            public DecodeCursor(IM68kCodeReader codeReader, uint address)
+            public DecodeCursor(IM68kCodeReader codeReader, uint address, M68kJitCpuModel cpuModel)
             {
                 _codeReader = codeReader;
+                _cpuModel = cpuModel;
                 Address = Normalize(address);
                 ExtensionCount = 0;
                 Extension0 = 0;
@@ -2160,6 +2218,15 @@ namespace Copper68k
             public ushort Extension3 { get; private set; }
 
             public ushort Extension4 { get; private set; }
+
+            public bool TryFetchBriefIndex(out ushort extension)
+            {
+                extension = FetchWord();
+                // The emitter implements only brief indexing. A full 040
+                // extension can consume more words and perform indirection.
+                // Leave the entire instruction to the interpreter.
+                return _cpuModel != M68kJitCpuModel.M68040 || (extension & 0x0100) == 0;
+            }
 
             public ushort FetchWord()
             {

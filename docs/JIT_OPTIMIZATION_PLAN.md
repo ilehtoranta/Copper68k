@@ -1,5 +1,40 @@
 # MC68040 JIT optimization plan
 
+## Programme 2 — short register loops
+
+The first milestone compares the managed JIT with Unicorn on the same
+register and RAM images. Preserve the RAM lead while closing the register
+gap. [Measurements and reproduction steps](JIT_REGISTER_LOOPS.md) cover
+short-loop admission, flag liveness, direct zero tests and register residency.
+
+The [checked Dhrystone and CoreMark runs](JIT_WORKLOADS.md) exposed an
+indexed-address decoding error and substantial variation in fallback
+counts across fresh CoreMark processes. [SysInfo and ProTracker
+replays](JIT_AMIGA_WORKLOADS.md) provide whole-machine controls.
+
+The [fallback study](JIT_FALLBACK.md) keeps the shared CoreMark
+list-reversal trace available during asynchronous compilation and admits
+guarded translated Fast RAM loops in SysInfo Speed with both caches on.
+
+The [integer study](JIT_INTEGER.md) recovers the 040 CoreMark regression,
+compiles more register forms and fixes large IL traces. Shared Dhrystone
+reaches parity with Unicorn on the test host. Shared CoreMark reaches
+60% of Unicorn's throughput.
+
+The [trace transition study](JIT_TRANSITIONS.md) measures warm dispatch
+and promotion costs separately from compiler startup. Faster register,
+call and direct RAM paths brought shared CoreMark to 1.047× Unicorn's
+throughput in 128 pairs. All four series favored Copper68k on this host.
+
+Next, profile cold worker latency and reduce the cost of large emitted
+methods. Test long division and full-format addressing on 040 Dhrystone.
+Measure trace entry, slice lengths and interrupt exits in ProTracker.
+Evaluate additional branch conditions and DBRA separately,
+including exact exits and interrupt delivery. Keep any future arithmetic
+loop folding separate in throughput reports.
+
+## Programme 1
+
 The starting revision is `b7654b73728a546fd251dbc80f6cc971d8bd1fab` on
 `main`. Optimize the managed V2 compiler on the dedicated
 `codex/jit-performance` branch. Use the same binaries and guest workloads

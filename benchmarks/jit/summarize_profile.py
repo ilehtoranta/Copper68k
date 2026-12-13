@@ -37,7 +37,7 @@ def main():
         frames = [frame["name"] for frame in capture["shared"]["frames"]]
         for profile in capture["profiles"]:
             exclusive, inclusive = managed_functions(profile, frames)
-            if not any("JitStudy.Measure(" in name for name in inclusive):
+            if not any("JitStudy.Measure(" in name or "PortableGuest.Run(" in name for name in inclusive):
                 continue
             total = exclusive.total()
             for name, duration in exclusive.most_common(15):

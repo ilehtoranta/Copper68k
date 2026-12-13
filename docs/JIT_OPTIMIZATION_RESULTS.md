@@ -1,5 +1,9 @@
 # MC68040 JIT optimization results
 
+The second programme compares [short register loops](JIT_REGISTER_LOOPS.md)
+and [CoreMark and Dhrystone](JIT_TRANSITIONS.md) with Unicorn. The first
+programme follows.
+
 The managed V2 compiler now resolves direct RAM through its validated map,
 specializes common integer branch conditions, batches eligible MOVEM.L
 transfers and avoids requesting translations for interpreter-only system
