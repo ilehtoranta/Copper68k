@@ -147,7 +147,7 @@ namespace Copper68k
         }
     }
 
-    internal sealed class M68010Interpreter :
+    internal sealed partial class M68010Interpreter :
         M68kInterpreterCore<M68010AddressMaskedBus, M68kNoExactCpuDataAccess<M68010AddressMaskedBus>>
     {
         public M68010Interpreter(IM68kBus bus)

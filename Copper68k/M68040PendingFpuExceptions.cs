@@ -5,7 +5,7 @@ namespace Copper68k;
 
 // Exception delivery state belongs to the integer pipeline, not the live FPSR
 // or an FSAVE image. Preserve suspended delivery while a handler uses the FPU.
-internal sealed class M68040PendingFpuExceptions
+internal sealed partial class M68040PendingFpuExceptions
 {
     internal sealed record Entry(int Format, int Vector, uint ProgramCounter);
     private List<Entry>? _entries;

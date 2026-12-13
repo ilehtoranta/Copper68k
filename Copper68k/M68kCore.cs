@@ -1276,7 +1276,7 @@ namespace Copper68k
                 throw new M68kEmulationException("Copper68k MC68040 JIT execution requires a bus that implements IM68kJitBus.");
             }
 
-            return M68kJitCore.CreateM68040(bus, options.EnableUncachedFastRamTraces);
+            return M68kJitCore.CreateM68040(bus, options.EnableUncachedFastRamTraces, options.SynchronousJit);
         }
 
         internal IM68kCore Create(M68kBackendKind backend, IM68kBus bus)
@@ -1326,7 +1326,7 @@ namespace Copper68k
     /// <summary>
     /// Mutable 68k register, control, and timing state shared by Copper68k cores.
     /// </summary>
-    public sealed class M68kCpuState
+    public sealed partial class M68kCpuState
     {
         /// <summary>
         /// Condition-code bit for carry.
@@ -2143,7 +2143,7 @@ namespace Copper68k
         }
     }
 
-    internal class M68kInterpreterCore<TBus, TCpuDataAccess> :
+    internal partial class M68kInterpreterCore<TBus, TCpuDataAccess> :
         IM68kBatchCore,
         IM68kInstructionFrequencyProvider,
         IM68kJitFallbackFetchSynchronization,

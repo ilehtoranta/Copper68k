@@ -684,7 +684,8 @@ namespace Copper68k
                     minimalCycleTiming: false,
                     fallbackFactory));
 
-        internal static M68kJitCore CreateM68040(IM68kBus bus, bool enableUncachedFastRamTraces = false)
+        internal static M68kJitCore CreateM68040(IM68kBus bus, bool enableUncachedFastRamTraces = false,
+            bool synchronousJit = false)
             => new M68kJitCore(
                 bus,
                 new M68kJitOptions(
@@ -695,8 +696,8 @@ namespace Copper68k
                     enableV2BusAccess: true,
                     enableV2FastRead: true,
                     enableV2BusGraph: true,
-                    enableAsyncJit: true,
-                    enableAsyncJitSyncFallback: true,
+                    enableAsyncJit: !synchronousJit,
+                    enableAsyncJitSyncFallback: !synchronousJit,
                     cacheFlushOnlyInvalidation: true,
                     minimalCycleTiming: true,
                     enableTraceAttribution: IsFeatureEnabledByDefault(
@@ -7819,7 +7820,9 @@ namespace Copper68k
                 ? instruction.Destination.Register
                 : instruction.Register;
             var result = il.DeclareLocal(typeof(uint));
-            context.EmitLoadDataRegister(destinationRegister, instruction.Size);
+            // The source may emit a protected memory read. The CLR requires
+            // an empty evaluation stack at the start of its try region. All
+            // three logical operations commute, so load the register last.
             if (instruction.Operation == M68kJitOperation.Eor || instruction.Variant != 0)
             {
                 context.EmitLoadDataRegister(instruction.Register, instruction.Size);
@@ -7828,7 +7831,7 @@ namespace Copper68k
             {
                 EmitV2LoadSourceValue(il, context, instruction.Source, instruction.Size);
             }
-
+            context.EmitLoadDataRegister(destinationRegister, instruction.Size);
             il.Emit(operation == 0 ? OpCodes.And : operation == 1 ? OpCodes.Or : OpCodes.Xor);
             EmitLoadUIntConstant(il, M68kCpuState.Mask(instruction.Size));
             il.Emit(OpCodes.And);

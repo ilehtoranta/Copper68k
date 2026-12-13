@@ -68,6 +68,81 @@ public sealed class M68040OddReturnStateTests
         }
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CheckpointRestoresWarmDispatchWithoutSharingGeneratedCode(bool v2)
+    {
+        static ImmutableCodeBus CreateBus()
+        {
+            var memory = new SparseRecordingBus();
+            memory.Initialize(0x2000, 0x5280, 2);
+            memory.Initialize(0x2002, 0x60fc, 2);
+            return new ImmutableCodeBus(memory);
+        }
+
+        using var source = M68kJitCore.CreateM68040ForTesting(CreateBus(), v2);
+        source.Reset(0x2000, 0x4700);
+        source.State.CacheControlRegister = 0x8000;
+        for (var n = 0; n < 800; n++) Execute(source);
+        Assert.True(source.Counters.TraceHits + source.Counters.V2TraceHits > 0);
+        var image = M68kCheckpoint.Capture(source);
+        using var resumed = M68kJitCore.CreateM68040ForTesting(CreateBus(), v2);
+        resumed.Reset(0x2000, 0x4700);
+        M68kCheckpoint.Restore(resumed, image);
+        Assert.Equal(image, M68kCheckpoint.Capture(resumed));
+        for (var i = 0; i < 128; i++)
+        {
+            Execute(source);
+            Execute(resumed);
+            Assert.Equal(source.State.Cycles, resumed.State.Cycles);
+            Assert.Equal(source.State.NativeCycles, resumed.State.NativeCycles);
+            Assert.Equal(source.State.ProgramCounter, resumed.State.ProgramCounter);
+            Assert.Equal(source.State.D, resumed.State.D);
+            Assert.Equal(source.State.StatusRegister, resumed.State.StatusRegister);
+        }
+    }
+
+    [Fact]
+    public void SynchronousJitUsesTheSameGuestBoundariesAcrossRunsAndRestore()
+    {
+        static IM68kCore Create(bool synchronous)
+        {
+            var memory = new SparseRecordingBus();
+            memory.Initialize(0x2000, 0x5280, 2);
+            memory.Initialize(0x2002, 0x60fc, 2);
+            var core = M68kCoreFactory.Default.Create(M68kCpuModel.M68040, new ImmutableCodeBus(memory),
+                new M68kCoreOptions { ExecutionMode = M68kExecutionMode.Jit, SynchronousJit = synchronous });
+            core.Reset(0x2000, 0x4700);
+            core.State.CacheControlRegister = 0x8000;
+            return core;
+        }
+
+        using var a = Create(true);
+        using var b = Create(true);
+        for (var n = 0; n < 800; n++)
+        {
+            Execute(a);
+            Execute(b);
+            Assert.Equal(a.State.Cycles, b.State.Cycles);
+        }
+        var jit = Assert.IsType<M68kJitCore>(a);
+        Assert.True(jit.Counters.V2TraceHits > 0);
+        var image = M68kCheckpoint.Capture(a);
+        Assert.Equal(image, M68kCheckpoint.Capture(b));
+        using var other = Create(false);
+        Assert.Throws<InvalidDataException>(() => M68kCheckpoint.Restore(other, image));
+        using var restored = Create(true);
+        M68kCheckpoint.Restore(restored, image);
+        for (var n = 0; n < 512; n++)
+        {
+            Execute(a);
+            Execute(restored);
+            Assert.Equal(a.State.Cycles, restored.State.Cycles);
+        }
+        Assert.Equal(M68kCheckpoint.Capture(a), M68kCheckpoint.Capture(restored));
+    }
+
     private static void Execute(IM68kCore core)
     {
         if (core is M68kJitCore jit) Assert.Equal(1, jit.ExecuteInstructions(1, core.State.Cycles + 1000, new Boundary()));

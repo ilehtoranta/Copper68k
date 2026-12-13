@@ -5,6 +5,66 @@ namespace Copper68k.Tests;
 
 public sealed class M68040UncachedJitTests
 {
+    [Fact]
+    public void CheckpointRestoresPromotionHitsOnRecompiledTrace()
+    {
+        const uint code = 0x00500000;
+        var bus = new WritableCodeBus();
+        bus.Initialize(code, 0x5280, 2); // ADDQ.L #1,D0
+        bus.Initialize(code + 2, 0x60FC, 2); // BRA.S back
+        using var source = M68kJitCore.CreateM68040ForTesting(bus, enableV2: true);
+        source.Reset(code, 0x00700000);
+        source.State.CacheControlRegister = 0x8000;
+        Assert.Equal(3000, source.ExecuteInstructions(3000, long.MaxValue, new Boundary()));
+
+        static object Trace(M68kJitCore core, uint root)
+        {
+            var field = typeof(M68kJitCore).GetField("_traces", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            var traces = (System.Collections.IDictionary)field.GetValue(core)!;
+            return traces[root]!;
+        }
+
+        var original = Trace(source, code);
+        var hits = original.GetType().GetProperty("PromotionHits")!;
+        hits.SetValue(original, 4095);
+        var image = M68kCheckpoint.Capture(source);
+        using var target = M68kJitCore.CreateM68040ForTesting(bus, enableV2: true);
+        target.Reset(code, 0x00700000);
+        M68kCheckpoint.Restore(target, image);
+        var restored = Trace(target, code);
+        Assert.NotSame(original, restored);
+        Assert.Equal(4095, (int)hits.GetValue(restored)!);
+    }
+
+    [Theory]
+    [InlineData(0xc210, 0x80u, 1, 0xaa55f080u, 0)]   // AND.B (A0),D1
+    [InlineData(0x8298, 0x01000005u, 4, 0xab55f0f5u, 4)] // OR.L (A0)+,D1
+    [InlineData(0xc268, 0x8001u, 2, 0xaa558000u, 0)]  // AND.W 30(A0),D1
+    [InlineData(0x8218, 0x0fu, 1, 0xaa55f0ffu, 1)]    // OR.B (A0)+,D1
+    [InlineData(0xc290, 0u, 4, 0u, 0)]                // AND.L (A0),D1
+    [InlineData(0x8260, 0x070fu, 2, 0xaa55f7ffu, -2)] // OR.W -(A0),D1
+    public void LogicalMemorySourceEntersProtectedReadWithEmptyEvaluationStack(
+        ushort opcode, uint operand, int size, uint expected, int delta)
+    {
+        const uint code = 0x00500000, data = 0x00002000;
+        var bus = new WritableCodeBus();
+        bus.Initialize(code, opcode, 2);
+        bus.Initialize(code + 2, 30, 2);
+        bus.Initialize(opcode == 0xc268 ? data + 30 : delta < 0 ? data - 2 : data, operand, size);
+        Assert.True(M68kDecoder.TryDecode(bus, code, out var decoded, out _, M68kJitCpuModel.M68040));
+        var trace = CompileV2ForTest(code, [decoded], "Tier0", pureCpu: false);
+        using var cpu = M68kJitCore.CreateM68040ForTesting(bus, enableV2: true, enableUncachedFastRamTraces: true);
+        cpu.Reset(code, 0x7800);
+        cpu.State.D[1] = 0xaa55f0f0;
+        cpu.State.A[0] = data;
+        cpu.State.StatusRegister = 0x2713;
+        Assert.Equal(1, (int)trace.DynamicInvoke(cpu, 1, 1000L, new Boundary())!);
+        Assert.Equal(expected, cpu.State.D[1]);
+        Assert.Equal((uint)(data + delta), cpu.State.A[0]);
+        Assert.Equal(code + (opcode == 0xc268 ? 4u : 2u), cpu.State.ProgramCounter);
+        Assert.Equal(expected == 0 ? 0x2714 : 0x2718, cpu.State.StatusRegister);
+    }
+
     [Theory]
     [InlineData(0x4A88, 0)] // TST.L A0
     [InlineData(0x4A48, 0)] // TST.W A0

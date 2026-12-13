@@ -4,7 +4,7 @@ namespace Copper68k;
 
 // Shared 040/060 three-level paging. Cache placement is a bounded host policy;
 // descriptor layouts and permission checks follow MC68040UM/MC68060UM.
-internal sealed class M68040MmuState
+internal sealed partial class M68040MmuState
 {
     private struct Entry
     {
