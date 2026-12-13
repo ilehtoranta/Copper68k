@@ -4109,7 +4109,7 @@ namespace Copper68k
         internal bool HasModelSpecificInstruction;
     }
 
-    internal struct M68kAdvancedInstructionPipe
+    internal partial struct M68kAdvancedInstructionPipe
     {
         internal const int Capacity = 3;
 

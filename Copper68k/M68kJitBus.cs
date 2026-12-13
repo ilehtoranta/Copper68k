@@ -113,6 +113,13 @@ namespace Copper68k
         /// writes by the host and DMA. The interpreter handles other uncached RAM.
         /// </summary>
         public bool EnableUncachedFastRamTraces { get; set; }
+
+        /// <summary>
+        /// Compile 68040 traces on the execution owner. Select this mode for
+        /// deterministic replays so that host worker scheduling cannot change
+        /// the instruction at which a compiled trace first becomes available.
+        /// </summary>
+        public bool SynchronousJit { get; set; }
     }
 
     /// <summary>

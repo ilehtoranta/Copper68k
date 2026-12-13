@@ -9,9 +9,9 @@
     <Title>Copper68k</Title>
     <Authors>Ilkka Lehtoranta</Authors>
     <Description>Reusable Motorola 68000-family CPU emulation core with cycle-aware interpreter backends and an opt-in MC68040 JIT.</Description>
-    <Version>1.5.35</Version>
-    <PackageVersion>1.5.35</PackageVersion>
-    <PackageReleaseNotes>Correct cached 68EC020 CMP.W and MOVE.W operand timing, MC68010 immediate MOVE.L successor refill ordering and MC68000 interrupt sampling during waited low-word stores. Reduce MC68040 interpreter overhead.</PackageReleaseNotes>
+    <Version>1.5.36-dev.6</Version>
+    <PackageVersion>1.5.36-dev.6</PackageVersion>
+    <PackageReleaseNotes>Development candidate for CPU checkpoints and instruction inspection. Fixes MC68040 JIT logical reads from memory.</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/ilehtoranta/Copper68k</PackageProjectUrl>
     <RepositoryUrl>https://github.com/ilehtoranta/Copper68k.git</RepositoryUrl>

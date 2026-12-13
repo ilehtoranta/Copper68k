@@ -2,6 +2,40 @@
 
 Standalone source: https://github.com/ilehtoranta/Copper68k
 
+## Development candidate 1.5.36-dev.5
+
+The CPU owner can now capture and restore an instruction-boundary state, including
+the internal fetch pipeline. Stop execution before using either method. Capture
+the machine clock, memory and bus state at the same boundary. Load those into a
+new bus before restoring to a CPU of the same model, timing and execution mode.
+
+```csharp
+byte[] image = M68kCheckpoint.Capture(cpu);
+// Restore the bus and machine clock before rebuilding derived CPU state.
+M68kCheckpoint.Restore(restoredCpu, image);
+```
+
+The version 3 CPU payload includes the active register banks, exception state,
+prefetch and interrupt latches, cache contents and controls, MMU and FPU state
+where fitted. The optional 68040 JIT saves dispatch roots and hotness data.
+It rebuilds compiled code using the restored bus. Set `M68kCoreOptions.SynchronousJit`
+on both sides for repeatable timing. The default asynchronous compiler can install
+a trace at different instructions on different runs. A restore requires the same
+compilation policy. The envelope checks its version,
+length and SHA-256 digest. A checksum detects accidental damage. Load only
+checkpoints supplied by a trusted source.
+
+For the debugger, read up to `M68kDisassembler.MaximumWords` host-order words via
+a side-effect-free inspector. `M68kDisassembler.Decode(words, pc, model)` returns
+a mnemonic, operands, instruction length in bytes, any static branch target and
+a call flag. A reserved, truncated or unrecognized opcode advances by a single
+`DC.W`. This helper does not fetch memory on behalf of the processor.
+
+Use `pwsh -File scripts/pack-development.ps1 -OutputDirectory <new-directory>`
+on Windows with SDK 11.0.100 to build a repeatable local development package.
+The script stages only the library and SDK selection in a temporary directory.
+It never publishes packages.
+
 ## Standalone release 1.5.35
 
 - MC68010 immediate `MOVE.L` through `An` refills the successor after both

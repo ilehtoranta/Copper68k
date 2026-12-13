@@ -959,7 +959,7 @@ namespace Copper68k
         }
     }
 
-    internal sealed class M68kInstructionCache
+    internal sealed partial class M68kInstructionCache
     {
         private readonly uint[] _tags;
         private readonly bool[] _valid;
@@ -1124,7 +1124,7 @@ namespace Copper68k
             => (int)((lineAddress / (uint)_lineSize) % (uint)_tags.Length);
     }
 
-    internal sealed class M68kTimingEngine
+    internal sealed partial class M68kTimingEngine
     {
         private readonly M68020CpuProfile _profile;
         private readonly M68kCpuState _state;
@@ -1633,7 +1633,7 @@ namespace Copper68k
         }
     }
 
-    internal sealed class M68kTimedBusAdapter
+    internal sealed partial class M68kTimedBusAdapter
     {
         private readonly IM68kBus _bus;
         private readonly M68020CpuProfile _profile;

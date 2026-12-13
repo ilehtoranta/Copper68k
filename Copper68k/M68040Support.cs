@@ -27,7 +27,7 @@ namespace Copper68k
         UnimplementedInstruction = 3
     }
 
-    internal sealed class M68040FpuState
+    internal sealed partial class M68040FpuState
     {
         public const uint ConditionNan = 0x0100_0000;
         public const uint ConditionInfinity = 0x0200_0000;
@@ -2721,7 +2721,7 @@ namespace Copper68k
         }
     }
 
-    internal class M68040Interpreter : M68kAdvancedTimingInterpreter, IM68kCore
+    internal partial class M68040Interpreter : M68kAdvancedTimingInterpreter, IM68kCore
     {
         private const int VectorBusError = 2;
         private const int VectorLineF = 11;

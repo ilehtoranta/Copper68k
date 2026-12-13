@@ -9,7 +9,7 @@ namespace Copper68k
 {
     // Shares integer, arithmetic and table-walk helpers with the 040. The 060
     // owns its PCR, stack, exception and three-long FPU state-frame contracts.
-    internal sealed class M68060Interpreter : M68040Interpreter
+    internal sealed partial class M68060Interpreter : M68040Interpreter
     {
         private readonly bool _disableFpuOnReset;
         private bool _debugInstructionHalted;
