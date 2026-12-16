@@ -1,0 +1,43 @@
+"""Build the freestanding MC68040 application images with the portable suite toolchain."""
+import argparse, hashlib, json, os, subprocess
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+
+def digest(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+def compile_guest(gcc, name, files, flags):
+    def tool(which):
+        return gcc.with_name(gcc.name.replace('gcc',which))
+    def rel(p):
+        return Path(os.path.relpath(p)).as_posix()
+    args = ['-m68040','-msoft-float','-O2','-fwrapv','-fno-strict-aliasing','-ffreestanding',
+            '-fno-builtin','-ffunction-sections','-fdata-sections','-fno-common']
+    objects=[]
+    for src in [HERE/(name+'.c'),*files,HERE.parent/'portable/runtime.c']:
+        stem='output/'+name+'-'+src.stem
+        subprocess.run([gcc,*args,*flags,'-S',rel(src),'-o',stem+'.s'],check=True)
+        subprocess.run([tool('as'),'-m68040',stem+'.s','-o',stem+'.o'],check=True)
+        objects.append(stem+'.o')
+    version=subprocess.check_output([gcc,'-dumpfullversion'],text=True).strip()
+    lib=gcc.parent.parent/'lib/gcc/m68k-elf'/version/'m68000/libgcc.a'
+    stem='output/'+name
+    subprocess.run([tool('ld'),'--gc-sections','-T',rel(HERE/'guest.ld'),*objects,
+                    lib.as_posix(),'-o',stem+'.elf'],check=True)
+    subprocess.run([tool('objcopy'),'-O','binary',stem+'.elf',stem+'.bin'],check=True)
+    print(name,digest(Path(stem+'.bin')))
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('gcc',type=Path)
+    parser.add_argument('names',nargs='*')
+    args=parser.parse_args()
+    Path('output').mkdir(exist_ok=True)
+    specs={
+        'doom':([],['-Ipure']),
+        'unpack':([Path('lz4/lib/lz4.c')],['-Ilz4/lib','-DLZ4_FREESTANDING=1',
+            '-DLZ4_memcpy=memcpy','-DLZ4_memmove=memmove','-DLZ4_memset=memset','-include','string.h']),
+        'jpeg':([Path('src/tjpgd.c')],['-Isrc']),
+        'mixer':([Path('hxc/hxcmod.c')],['-Ihxc','-DHXCMOD_BIGENDIAN_MACHINE'])}
+    for name in args.names or specs:
+        compile_guest(args.gcc.resolve(),name,*specs[name])

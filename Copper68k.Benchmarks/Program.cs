@@ -9,6 +9,12 @@ using CopperFloat;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
 
+if (args is ["--application", .. var applicationArgs])
+{
+    ApplicationGuest.Run(applicationArgs);
+    return;
+}
+
 if (args is ["--portable", .. var portableArgs])
 {
     PortableGuest.Run(portableArgs);
