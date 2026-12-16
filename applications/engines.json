@@ -1,0 +1,53 @@
+{
+  "images": {
+    "m68040": {
+      "unpack": "c252bb29c02040786874bae3e4b7ec571fde4cad325661b7da86a491abb97c2c",
+      "jpeg": "8cbf6488e2fbccd7509e3653782273bf50122f0c932dc067c300d5e3ffabd95e",
+      "mixer": "f5977da91f0c6b031f64c666752057aee8c624f12dc7b3e69622734b97b09bb8",
+      "doom": "1096c3b57f0b0ffe5d7bf0039416eb7115fd6f644769af9c4b658b4ac441869d",
+      "demo3": "d7ceeb74cc8024b53ba2e4aefb64df43436a7e07cc2fb601ef46eb031f70648d"
+    },
+    "m68000": {
+      "mixer": "879cb8f84a901de0fc7f0d3badf3ad0d1ef3b073fd0c6f2143a405b5331d3b70",
+      "doom": "78ef42c3fde252fb52fdb5c39634c1858e813a928e39573968c5bc738eaf6ec1",
+      "demo3": "f726b3ed0285139743c777985b94eb99c9b082c0b110721af059a55291ca57fc"
+    }
+  },
+  "musashi": "313ebf1bd9f4d0d93341eb5ce21fd8a119e9dbdd",
+  "reference": "170af12304e92b0c1f6353c8aeb1b5dc14348fe128dc9ab9d03d952c4e88059b",
+  "unicorn": "2.1.4",
+  "unicornLibrary": "010d85dce84b8f6ffaec3d5420f1b5f7768f859eb831be574c7da23e656ee8f1",
+  "qemu": "QEMU emulator version 11.1.0 (v11.1.0-12130-ge470268ff4)",
+  "qemuExecutable": "c53520b74010e112abfdeb845ca6095df167747f38b08f0252b114af06b935c8",
+  "driver": "797aafc8193cedbfeb1b0786735e86af88cf8e6d37378c91f02423418601e2c0",
+  "core": "c96811c192723846dadaadde8ac89ca558a83110df3b6d09a8966dca5e4f4cc6",
+  "exceptions": [
+    {
+      "target": "m68040",
+      "workload": "mixer",
+      "engine": "unicorn",
+      "phase": "setup",
+      "error": "UC_ERR_EXCEPTION",
+      "pc": "0x1460",
+      "bytes": "4c3c240110624dd3"
+    },
+    {
+      "target": "m68040",
+      "workload": "doom",
+      "engine": "unicorn",
+      "phase": "setup",
+      "error": "UC_ERR_EXCEPTION",
+      "pc": "0x503a",
+      "bytes": "4c3c2c00431bde83"
+    },
+    {
+      "target": "m68040",
+      "workload": "demo3",
+      "engine": "unicorn",
+      "phase": "setup",
+      "error": "UC_ERR_EXCEPTION",
+      "pc": "0x503a",
+      "bytes": "4c3c2c00431bde83"
+    }
+  ]
+}

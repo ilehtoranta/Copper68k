@@ -68,3 +68,19 @@ footer { padding-block:24px; border-top:1px solid var(--line); }
   #benchmarks .replay td:nth-child(3)::before { content:"Median"; }
   #benchmarks .replay td:nth-child(4)::before { content:"99th percentile"; }
 }
+
+.engines sup { color:var(--copper); line-height:0; }
+.load-note { border-left:3px solid var(--copper); padding-inline-start:1em; }
+.engines small { display:block; font-weight:400; }
+.engines td small { color:var(--muted); font:normal .78rem/1.5 "Segoe UI",sans-serif; }
+.engines tbody tr:last-child { background:#1b292b; }
+.engines tbody tr:last-child th { color:var(--copper); }
+#application-engines { scroll-margin-block-start:1.5rem; }
+@media (max-width:740px) {
+  #benchmarks .engines, .engines caption, .engines tbody { display:block; }
+  .engines thead { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+  .engines tbody tr { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); padding:8px; border-bottom:1px solid var(--line); }
+  .engines tbody th { grid-column:1/-1; font-weight:650; }
+  .engines tbody :is(td,th) { text-align:left; border:none; padding:5px 0; }
+  #benchmarks .engines td[data-label]::before { content:attr(data-label); display:block; font:.78rem/1.6 "Segoe UI",sans-serif; color:var(--muted); }
+}
