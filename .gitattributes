@@ -2,3 +2,5 @@
 results.csv text eol=lf
 program-results.csv text eol=lf
 interpreter-results.csv text eol=lf
+applications/*.csv text eol=lf
+applications/*.json text eol=lf

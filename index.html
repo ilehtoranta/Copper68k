@@ -22,20 +22,42 @@
 <p><a href="https://github.com/ilehtoranta/Copper68k/blob/main/Copper68k/README.md#mc68040-jit">Configure the JIT</a> · <a href="https://github.com/ilehtoranta/Copper68k/blob/main/docs/COPPER68K_REFERENCE_QUALIFICATION.md">CPU qualification record</a></p>
 <p class="details">Used by <a href="https://github.com/ilehtoranta/CopperMod">CopperMod</a> for music replay and <a href="https://github.com/ilehtoranta/CopperScreen">CopperScreen</a> for Amiga emulation.</p></section>
 
-<section id="benchmarks"><h2>MC68040 benchmarks</h2>
+<section id="benchmarks"><h2>Application benchmarks</h2>
+<p class="details"><a href="https://github.com/ilehtoranta/Copper68k/tree/copper68k-v1.5.36">Copper68k 1.5.36</a> · 16 December 2026 · Ryzen 5 5600X · Windows 11</p>
+<p>Both Amiga replays ran at over four times real time. On the MC68040, the warmed JIT mixed a second of stereo audio in 152 ms. Its first pass took 3.29 seconds.</p>
+<h3>Amiga desktop and gameplay</h3>
+<p>CopperBench opens drawers and copies LoadWB from floppy to RAM. Lotus II replays a race in progress. Both run on CopperScreen’s headless PAL A500 with the 68000 interpreter, video and audio enabled.</p>
+<table class="programs replay"><caption>Speed relative to 50 fields per second · Field times in milliseconds</caption>
+<thead><tr><th scope="col">Replay</th><th scope="col">Real time</th><th scope="col">Median</th><th scope="col">99th percentile</th></tr></thead>
+<tbody><tr><th scope="row">CopperBench</th><td>4.43×</td><td>4.61</td><td>6.72</td></tr>
+<tr><th scope="row">Lotus II</th><td>4.46×</td><td>4.44</td><td>5.06</td></tr></tbody></table>
+<p class="details">All 11,750 measured fields finished within 20 ms. Each column reports the median of five runs. The 99th percentile shows the time within which 99% of fields finished in a run. Timing excludes boot, display presentation and audio device latency.</p>
+<h3>MC68040 application code</h3>
+<p>The interpreter and JIT run identical binaries in flat RAM with the same timing profile. We checked the output bytes against Musashi, including the decoded pixels, mixed audio and final Doom framebuffer.</p>
+<table class="programs"><caption>Median milliseconds after warmup · Lower is faster</caption>
+<thead><tr><th scope="col">Workload</th><th scope="col">Interpreter</th><th scope="col">JIT</th><th scope="col">JIT speedup</th></tr></thead>
+<tbody><tr><th scope="row">LZ4 decode<small>8 × 256 KiB</small></th><td>2,851.53</td><td>270.51</td><td>10.54×</td></tr>
+<tr><th scope="row">JPEG decode<small>250 × 250 pixels</small></th><td>923.73</td><td>426.82</td><td>2.16×</td></tr>
+<tr><th scope="row">MOD mixing<small>1 s of stereo audio</small></th><td>903.28</td><td>152.02</td><td>5.94×</td></tr>
+<tr><th scope="row">Doom<small>35 ticks of DEMO1</small></th><td>3,730.31</td><td>1,274.50</td><td>2.93×</td></tr></tbody></table>
+<p class="details">Each time is the median of five passes after three startup passes. Speedup divides interpreter time by JIT time. The JIT retains compiled code between passes.</p>
+<details><summary>First pass and JIT coverage</summary>
+<table class="programs"><caption>First execution in milliseconds · Setup excluded</caption>
+<thead><tr><th scope="col">Workload</th><th scope="col">Interpreter</th><th scope="col">JIT</th><th scope="col">Warm coverage</th></tr></thead>
+<tbody><tr><th scope="row">LZ4 decode<small>8 × 256 KiB</small></th><td>3,254.22</td><td>1,889.29</td><td>99.99%</td></tr>
+<tr><th scope="row">JPEG decode<small>250 × 250 pixels</small></th><td>1,716.99</td><td>6,468.72</td><td>96.32%</td></tr>
+<tr><th scope="row">MOD mixing<small>1 s of stereo audio</small></th><td>1,529.00</td><td>3,290.74</td><td>98.20%</td></tr>
+<tr><th scope="row">Doom<small>35 ticks of DEMO1</small></th><td>3,867.48</td><td>9,258.34</td><td>94.32%</td></tr></tbody></table>
+<p class="details">Each first pass includes compilation during the workload. Coverage is the share of guest instructions that avoided interpreter fallback across the five measured JIT passes.</p></details>
+<h3>Full Doom timedemo</h3>
+<p>The MC68040 JIT rendered all 2,134 ticks of the shareware DEMO3 recording at <strong>21.94 frames/s</strong> in 97.25 seconds. This single run includes level loading and compilation during playback, with no priming run. PureDOOM renders at 320 × 200 with sound disabled.</p>
+<p class="details">The complete DEMO3 run starts in a fresh process and checks the end marker and final framebuffer. Average host CPU use across all application runs ranged from 10.5% to 20.5%.</p>
+<div class="actions"><a href="https://github.com/ilehtoranta/Copper68k/tree/d1ad006f34019d1989ef0c1707d8264e4b526ca3/benchmarks/applications">Method and source</a><a href="applications/summary.json">Results (JSON)</a><a href="applications/hashes.json">Input hashes</a><a href="applications/demo3.json">Timedemo (JSON)</a></div>
+<div class="actions"><a href="applications/cpu.csv" download>CPU passes (CSV)</a><a href="applications/replays.csv" download>Replay runs (CSV)</a><a href="applications/fields.csv" download>Field timings (CSV)</a></div></section>
+
+<section id="comparisons"><h2>MC68040 engine comparisons</h2>
 <p class="details"><a href="https://github.com/ilehtoranta/Copper68k/tree/copper68k-v1.5.36">Copper68k 1.5.36</a> · 16 December 2026 · Ryzen 5 5600X · Windows 11 x64 · .NET 11 Release</p>
 <p>Other jobs were running on this host. CPU use reached 100% during the separate interpreter test. Compare engines within each table. Differences from earlier runs can also reflect host load.</p>
-<h3>Register and RAM throughput</h3>
-<p>Each engine runs the same three-instruction loop 20 million times, incrementing either a data register or a long word in RAM. Copper68k can batch these short loops, so their throughput does not predict application performance.</p>
-<table><caption>Median million guest instructions per second · Higher is faster</caption>
-<thead><tr><th scope="col">Engine</th><th scope="col">Register</th><th scope="col">RAM</th></tr></thead>
-<tbody><tr><th scope="row">Copper68k interpreter</th><td>1,041.1</td><td>590.0</td></tr>
-<tr><th scope="row">Copper68k JIT</th><td>4,917.9</td><td>173.4</td></tr>
-<tr><th scope="row">Musashi interpreter</th><td>106.3</td><td>74.1</td></tr>
-<tr><th scope="row">Unicorn JIT</th><td>794.9</td><td>29.0</td></tr></tbody></table>
-<p class="details">RAM timings varied, so we ran the full comparison twice. Each median includes all 14 trials after warmup. Median JIT register throughput was 9,712.0 guest MIPS in the first run and 4,238.6 in the second. See <a href="benchmark-run.json">run details</a> for both sets of medians.</p>
-<p class="details">Copper68k dff4eda uses the default 25 MHz profile for the interpreter. The other libraries are Musashi 313ebf1 and Unicorn 2.1.4.</p>
-<p>System QEMU 11.1.0 reached the completion breakpoint in a median of 2.613 s for the register loop and 2.558 s for the RAM loop. These times include the local GDB connection and breakpoint delivery.</p>
 <h3>CoreMark and Dhrystone</h3>
 <p>Both Copper68k engines use the JIT’s timing profile here. All engines emulate an MC68040. The compiler flags identify the guest binaries.</p>
 <table class="programs"><caption>Median milliseconds per guest run · Lower is faster</caption>
@@ -56,6 +78,17 @@
 <tr><th scope="row">Dhrystone <small>-m68040</small></th><td>1,545.75</td><td>170.40</td></tr></tbody></table>
 <p class="details">The Copper68k median covers two identical workers with seven trials each. The Musashi median covers seven trials. The JIT comparison above uses 20 CoreMark iterations for -m68040, so its times for that image are not directly comparable.</p>
 <p class="details">These measurements describe elapsed time on one host. They do not establish official benchmark scores or hardware timing accuracy.</p>
+<h3>Register and RAM throughput</h3>
+<p>Each engine runs the same three-instruction loop 20 million times, incrementing either a data register or a long word in RAM. Copper68k can batch these short loops, so their throughput does not predict application performance.</p>
+<table><caption>Median million guest instructions per second · Higher is faster</caption>
+<thead><tr><th scope="col">Engine</th><th scope="col">Register</th><th scope="col">RAM</th></tr></thead>
+<tbody><tr><th scope="row">Copper68k interpreter</th><td>1,041.1</td><td>590.0</td></tr>
+<tr><th scope="row">Copper68k JIT</th><td>4,917.9</td><td>173.4</td></tr>
+<tr><th scope="row">Musashi interpreter</th><td>106.3</td><td>74.1</td></tr>
+<tr><th scope="row">Unicorn JIT</th><td>794.9</td><td>29.0</td></tr></tbody></table>
+<p class="details">RAM timings varied, so we ran the full comparison twice. Each median includes all 14 trials after warmup. Median JIT register throughput was 9,712.0 guest MIPS in the first run and 4,238.6 in the second. See <a href="benchmark-run.json">run details</a> for both sets of medians.</p>
+<p class="details">Copper68k dff4eda uses the default 25 MHz profile for the interpreter. The other libraries are Musashi 313ebf1 and Unicorn 2.1.4.</p>
+<p>System QEMU 11.1.0 reached the completion breakpoint in a median of 2.613 s for the register loop and 2.558 s for the RAM loop. These times include the local GDB connection and breakpoint delivery.</p>
 <div class="actions"><a href="benchmark-run.json">Run details (JSON)</a><a href="results.csv" download>140 loop samples (CSV)</a><a href="program-results.csv" download>360 program trials (CSV)</a><a href="interpreter-results.csv" download>84 interpreter samples (CSV)</a></div>
 <div class="actions"><a href="https://github.com/ilehtoranta/Copper68k/blob/copper68k-v1.5.36/benchmarks/comparison/run.py">Loop harness</a><a href="https://github.com/ilehtoranta/Copper68k/blob/copper68k-v1.5.36/benchmarks/portable/measure.py">Program harness</a><a href="https://github.com/ilehtoranta/Copper68k/blob/copper68k-v1.5.36/benchmarks/comparison/compare_programs.py">Interpreter harness</a></div></section>
 </main><footer><a href="https://github.com/ilehtoranta/Copper68k/blob/main/LICENSE">MIT license</a> · <a href="https://github.com/ilehtoranta/Copper68k/issues">Report an issue</a></footer>

@@ -1,0 +1,115 @@
+{
+  "release": "Copper68k 1.5.36",
+  "date": "2026-12-16",
+  "host": "Ryzen 5 5600X, Windows 11 Home x64 build 26300, Balanced, affinity 0xC00, normal priority, DOTNET_PROCESSOR_COUNT=2",
+  "protocol": "Copper68k Windows application suite v1",
+  "programs": "MC68040, Ocs68040JitMaxSpeed, .NET 11.0.0. One fresh process per engine and workload. Pass 0 is first, passes 1 and 2 warm up, passes 3 through 7 contribute to the median. Setup excluded.",
+  "machine": "PAL OCS 68000, .NET 10, headless CopperScreen 9b0d8ab1. Five runs per workload with 250 warmup fields. Medians of run statistics. Real time uses 50 fields per second.",
+  "cpu": {
+    "unpack": {
+      "interpreter": {
+        "firstMs": 3254.218,
+        "warmMs": 2851.525
+      },
+      "jit": {
+        "firstMs": 1889.292,
+        "warmMs": 270.514,
+        "nonFallbackPct": 99.99
+      },
+      "speedRatio": 10.541
+    },
+    "jpeg": {
+      "interpreter": {
+        "firstMs": 1716.993,
+        "warmMs": 923.731
+      },
+      "jit": {
+        "firstMs": 6468.724,
+        "warmMs": 426.822,
+        "nonFallbackPct": 96.32
+      },
+      "speedRatio": 2.164
+    },
+    "mixer": {
+      "interpreter": {
+        "firstMs": 1529.002,
+        "warmMs": 903.283
+      },
+      "jit": {
+        "firstMs": 3290.745,
+        "warmMs": 152.017,
+        "nonFallbackPct": 98.2
+      },
+      "speedRatio": 5.942
+    },
+    "doom": {
+      "interpreter": {
+        "firstMs": 3867.479,
+        "warmMs": 3730.314
+      },
+      "jit": {
+        "firstMs": 9258.336,
+        "warmMs": 1274.503,
+        "nonFallbackPct": 94.32
+      },
+      "speedRatio": 2.927
+    }
+  },
+  "replays": {
+    "desktop": {
+      "fieldsPerSecond": 221.459,
+      "realTime": 4.429,
+      "medianMs": 4.606,
+      "p99Ms": 6.718,
+      "over20ms": 0
+    },
+    "lotus": {
+      "fieldsPerSecond": 223.248,
+      "realTime": 4.465,
+      "medianMs": 4.438,
+      "p99Ms": 5.058,
+      "over20ms": 0
+    }
+  },
+  "preCpuPct": [
+    1.25,
+    8.45
+  ],
+  "meanCpuPct": [
+    10.52,
+    20.51
+  ],
+  "peakCpuPct": [
+    12.83,
+    31.66
+  ],
+  "files": {
+    "cpu.csv": "047091f93b927c0f47e330b85afa2ec11b444e8c4e75f421659703c54075f3af",
+    "replays.csv": "54176d284e9e193b116b5cd543d02c7e2c5de510162ae93bfec5adb19425174b",
+    "fields.csv": "e7ee5458a5813e3ac9aeb7329e0b1f548d93a345c5ce82047f5aa1803da72c96",
+    "hashes.json": "31388e74bc4166847c0c93719913f1f32417584d1a61ec0b3a19db3d184cc4a4",
+    "demo3.json": "918255344cbe68263ad75cbb9ac84fcf7582fbdb6955ec7518072b1eb1c6eab1"
+  },
+  "fullDemo": {
+    "demo": "DEMO3",
+    "framesPerSecond": 21.944140466512085,
+    "driver": "ec69d946dbde2fc58496fb0640fc4febd7a913b51c17b2dc56149a3008a461af",
+    "image": "d7ceeb74cc8024b53ba2e4aefb64df43436a7e07cc2fb601ef46eb031f70648d",
+    "core": "c96811c192723846dadaadde8ac89ca558a83110df3b6d09a8966dca5e4f4cc6",
+    "iwad": "1d7d43be501e67d927e415e0b8f3e29c3bf33075e859721816f652a526cac771",
+    "engine": "jit",
+    "pass": 0,
+    "setupSeconds": 8.7300444,
+    "seconds": 97.2469167,
+    "instructions": 2222798848,
+    "size": 64000,
+    "sha256": "51cc6263bbadaecf80f8d95c519c4e88ea46ca036d0a8a4efee10e2e9f229aae",
+    "startTic": 0,
+    "endTic": 2134,
+    "fallback": 162487995,
+    "compiled": 8269,
+    "preCpuPct": 3.0,
+    "meanCpuPct": 20.28,
+    "peakCpuPct": 57.13
+  }
+}
