@@ -1,6 +1,6 @@
 {
-  "schema": 1,
-  "measured_on": "2026-12-12",
+  "schema": 2,
+  "measured_on": "2026-12-16",
   "workloads": [
     "register",
     "ram"
@@ -9,10 +9,10 @@
   "memory": "One MiB of flat big-endian memory",
   "iterations": 20000000,
   "guest_instructions_per_sample": 60000005,
-  "trials_per_cell": 7,
-  "sample_count": 70,
+  "trials_per_cell": 14,
+  "sample_count": 140,
   "warmup": "One complete untimed execution per fresh engine instance; restart the guest image with compiled code retained where applicable",
-  "ordering": "Rotate engine order each trial and alternate workload order",
+  "ordering": "Two complete seven-trial runs. Each starts with the register workload and rotates engine order each trial. Workload order alternates within each run.",
   "timing": {
     "library": "Guest execution through the engine API, excluding process startup, engine setup, image loading and result checks",
     "system_qemu": "Wall time from local GDB continue through breakpoint delivery after the completion store"
@@ -31,15 +31,20 @@
     "processor_affinity": "0xC00",
     "dotnet_sdk": "11.0.100",
     "dotnet_runtime": "11.0.0",
-    "python": "3.13.15"
+    "python": "3.13.15",
+    "DOTNET_PROCESSOR_COUNT": 2,
+    "load": "Other host processes were active. The host reached 100% CPU use during the default interpreter study. The timed suites ran in sequence."
   },
   "engines": {
     "Copper68k": {
-      "revision": "c9cc488251ec40e09c016f4ff6bf816a33f30402",
-      "core_dll_sha256": "322a9ed3d3bf9ef59c7ccba7076a7026f6dc70816ae0c10bfb7f2fb55c8fdc6d",
-      "benchmark_dll_sha256": "62242dce27d7ee16608d89c9c27331c72ceeef946c3347023eae76873c57cd8a",
+      "revision": "dff4edabf8bea0584734381b2cfdb1cd10975c24",
+      "core_dll_sha256": "663fce2c9174e1606816432315ddf66adc05f0c6309d8cf3905104b3a9a1b073",
+      "benchmark_dll_sha256": "6880b86f54ae6fe25a7d84c4659795598ec06c9c1bb8e8f314173c271f3aa178",
       "configuration": "Release, net11.0, InterpreterM68040 and JitM68040; JIT CACR 0x00000001 with read-only-code trace eligibility",
-      "build": "Release from git archive, net11.0, DOTNET_PROCESSOR_COUNT=2"
+      "build": "Release from git archive, net11.0, DOTNET_PROCESSOR_COUNT=2",
+      "tag": "copper68k-v1.5.36",
+      "version": "1.5.36",
+      "interpreter_profile": "Ocs68040Accelerator25Mhz (default MC68040) for hot loops and the separate interpreter comparison"
     },
     "Musashi": {
       "revision": "313ebf1bd9f4d0d93341eb5ce21fd8a119e9dbdd",
@@ -58,38 +63,94 @@
   },
   "results": {
     "file": "results.csv",
-    "sha256": "1cf91a1b9506026be3e9ace1c3e7a16912bbcef7df7d9b5f058ea3ff17bf1d69",
-    "aggregation": "Median library-call guest MIPS and median system QEMU wall seconds, using all seven trials per cell",
+    "sha256": "98a305f5a7ac299749799600f62e8313478b5c32f61d2430e7ce25b5bd700654",
+    "aggregation": "Median of 14 guest MIPS values per library and workload or 14 wall-clock times in seconds for system QEMU. Trials 8–14 repeat the full matrix after RAM times varied in the first run. No trials excluded.",
     "library_median_guest_mips": {
       "InterpreterM68040": {
-        "register": 33.5,
-        "ram": 25.2
+        "register": 1041.1,
+        "ram": 590.0
       },
       "JitM68040": {
-        "register": 10070.0,
-        "ram": 338.8
+        "register": 4917.9,
+        "ram": 173.4
       },
       "Musashi": {
-        "register": 144.3,
-        "ram": 140.3
+        "register": 106.3,
+        "ram": 74.1
       },
       "Unicorn": {
-        "register": 1343.5,
-        "ram": 61.1
+        "register": 794.9,
+        "ram": 29.0
       }
     },
     "system_qemu_median_seconds": {
-      "register": 1.323,
-      "ram": 1.416
-    }
+      "register": 2.613,
+      "ram": 2.558
+    },
+    "series": [
+      {
+        "first_trial": 1,
+        "last_trial": 7,
+        "library_median_guest_mips": {
+          "InterpreterM68040": {
+            "register": 2191.2,
+            "ram": 634.5
+          },
+          "JitM68040": {
+            "register": 9712.0,
+            "ram": 176.0
+          },
+          "Musashi": {
+            "register": 130.2,
+            "ram": 75.1
+          },
+          "Unicorn": {
+            "register": 1126.7,
+            "ram": 35.9
+          }
+        },
+        "system_qemu_median_seconds": {
+          "register": 1.572,
+          "ram": 1.8
+        }
+      },
+      {
+        "first_trial": 8,
+        "last_trial": 14,
+        "library_median_guest_mips": {
+          "InterpreterM68040": {
+            "register": 819.0,
+            "ram": 500.6
+          },
+          "JitM68040": {
+            "register": 4238.6,
+            "ram": 170.8
+          },
+          "Musashi": {
+            "register": 81.1,
+            "ram": 70.1
+          },
+          "Unicorn": {
+            "register": 617.4,
+            "ram": 24.4
+          }
+        },
+        "system_qemu_median_seconds": {
+          "register": 3.371,
+          "ram": 3.005
+        }
+      }
+    ],
+    "harness": "https://github.com/ilehtoranta/Copper68k/blob/copper68k-v1.5.36/benchmarks/comparison/run.py",
+    "arguments": "<musashi> <output.csv> --qemu <qemu-system-m68k.exe>"
   },
-  "scope": "Seven fresh trials of each hot loop on one host. System QEMU includes debugger transport. The integer programs use a separate paired study.",
+  "scope": "MC68040 on one host. The hot loops allow batching. System QEMU includes debugger transport. Each program study uses its own profile and trial counts. Times are wall-clock measurements, not official scores.",
   "integer_programs": {
-    "measured_on": "2026-12-12",
-    "core_revision": "56e71f3a1f4e070805a7df01857074312464908a",
-    "core_dll_sha256": "1bd8c6d55c4221f620e9debd3584dd3e3b3451d77715b0162e9a54e4fb466248",
+    "measured_on": "2026-12-16",
+    "core_revision": "dff4edabf8bea0584734381b2cfdb1cd10975c24",
+    "core_dll_sha256": "663fce2c9174e1606816432315ddf66adc05f0c6309d8cf3905104b3a9a1b073",
     "unicorn_version": "2.1.4",
-    "source": "benchmarks/portable/results/transitions",
+    "source": "https://github.com/ilehtoranta/Copper68k/blob/copper68k-v1.5.36/benchmarks/portable/measure.py",
     "aggregation": "Median milliseconds per guest run. Speedup is the median of paired Unicorn seconds divided by Copper68k JIT seconds.",
     "unavailable": "Unicorn 2.1.4 stops on a wide multiply in the -m68040 CoreMark image.",
     "results": [
@@ -97,28 +158,28 @@
         "workload": "CoreMark",
         "compiler_target": "-m68000",
         "pairs": 128,
-        "interpreter_ms": 1827.96,
-        "jit_ms": 111.79,
-        "unicorn_ms": 117.1,
-        "jit_vs_unicorn": 1.047,
-        "jit_wins_vs_unicorn": 101
+        "interpreter_ms": 1832.0,
+        "jit_ms": 108.69,
+        "unicorn_ms": 110.96,
+        "jit_vs_unicorn": 1.039,
+        "jit_wins_vs_unicorn": 87
       },
       {
         "workload": "Dhrystone",
         "compiler_target": "-m68000",
         "pairs": 128,
-        "interpreter_ms": 1984.12,
-        "jit_ms": 166.75,
-        "unicorn_ms": 313.71,
-        "jit_vs_unicorn": 1.903,
+        "interpreter_ms": 1870.78,
+        "jit_ms": 161.93,
+        "unicorn_ms": 291.22,
+        "jit_vs_unicorn": 1.834,
         "jit_wins_vs_unicorn": 128
       },
       {
         "workload": "CoreMark",
         "compiler_target": "-m68040",
         "pairs": 72,
-        "interpreter_ms": 1866.87,
-        "jit_ms": 105.06,
+        "interpreter_ms": 1970.09,
+        "jit_ms": 108.02,
         "unicorn_ms": null,
         "jit_vs_unicorn": null,
         "jit_wins_vs_unicorn": null
@@ -127,15 +188,80 @@
         "workload": "Dhrystone",
         "compiler_target": "-m68040",
         "pairs": 32,
-        "interpreter_ms": 1698.11,
-        "jit_ms": 188.59,
-        "unicorn_ms": 275.06,
-        "jit_vs_unicorn": 1.456,
-        "jit_wins_vs_unicorn": 32
+        "interpreter_ms": 1080.78,
+        "jit_ms": 126.65,
+        "unicorn_ms": 190.92,
+        "jit_vs_unicorn": 1.492,
+        "jit_wins_vs_unicorn": 31
       }
     ],
     "file": "program-results.csv",
-    "sha256": "8b06ad681f827f753e97d6389f1e33f62c0f6604d692b498052631d00765a441",
-    "pairs": 360
+    "sha256": "4d75441cfa87f686185a5a75e59be5b233655786c3a423737c65d0fc2d1e4c2f",
+    "pairs": 360,
+    "configuration": "Ocs68040JitMaxSpeed, CACR 1 for both Copper68k engines. AboveNormal priority. The two positional DLL paths point to the same 1.5.36 benchmark DLL. --no-baseline omits the historical JIT worker.",
+    "ordering": "Run the shared and Copper68k-only series in turn four times, then the final Dhrystone series. Rotate engine order within each series.",
+    "warmup": "Resident workers, two to six warmups for Copper68k and two for Unicorn. Reset CPU and writable memory between samples.",
+    "validation": "Guest image SHA-256, PC, A7 and 32 output words against scalar discovery. Copper68k also checks instruction count, cycles, CPU state and RAM digests.",
+    "series": [
+      {
+        "target": "-m68000",
+        "count": 4,
+        "flags": "--above-normal --no-baseline --trials 32 --coremark 16 --dhrystone 25000"
+      },
+      {
+        "target": "-m68040",
+        "count": 4,
+        "flags": "--above-normal --no-baseline --trials 18 --coremark 20 --dhrystone 0 --copper-only"
+      },
+      {
+        "target": "-m68040",
+        "count": 1,
+        "flags": "--above-normal --no-baseline --trials 32 --coremark 0 --dhrystone 25000"
+      }
+    ]
+  },
+  "default_interpreter_programs": {
+    "file": "interpreter-results.csv",
+    "sha256": "573d8fc69406f4959a63bba3c4fbe044dc7a96153e66f1577373c64ae7e2b9f5",
+    "source": "https://github.com/ilehtoranta/Copper68k/blob/copper68k-v1.5.36/benchmarks/comparison/compare_programs.py",
+    "measured_on": "2026-12-16",
+    "core_revision": "dff4edabf8bea0584734381b2cfdb1cd10975c24",
+    "core_dll_sha256": "663fce2c9174e1606816432315ddf66adc05f0c6309d8cf3905104b3a9a1b073",
+    "configuration": "Both Copper68k slots use the same release DLL with the default Ocs68040Accelerator25Mhz profile. A and B label the two worker processes. Normal priority. One run per target.",
+    "arguments": "<benchmark.dll> <same benchmark.dll> <musashi> <guest directory> <output.csv>",
+    "warmup": "Two untimed passes per worker. Copper68k creates a fresh CPU before each pass. Worker order rotates each trial.",
+    "validation": "Matching guest image SHA-256, exit PC, A7 and 32 result words. Both Copper68k workers must match scalar instruction counts, cycles and CPU and RAM digests.",
+    "aggregation": "Median milliseconds across both Copper68k workers (14 samples) and the Musashi worker (7 samples) for each guest.",
+    "iterations": {
+      "coremark": 16,
+      "dhrystone": 25000
+    },
+    "sample_count": 84,
+    "results": [
+      {
+        "workload": "CoreMark",
+        "compiler_target": "-m68000",
+        "interpreter_ms": 1648.06,
+        "musashi_ms": 146.61
+      },
+      {
+        "workload": "Dhrystone",
+        "compiler_target": "-m68000",
+        "interpreter_ms": 1707.83,
+        "musashi_ms": 203.14
+      },
+      {
+        "workload": "CoreMark",
+        "compiler_target": "-m68040",
+        "interpreter_ms": 1481.42,
+        "musashi_ms": 131.97
+      },
+      {
+        "workload": "Dhrystone",
+        "compiler_target": "-m68040",
+        "interpreter_ms": 1545.75,
+        "musashi_ms": 170.4
+      }
+    ]
   }
 }

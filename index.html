@@ -23,27 +23,40 @@
 <p class="details">Used by <a href="https://github.com/ilehtoranta/CopperMod">CopperMod</a> for music replay and <a href="https://github.com/ilehtoranta/CopperScreen">CopperScreen</a> for Amiga emulation.</p></section>
 
 <section id="benchmarks"><h2>MC68040 benchmarks</h2>
-<p class="details">Unreleased Copper68k build · 12 December 2026 · Ryzen 5 5600X · Windows 11 x64 · .NET 11 Release</p>
+<p class="details"><a href="https://github.com/ilehtoranta/Copper68k/tree/copper68k-v1.5.36">Copper68k 1.5.36</a> · 16 December 2026 · Ryzen 5 5600X · Windows 11 x64 · .NET 11 Release</p>
+<p>Other jobs were running on this host. CPU use reached 100% during the separate interpreter test. Compare engines within each table. Differences from earlier runs can also reflect host load.</p>
 <h3>Register and RAM throughput</h3>
-<p>Each engine executes the same three-instruction loop 20 million times, incrementing either a data register or a long word in RAM.</p>
+<p>Each engine runs the same three-instruction loop 20 million times, incrementing either a data register or a long word in RAM. Copper68k can batch these short loops, so their throughput does not predict application performance.</p>
 <table><caption>Median million guest instructions per second · Higher is faster</caption>
 <thead><tr><th scope="col">Engine</th><th scope="col">Register</th><th scope="col">RAM</th></tr></thead>
-<tbody><tr><th scope="row">Copper68k interpreter</th><td>33.5</td><td>25.2</td></tr>
-<tr><th scope="row">Copper68k JIT</th><td>10,070.0</td><td>338.8</td></tr>
-<tr><th scope="row">Musashi interpreter</th><td>144.3</td><td>140.3</td></tr>
-<tr><th scope="row">Unicorn JIT</th><td>1,343.5</td><td>61.1</td></tr></tbody></table>
-<p class="details">Seven trials per cell after warmup. Copper68k c9cc488, Musashi 313ebf1 and Unicorn 2.1.4.</p>
-<p>System QEMU 11.1.0 reached the completion breakpoint in a median of 1.323 s for the register loop and 1.416 s for the RAM loop. These times include the local GDB connection and breakpoint delivery.</p>
+<tbody><tr><th scope="row">Copper68k interpreter</th><td>1,041.1</td><td>590.0</td></tr>
+<tr><th scope="row">Copper68k JIT</th><td>4,917.9</td><td>173.4</td></tr>
+<tr><th scope="row">Musashi interpreter</th><td>106.3</td><td>74.1</td></tr>
+<tr><th scope="row">Unicorn JIT</th><td>794.9</td><td>29.0</td></tr></tbody></table>
+<p class="details">RAM timings varied, so we ran the full comparison twice. Each median includes all 14 trials after warmup. Median JIT register throughput was 9,712.0 guest MIPS in the first run and 4,238.6 in the second. See <a href="benchmark-run.json">run details</a> for both sets of medians.</p>
+<p class="details">Copper68k dff4eda uses the default 25 MHz profile for the interpreter. The other libraries are Musashi 313ebf1 and Unicorn 2.1.4.</p>
+<p>System QEMU 11.1.0 reached the completion breakpoint in a median of 2.613 s for the register loop and 2.558 s for the RAM loop. These times include the local GDB connection and breakpoint delivery.</p>
 <h3>CoreMark and Dhrystone</h3>
-<p>On the shared -m68000 images, Copper68k JIT was 1.047× as fast as Unicorn on CoreMark and 1.903× as fast on Dhrystone. It won 101 of 128 CoreMark pairs and all 128 Dhrystone pairs.</p>
+<p>Both Copper68k engines use the JIT’s timing profile here. All engines emulate an MC68040. The compiler flags identify the guest binaries.</p>
 <table class="programs"><caption>Median milliseconds per guest run · Lower is faster</caption>
 <thead><tr><th scope="col">Guest</th><th scope="col">Copper68k interpreter</th><th scope="col">Copper68k JIT</th><th scope="col">Unicorn JIT</th></tr></thead>
-<tbody><tr><th scope="row">CoreMark <small>-m68000</small></th><td>1,827.96</td><td>111.79</td><td>117.10</td></tr>
-<tr><th scope="row">Dhrystone <small>-m68000</small></th><td>1,984.12</td><td>166.75</td><td>313.71</td></tr>
-<tr><th scope="row">CoreMark <small>-m68040</small></th><td>1,866.87</td><td>105.06</td><td>—</td></tr>
-<tr><th scope="row">Dhrystone <small>-m68040</small></th><td>1,698.11</td><td>188.59</td><td>275.06</td></tr></tbody></table>
-<p class="details">All engines emulate an MC68040. The flags identify the guest compiler targets. On the -m68040 images, Copper68k JIT was 1.456× as fast as Unicorn across 32 Dhrystone pairs. CoreMark ran for 72 pairs of Copper68k interpreter and JIT trials. Unicorn 2.1.4 stops on a wide multiply in that image.</p>
-<p class="details">The separate program study used Copper68k 56e71f3, with the same CPU source as the loop build. Speedups are medians of paired ratios. These timings do not establish official scores or hardware timing accuracy.</p>
-<div class="actions"><a href="https://github.com/ilehtoranta/Copper68k/blob/892c6cd809d2f15ef2e8c8f37d35c085dd21fb00/benchmarks/comparison/run.py">Loop harness</a><a href="benchmark-run.json">Run details (JSON)</a><a href="results.csv" download>70 loop samples (CSV)</a><a href="program-results.csv" download>360 program trials (CSV)</a></div></section>
+<tbody><tr><th scope="row">CoreMark <small>-m68000</small></th><td>1,832.00</td><td>108.69</td><td>110.96</td></tr>
+<tr><th scope="row">Dhrystone <small>-m68000</small></th><td>1,870.78</td><td>161.93</td><td>291.22</td></tr>
+<tr><th scope="row">CoreMark <small>-m68040</small></th><td>1,970.09</td><td>108.02</td><td aria-label="Unsupported">—</td></tr>
+<tr><th scope="row">Dhrystone <small>-m68040</small></th><td>1,080.78</td><td>126.65</td><td>190.92</td></tr></tbody></table>
+<p>On the -m68000 images, Copper68k JIT ran faster than Unicorn in 87 of 128 CoreMark pairs and 128 of 128 Dhrystone pairs. Median speed ratios were 1.039× for CoreMark and 1.834× for Dhrystone.</p>
+<p class="details">Each ratio divides Unicorn time by Copper68k JIT time within a pair. Values above 1 favor Copper68k. On -m68040 Dhrystone, Copper68k won 31 of 32 pairs with a median ratio of 1.492×. CoreMark ran for 72 pairs on Copper68k only because Unicorn 2.1.4 stops on a wide multiply in that image.</p>
+<h3>Default interpreter performance</h3>
+<p>We also compared Copper68k’s default 25 MHz interpreter with Musashi on the same guest images. Each run used 25,000 Dhrystone iterations or 16 CoreMark iterations on both targets.</p>
+<table class="programs"><caption>Median milliseconds per guest run · Lower is faster</caption>
+<thead><tr><th scope="col">Guest</th><th scope="col">Copper68k interpreter</th><th scope="col">Musashi interpreter</th></tr></thead>
+<tbody><tr><th scope="row">CoreMark <small>-m68000</small></th><td>1,648.06</td><td>146.61</td></tr>
+<tr><th scope="row">Dhrystone <small>-m68000</small></th><td>1,707.83</td><td>203.14</td></tr>
+<tr><th scope="row">CoreMark <small>-m68040</small></th><td>1,481.42</td><td>131.97</td></tr>
+<tr><th scope="row">Dhrystone <small>-m68040</small></th><td>1,545.75</td><td>170.40</td></tr></tbody></table>
+<p class="details">The Copper68k median covers two identical workers with seven trials each. The Musashi median covers seven trials. The JIT comparison above uses 20 CoreMark iterations for -m68040, so its times for that image are not directly comparable.</p>
+<p class="details">These measurements describe elapsed time on one host. They do not establish official benchmark scores or hardware timing accuracy.</p>
+<div class="actions"><a href="benchmark-run.json">Run details (JSON)</a><a href="results.csv" download>140 loop samples (CSV)</a><a href="program-results.csv" download>360 program trials (CSV)</a><a href="interpreter-results.csv" download>84 interpreter samples (CSV)</a></div>
+<div class="actions"><a href="https://github.com/ilehtoranta/Copper68k/blob/copper68k-v1.5.36/benchmarks/comparison/run.py">Loop harness</a><a href="https://github.com/ilehtoranta/Copper68k/blob/copper68k-v1.5.36/benchmarks/portable/measure.py">Program harness</a><a href="https://github.com/ilehtoranta/Copper68k/blob/copper68k-v1.5.36/benchmarks/comparison/compare_programs.py">Interpreter harness</a></div></section>
 </main><footer><a href="https://github.com/ilehtoranta/Copper68k/blob/main/LICENSE">MIT license</a> · <a href="https://github.com/ilehtoranta/Copper68k/issues">Report an issue</a></footer>
 </body></html>

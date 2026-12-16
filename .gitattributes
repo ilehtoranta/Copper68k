@@ -1,3 +1,4 @@
 # Preserve the SHA-256 values recorded in benchmark-run.json.
 results.csv text eol=lf
 program-results.csv text eol=lf
+interpreter-results.csv text eol=lf
