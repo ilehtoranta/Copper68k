@@ -64,7 +64,7 @@ internal static class ApplicationGuest
                 uint status = bus.ReadLongValue(0x804);
                 if (n <= 0 || status > phase || cpu.State.Stopped || cpu.State.Halted ||
                     cpu.State.ProgramCounter < Entry || cpu.State.ProgramCounter >= Entry + image.Length ||
-                    instructions > 1_000_000_000)
+                    instructions > 10_000_000_000L)
                 {
                     int log = (int)(bus.ReadLongValue(0x81c) & (Ram-1));
                     var message = Encoding.ASCII.GetString(bus.CaptureSnapshot().Memory, log,

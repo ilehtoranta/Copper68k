@@ -49,6 +49,19 @@ static void prepare(void) {
     doom_set_print(log_message);
     doom_init(2,argv,0);
     advancedemo = false;
+#ifdef COMPLETE_DEMO
+    G_TimeDemo("demo3");
+    BOX[5]=gametic;
+}
+static void execute(void) {
+    // All 2,134 single-player commands, through the byte before DEMOMARKER.
+    for (int i=0;i<2134;i++) {
+        D_DoomLoop();
+        BOX[6]=gametic;
+    }
+    if (!demoplayback || gametic != BOX[5]+2134 || demo_p != demobuffer+13+4*2134 ||
+        *demo_p != DEMOMARKER) fail(5);
+#else
     G_TimeDemo("demo1");
     D_DoomLoop();
     if (!demoplayback || gamestate != GS_LEVEL) fail(3);
@@ -60,5 +73,6 @@ static void execute(void) {
         BOX[6]=gametic;
     }
     if (!demoplayback || gamestate != GS_LEVEL || gametic != BOX[5]+35) fail(4);
+#endif
     output(screens[0],320*200);
 }

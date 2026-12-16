@@ -1,0 +1,22 @@
+{
+  "demo": "DEMO3",
+  "framesPerSecond": 21.944140466512085,
+  "driver": "ec69d946dbde2fc58496fb0640fc4febd7a913b51c17b2dc56149a3008a461af",
+  "image": "d7ceeb74cc8024b53ba2e4aefb64df43436a7e07cc2fb601ef46eb031f70648d",
+  "core": "c96811c192723846dadaadde8ac89ca558a83110df3b6d09a8966dca5e4f4cc6",
+  "iwad": "1d7d43be501e67d927e415e0b8f3e29c3bf33075e859721816f652a526cac771",
+  "engine": "jit",
+  "pass": 0,
+  "setupSeconds": 8.7300444,
+  "seconds": 97.2469167,
+  "instructions": 2222798848,
+  "size": 64000,
+  "sha256": "51cc6263bbadaecf80f8d95c519c4e88ea46ca036d0a8a4efee10e2e9f229aae",
+  "startTic": 0,
+  "endTic": 2134,
+  "fallback": 162487995,
+  "compiled": 8269,
+  "preCpuPct": 3.0,
+  "meanCpuPct": 20.28,
+  "peakCpuPct": 57.13
+}

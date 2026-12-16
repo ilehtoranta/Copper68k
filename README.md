@@ -5,7 +5,7 @@ library written in C# for .NET 10 and .NET 11. It provides cycle-aware
 interpreters and an opt-in MC68040 JIT dynamic recompiler. CopperMod and
 CopperScreen use the same `Copper68k` NuGet package.
 
-[Project homepage](https://ilehtoranta.github.io/Copper68k/) · [MC68040 benchmark comparisons](benchmarks/comparison/)
+[Project homepage](https://ilehtoranta.github.io/Copper68k/) · [Application benchmarks](benchmarks/applications/) · [MC68040 benchmark comparisons](benchmarks/comparison/)
 
 This repository preserves the CPU development history from CopperMod. See the
 [1.5.36 release notes](docs/RELEASE_1.5.36.md) and the

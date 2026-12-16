@@ -39,7 +39,8 @@ int main(int argc,char **argv) {
     m68k_set_cpu_type(M68K_CPU_TYPE_68040);
     m68k_pulse_reset();
     for (unsigned phase=1;phase<=2;phase++) {
-        m68k_execute(1000000000);
+        for (int slice=0; slice<80 && m68k_read_memory_32(0x804)<phase; slice++)
+            m68k_execute(1000000000);
         if (m68k_read_memory_32(0x804)!=phase) {
             fprintf(stderr,"Stopped at %x with mailbox %x\n",m68k_get_reg(NULL,M68K_REG_PC),m68k_read_memory_32(0x804));
             return 3;
