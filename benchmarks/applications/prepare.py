@@ -22,6 +22,24 @@ PINS = {
 SCREEN = "9b0d8ab139cd0366f43a98ccb18498534f8dd707"
 
 
+def stage_screen(screen):
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            screen,
+            "archive",
+            "--output",
+            Path("screen.zip").resolve(),
+            SCREEN,
+        ],
+        check=True,
+    )
+    with zipfile.ZipFile("screen.zip") as archive:
+        archive.extractall("screen")
+    subprocess.run([sys.executable, HERE / "instrument.py", "screen"], check=True)
+
+
 def inputs(screen, desktop):
     Path("inputs").mkdir()
     for folder, (project, revision) in PINS.items():
@@ -42,21 +60,8 @@ def inputs(screen, desktop):
         subprocess.run(
             ["git", "-C", folder, "checkout", "-q", "--detach", revision], check=True
         )
-    subprocess.run(
-        [
-            "git",
-            "-C",
-            screen,
-            "archive",
-            "--output",
-            Path("screen.zip").resolve(),
-            SCREEN,
-        ],
-        check=True,
-    )
-    with zipfile.ZipFile("screen.zip") as archive:
-        archive.extractall("screen")
-    subprocess.run([sys.executable, HERE / "instrument.py", "screen"], check=True)
+    if screen:
+        stage_screen(screen)
     urllib.request.urlretrieve(
         "https://elm-chan.org/fsw/tjpgd/arc/tjpgd3.zip", "jpg.zip"
     )
@@ -77,6 +82,8 @@ def inputs(screen, desktop):
     if hashlib.sha256(text).hexdigest() != OUTPUT["unpack"][1]:
         raise ValueError("Unexpected source text")
     Path(INPUTS["unpack"]).write_bytes(lz4.block.compress(text, store_size=False))
+    if not desktop:
+        return
     rom = (desktop / "CopperStart-DesktopExtension.rom").read_bytes() + (
         desktop / "CopperStart-DiskBoot.rom"
     ).read_bytes()
@@ -126,9 +133,11 @@ def reference():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("gcc", type=Path)
-    parser.add_argument("screen", type=Path)
-    parser.add_argument("desktop", type=Path)
+    parser.add_argument("screen", type=Path, nargs="?")
+    parser.add_argument("desktop", type=Path, nargs="?")
     args = parser.parse_args()
+    if bool(args.screen) != bool(args.desktop):
+        parser.error("Supply both replay paths or omit both for CPU-only preparation")
     inputs(args.screen, args.desktop)
     subprocess.run([sys.executable, HERE / "build.py", args.gcc], check=True)
     reference()

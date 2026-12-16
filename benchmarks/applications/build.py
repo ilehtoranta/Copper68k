@@ -13,7 +13,7 @@ def digest(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
-def compile_guest(gcc, name, files, flags):
+def compile_guest(gcc, name, files, flags, target, folder):
     def tool(which):
         return gcc.with_name(gcc.name.replace("gcc", which))
 
@@ -21,7 +21,7 @@ def compile_guest(gcc, name, files, flags):
         return Path(os.path.relpath(p)).as_posix()
 
     args = [
-        "-m68040",
+        target,
         "-msoft-float",
         "-O2",
         "-fwrapv",
@@ -38,17 +38,15 @@ def compile_guest(gcc, name, files, flags):
         *files,
         HERE.parent / "portable/runtime.c",
     ]:
-        stem = "output/" + name + "-" + src.stem
+        stem = folder + "/" + name + "-" + src.stem
         subprocess.run(
             [gcc, *args, *flags, "-S", rel(src), "-o", stem + ".s"], check=True
         )
-        subprocess.run(
-            [tool("as"), "-m68040", stem + ".s", "-o", stem + ".o"], check=True
-        )
+        subprocess.run([tool("as"), target, stem + ".s", "-o", stem + ".o"], check=True)
         objects.append(stem + ".o")
     version = subprocess.check_output([gcc, "-dumpfullversion"], text=True).strip()
     lib = gcc.parent.parent / "lib/gcc/m68k-elf" / version / "m68000/libgcc.a"
-    stem = "output/" + name
+    stem = folder + "/" + name
     subprocess.run(
         [
             tool("ld"),
@@ -72,8 +70,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("gcc", type=Path)
     parser.add_argument("names", nargs="*")
+    parser.add_argument(
+        "--compat", action="store_true", help="Build shared -m68000 images in compat/"
+    )
     args = parser.parse_args()
-    Path("output").mkdir(exist_ok=True)
+    target, folder = ("-m68000", "compat") if args.compat else ("-m68040", "output")
+    Path(folder).mkdir(exist_ok=True)
     specs = {
         "doom": ([], ["-Ipure"]),
         "demo3": ([], ["-Ipure", "-DCOMPLETE_DEMO"]),
@@ -93,4 +95,4 @@ if __name__ == "__main__":
         "mixer": ([Path("hxc/hxcmod.c")], ["-Ihxc", "-DHXCMOD_BIGENDIAN_MACHINE"]),
     }
     for name in args.names or specs:
-        compile_guest(args.gcc.resolve(), name, *specs[name])
+        compile_guest(args.gcc.resolve(), name, *specs[name], target, folder)

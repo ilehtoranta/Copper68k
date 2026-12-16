@@ -1,6 +1,6 @@
 # Copper68k application benchmarks
 
-[Published tables](https://ilehtoranta.github.io/Copper68k/#benchmarks) · [Measured data](results/1.5.36/) · [Input identities](inputs.json)
+[Published tables](https://ilehtoranta.github.io/Copper68k/#benchmarks) · [Engine comparison](#engine-comparison) · [Measured data](results/1.5.36/) · [Input identities](inputs.json)
 
 This Windows x64 protocol measures time spent executing useful guest work. The CPU tests and the complete Amiga replays answer different questions. Compare the interpreter and JIT within a CPU row. Use the replays to estimate headless emulation speed on a PAL A500.
 
@@ -18,9 +18,21 @@ All four guest programs run on the 1.5.36 MC68040 interpreter and JIT using the 
 
 Both Doom tests use the shareware 1.9 IWAD with sound off, fixed single-tick stepping and no display presentation. The complete run stops immediately before the final demo marker. It uses a separate recording and includes compilation during playback. Its throughput is a single observation. No official Doom score is implied.
 
-The [guest source](doom.c) uses the upstream software renderer. [Musashi](reference.c) runs the same guest images and inputs independently and supplies the expected SHA-256 values. Checks cover the output bytes rather than every intermediate register or frame. No Musashi timing enters the tables.
+The [guest source](doom.c) uses the upstream software renderer. [Musashi](reference.c) runs the same guest images and inputs independently and supplies the expected SHA-256 values. Checks cover the output bytes. Intermediate registers and frames may differ. The Musashi timing runs are separate from reference generation.
 
 Each short workload starts a fresh process for each backend. Backend order alternates by workload. Each process restores guest RAM and CPU state between passes while retaining compiled code. Pass 0 provides the first-pass observation, passes 1 and 2 allow further warmup, and passes 3 through 7 contribute to the median. JIT compilation can continue after warmup. Speedup divides interpreter median time by JIT median time. Coverage is one minus the ratio of summed fallback instructions to summed instructions across the five measured JIT passes. The two backends are separate runs, so speedups are descriptive ratios of medians.
+
+## Engine comparison
+
+[Results](results/1.5.36/engine-summary.json) · [Passes](results/1.5.36/engines.csv) · [Engine versions, image hashes and failure records](results/1.5.36/engines.json)
+
+The original Copper68k observations come from [cpu.csv](results/1.5.36/cpu.csv) and [demo3.json](results/1.5.36/demo3.json). We measured the other engines and the additional binaries in a separate session on the same host. Compare within a compiler target and workload. Every engine uses an MC68040 model. Each short series has eight passes in one process with RAM and architectural state restored between passes. The median covers passes 3–7. Full DEMO3 has one unprimed run per engine, with only the JIT measured on Copper68k. Engine initialization, output retrieval and hashing are outside the timer. Every pass must match the published output size, SHA-256 and tick range.
+
+* **Musashi** uses the pinned 313ebf1 source and the same C flat-memory callbacks as the output oracle, built with Zig 0.14.1 at `-O3`. A mailbox write ends each timeslice. QueryPerformanceCounter brackets execution after the host releases the guest.
+* **Unicorn 2.1.4** runs in big-endian mode. Each phase ends at the instruction after the matching mailbox store. We time the second `emu_start` call. Restoring writable pages leaves guest code in place.
+* **QEMU 11.1.0** uses system TCG on the virt machine. The lower 16 MiB hold the guest. The upper 16 MiB hold a pristine copy for an untimed restore loop at 0x900. The harness resets the integer registers, stack, status, PC and mailbox and sets breakpoints at the same boundaries as Unicorn. Time runs from local GDB continue through breakpoint delivery, which includes debugging and system emulation overhead. QEMU results describe this harness and differ in scope from in-process calls.
+
+Unicorn raised `UC_ERR_EXCEPTION` before the timer at 0x1460 in HxCModPlayer and 0x503a in both PureDOOM binaries, on long multiplies with a 64-bit result. The original `-m68040` table leaves these entries untimed. We compiled the same sources for `-m68000` and repeated those three tests on all engines. The inputs and expected output hashes are unchanged. The two A500 replays require CopperScreen checkpoint state, chipset timing, disk and input devices. The CPU adapters and QEMU virt cannot replay these checkpoints.
 
 ## Complete Amiga replays
 
@@ -43,6 +55,7 @@ From this directory, Python 3.13 can check the sample counts, workload outputs, 
 
 ```powershell
 python summarize.py results/1.5.36
+python engine_summary.py results/1.5.36
 python -m unittest -v test_results
 ```
 
@@ -75,3 +88,24 @@ Copy-Item "$packages/copper68k/1.5.36/lib/net11.0/Copper68k.dll" cpu/Copper68k.d
 ```
 
 Use a new measurement directory for each run. Omit `--prepare` only when reusing the matching locally generated checkpoints. The input hashes and reference outputs intentionally pin this protocol to 1.5.36. The raw timing data are machine dependent.
+
+### Reproduce the engine comparison without Amiga media
+
+Start with the same private directory layout, compiler and Python environment above. Set `$qemu` to the Windows `qemu-system-m68k.exe` used for the [synthetic comparison](../comparison/). Keep the local debugger on loopback. These commands create the CPU inputs, Musashi runner and driver without CopperScreen or private media. If you have already prepared the full suite, skip the preparation and driver build.
+
+```powershell
+& $python -m pip install unicorn==2.1.4
+& $python "$bench/prepare.py" $gcc
+& $python "$bench/build.py" $gcc mixer doom demo3 --compat
+dotnet build code/Copper68k.Benchmarks -c Release -o cpu
+$packages = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { "$HOME/.nuget/packages" }
+Copy-Item "$packages/copper68k/1.5.36/lib/net11.0/Copper68k.dll" cpu/Copper68k.dll -Force
+& $python "$bench/compare.py" comparison $qemu --group copper
+& $python "$bench/compare.py" comparison $qemu --group external
+& $python "$bench/compare.py" comparison $qemu --group repeat
+& $python "$bench/engine_summary.py" comparison
+```
+
+The comparison requires Copper68k 1.5.36 in the local NuGet cache. Use a fresh comparison directory. The two measurement groups ran sequentially. The launcher waits up to 120 seconds for host CPU load below 15% for the Copper68k group, and up to 20 seconds for load below 25% for the external group. It records a separate two-second preflight before each series. The repeat step reruns each series whose mean host CPU use exceeded 60% once and preserves both records. The summary selects the complete series with lower mean host CPU use, regardless of elapsed time. See [repeat timings](results/1.5.36/repeats.csv) and `selectedRepeats` in the summary.
+
+The last command joins the new external timings and shared-build runs with the original published Copper68k baseline bundled in this checkout. Host load varies even within a series. These measurements describe this host, build and harness. Avoid inferring a general engine ranking from them.
