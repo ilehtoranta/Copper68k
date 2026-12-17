@@ -6,11 +6,8 @@ import sys
 from pathlib import Path
 
 from compare import COMPAT, IMAGES, ORIGINAL, PIN, validate
-from compare import key as series_key
-from run import HERE, digest
-from summarize import read, require, summary
-
-BASE = HERE / "results/1.5.36"
+from run import digest
+from summarize import host_stats, read, require, summary
 
 
 def verify_info(info):
@@ -47,39 +44,14 @@ def verify_info(info):
         )
 
 
-def select_runs(rows, root):
-    # At most one repeat for each busy series, selected by CPU load alone.
-    repeats = root / "repeats.csv"
-    if not repeats.exists():
-        return rows, []
-    busy = [r for r in rows if float(r["meanCpuPct"]) > 60]
-    retry = read(repeats, len(busy))
-    require(
-        [(series_key(r), r["pass"]) for r in busy]
-        == [(series_key(r), r["pass"]) for r in retry],
-        "Unexpected repeat coverage",
-    )
-    picked = set()
-    for first, second in zip(busy, retry, strict=True):
-        for sample in (first, second):
-            validate(sample["workload"], sample)
-            require(0 <= float(sample["meanCpuPct"]) <= 100, "Invalid host load")
-        if float(second["meanCpuPct"]) < float(first["meanCpuPct"]):
-            picked.add(series_key(first))
-    selected = [r for r in rows if series_key(r) not in picked] + [
-        r for r in retry if series_key(r) in picked
-    ]
-    return selected, [list(k) for k in sorted(picked)]
-
-
-def comparison(root):
-    baseline = summary(BASE)
+def comparison(root, baseline_root=None):
+    baseline_root = baseline_root or root
+    baseline = summary(baseline_root)
     info = json.loads((root / "engines.json").read_text())
     verify_info(info)
     # 20 short series, six complete timedemos. The original Copper68k runs are separate.
     rows = read(root / "engines.csv", 166)
-    rows, replaced = select_runs(rows, root)
-    original = read(BASE / "cpu.csv", 64)
+    original = read(baseline_root / "cpu.csv", 64)
     all_rows = rows + [
         dict(row, target=ORIGINAL)
         for row in [*original, dict(baseline["fullDemo"], workload="demo3")]
@@ -87,25 +59,22 @@ def comparison(root):
     result = {
         "host": baseline["host"],
         "release": baseline["release"],
-        "selectedRepeats": replaced,
+        "date": baseline["date"],
         "protocol": "Times in milliseconds for passes 0 and median of 3-7. DEMO3 is a single fresh process. QEMU includes GDB continue through breakpoint.",
         "files": {
             path.name: digest(path)
             for path in [
                 root / "engines.csv",
                 root / "engines.json",
-                BASE / "cpu.csv",
-                BASE / "demo3.json",
+                baseline_root / "cpu.csv",
+                baseline_root / "demo3.json",
             ]
         },
         "results": {},
     }
-    if (root / "repeats.csv").exists():
-        result["files"]["repeats.csv"] = digest(root / "repeats.csv")
-    for key in ("preCpuPct", "meanCpuPct", "peakCpuPct"):
-        values = [float(row[key]) for row in rows]
-        require(all(0 <= v <= 100 for v in values), "Invalid host load")
-        result[key] = [min(values), max(values)]
+    result.update(host_stats(all_rows))
+    if root.resolve() == baseline_root.resolve():
+        require(info["driver"] == baseline["fullDemo"]["driver"], "Driver mismatch")
     for target, workloads in IMAGES.items():
         table = result["results"][target] = {}
         for name in workloads:
@@ -155,4 +124,4 @@ def comparison(root):
 
 
 if __name__ == "__main__":
-    print(json.dumps(comparison(Path(sys.argv[1])), indent=2))
+    print(json.dumps(comparison(*map(Path, sys.argv[1:])), indent=2))

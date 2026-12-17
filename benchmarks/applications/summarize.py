@@ -5,9 +5,10 @@ import json
 import math
 import statistics
 import sys
+from datetime import datetime
 from pathlib import Path
 
-from run import HERE, INPUTS, OUTPUT, REPLAYS, digest
+from run import HERE, INPUTS, OUTPUT, REPLAYS, acceptable, digest
 
 
 def require(condition, reason):
@@ -22,6 +23,21 @@ def read(path, count):
     return rows
 
 
+def host_stats(rows):
+    for row in rows:
+        require(acceptable(row), "Host load exceeds idle protocol")
+        require(
+            datetime.fromisoformat(row["started"]).tzinfo is not None
+            and int(row["rejectedRuns"]) >= 0,
+            "Missing run telemetry",
+        )
+    stats = {}
+    for key in ("preCpuPct", "meanCpuPct", "peakCpuPct"):
+        values = [float(r[key]) for r in rows]
+        stats[key] = [min(values), max(values)]
+    return stats
+
+
 def summary(root):
     hashes = json.loads((root / "hashes.json").read_text())
     for key, value in json.loads((HERE / "inputs.json").read_text()).items():
@@ -31,9 +47,9 @@ def summary(root):
     fields = read(root / "fields.csv", 11750)
     result = {
         "release": "Copper68k 1.5.36",
-        "date": "2026-12-16",
+        "date": samples[0]["started"][:10],
         "host": "Ryzen 5 5600X, Windows 11 Home x64 build 26300, Balanced, affinity 0xC00, normal priority, DOTNET_PROCESSOR_COUNT=2",
-        "protocol": "Copper68k Windows application suite v1",
+        "protocol": "Copper68k Windows application suite v2, idle host",
         "programs": "MC68040, Ocs68040JitMaxSpeed, .NET 11.0.0. One fresh process per engine and workload. Pass 0 is first, passes 1 and 2 warm up, passes 3 through 7 contribute to the median. Setup excluded.",
         "machine": "PAL OCS 68000, .NET 10, headless CopperScreen 9b0d8ab1. Five runs per workload with 250 warmup fields. Medians of run statistics. Real time uses 50 fields per second.",
         "cpu": {},
@@ -122,10 +138,6 @@ def summary(root):
             for key in ("fieldsPerSecond", "realTime", "medianMs", "p99Ms")
         }
         result["replays"][name]["over20ms"] = sum(int(r["over20ms"]) for r in series)
-    for key in ("preCpuPct", "meanCpuPct", "peakCpuPct"):
-        values = [float(r[key]) for r in samples + runs]
-        require(all(0 <= x <= 100 for x in values), "Invalid host load")
-        result[key] = [min(values), max(values)]
     result["files"] = {
         file: digest(root / file)
         for file in ("cpu.csv", "replays.csv", "fields.csv", "hashes.json")
@@ -145,6 +157,7 @@ def summary(root):
         "Unexpected DEMO3 result",
     )
     result["files"]["demo3.json"] = digest(root / "demo3.json")
+    result.update(host_stats([*samples, *runs, demo]))
     result["fullDemo"] = demo
     return result
 

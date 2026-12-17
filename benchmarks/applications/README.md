@@ -26,7 +26,9 @@ Each short workload starts a fresh process for each backend. Backend order alter
 
 [Results](results/1.5.36/engine-summary.json) · [Passes](results/1.5.36/engines.csv) · [Engine versions, image hashes and failure records](results/1.5.36/engines.json)
 
-The original Copper68k observations come from [cpu.csv](results/1.5.36/cpu.csv) and [demo3.json](results/1.5.36/demo3.json). We measured the other engines and the additional binaries in a separate session on the same host. Compare within a compiler target and workload. Every engine uses an MC68040 model. Each short series has eight passes in one process with RAM and architectural state restored between passes. The median covers passes 3–7. Full DEMO3 has one unprimed run per engine, with only the JIT measured on Copper68k. Engine initialization, output retrieval and hashing are outside the timer. Every pass must match the published output size, SHA-256 and tick range.
+This run includes fresh Copper68k measurements in [cpu.csv](results/1.5.36/cpu.csv) and [demo3.json](results/1.5.36/demo3.json). All four engines ran sequentially under the same load limits. The [previous run](https://github.com/ilehtoranta/Copper68k/tree/011ada9638e30775f9ec490d99e4110a2a883e7b/benchmarks/applications/results/1.5.36) preserves the measurements taken under heavy load.
+
+Compare within a compiler target and workload. Every engine uses an MC68040 model. Each short series has eight passes in one process with RAM and architectural state restored between passes. The median covers passes 3–7. Full DEMO3 has one unprimed run per engine, with only the JIT measured on Copper68k. Engine initialization, output retrieval and hashing are outside the timer. Every pass must match the published output size, SHA-256 and tick range.
 
 * **Musashi** uses the pinned 313ebf1 source and the same C flat-memory callbacks as the output oracle, built with Zig 0.14.1 at `-O3`. A mailbox write ends each timeslice. QueryPerformanceCounter brackets execution after the host releases the guest.
 * **Unicorn 2.1.4** runs in big-endian mode. Each phase ends at the instruction after the matching mailbox store. We time the second `emu_start` call. Restoring writable pages leaves guest code in place.
@@ -45,9 +47,13 @@ The [instrumentation](instrument.py) adds one elapsed-tick reading per field and
 
 ## Host and measurement limits
 
-The recorded run used Windows 11 Home build 26300, Ryzen 5 5600X, Balanced power plan, normal priority, affinity mask 0xC00 and DOTNET_PROCESSOR_COUNT=2. Copper68k NuGet 1.5.36 ran on .NET 11.0.0 for the CPU tests and .NET 10.0.12 for the replays. The SDK was 11.0.100. The repeated tasks used driver revision [6070ce5](https://github.com/ilehtoranta/Copper68k/commit/6070ce56f5cfdf3dc6f176c7331ec2ec58e22544). The full demo driver raises the instruction safety limit to ten billion. Both releases of the driver use the same published CPU library.
+The recorded run used Windows 11 Home build 26300, Ryzen 5 5600X, Balanced power plan, normal priority, affinity mask 0xC00 and DOTNET_PROCESSOR_COUNT=2. Copper68k NuGet 1.5.36 ran on .NET 11.0.0 for the CPU tests and .NET 10.0.12 for the replays. The SDK was 11.0.100. The short CPU tasks and complete demo used the same driver built from this checkout.
 
-Host load uses Windows GetSystemTimes. The CSV records each process's two-second preflight, whole-process average and highest complete one-second interval. Values repeat on the rows for one process. Run on a quiet machine. Compare telemetry before comparing versions. These are elapsed times on one host and do not measure hardware cycle accuracy.
+Before each measured process the harness samples Windows GetSystemTimes in three consecutive two-second windows. Each must show at most 5% total host CPU use. A busy window resets the count. The launcher waits until the check passes. The initial collection allowed up to 10% before launch. We tightened that limit when background work subsided and repeated every series that exceeded 5%, regardless of the timings.
+
+During execution, total host CPU use includes the benchmark. We reject the entire process and wait again if average use exceeds 25% or any full one-second sample exceeds 45%. Shorter runs use the process average as their peak. We keep the first qualifying series regardless of elapsed time. The limit on an individual process is 600 seconds. These are elapsed times on one host and do not measure hardware cycle accuracy.
+
+Each process records its local start time and UTC offset, highest preflight reading, mean and peak load, and the number of preceding load rejections. These values repeat across all passes from that process. The offline checks enforce the same limits on all published series.
 
 ## Verify the published data
 
@@ -85,11 +91,17 @@ Copy-Item "$packages/copper68k/1.5.36/lib/net11.0/Copper68k.dll" cpu/Copper68k.d
 & $python "$bench/run.py" $kick $lotus measurements --prepare
 & $python "$bench/timedemo.py" measurements/demo3.json
 & $python "$bench/summarize.py" measurements
+# Supply the absolute path to the QEMU 11.1.0 binary used for the comparison.
+$qemu = 'D:/tools/qemu/qemu-system-m68k.exe'
+& $python -m pip install unicorn==2.1.4
+& $python "$bench/build.py" $gcc mixer doom demo3 --compat
+& $python "$bench/compare.py" measurements $qemu
+& $python "$bench/engine_summary.py" measurements
 ```
 
 Use a new measurement directory for each run. Omit `--prepare` only when reusing the matching locally generated checkpoints. The input hashes and reference outputs intentionally pin this protocol to 1.5.36. The raw timing data are machine dependent.
 
-### Reproduce the engine comparison without Amiga media
+### Rerun the additional engines without Amiga media
 
 Start with the same private directory layout, compiler and Python environment above. Set `$qemu` to the Windows `qemu-system-m68k.exe` used for the [synthetic comparison](../comparison/). Keep the local debugger on loopback. These commands create the CPU inputs, Musashi runner and driver without CopperScreen or private media. If you have already prepared the full suite, skip the preparation and driver build.
 
@@ -100,12 +112,8 @@ Start with the same private directory layout, compiler and Python environment ab
 dotnet build code/Copper68k.Benchmarks -c Release -o cpu
 $packages = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { "$HOME/.nuget/packages" }
 Copy-Item "$packages/copper68k/1.5.36/lib/net11.0/Copper68k.dll" cpu/Copper68k.dll -Force
-& $python "$bench/compare.py" comparison $qemu --group copper
-& $python "$bench/compare.py" comparison $qemu --group external
-& $python "$bench/compare.py" comparison $qemu --group repeat
-& $python "$bench/engine_summary.py" comparison
+& $python "$bench/compare.py" comparison $qemu
+& $python "$bench/engine_summary.py" comparison "$bench/results/1.5.36"
 ```
 
-The comparison requires Copper68k 1.5.36 in the local NuGet cache. Use a fresh comparison directory. The two measurement groups ran sequentially. The launcher waits up to 120 seconds for host CPU load below 15% for the Copper68k group, and up to 20 seconds for load below 25% for the external group. It records a separate two-second preflight before each series. The repeat step reruns each series whose mean host CPU use exceeded 60% once and preserves both records. The summary selects the complete series with lower mean host CPU use, regardless of elapsed time. See [repeat timings](results/1.5.36/repeats.csv) and `selectedRepeats` in the summary.
-
-The last command joins the new external timings and shared-build runs with the original published Copper68k baseline bundled in this checkout. Host load varies even within a series. These measurements describe this host, build and harness. Avoid inferring a general engine ranking from them.
+This optional procedure requires Copper68k 1.5.36 in the local NuGet cache. The second directory explicitly selects the published Copper68k baseline. For a fresh measurement of every engine and the two A500 replays, use the full procedure above.

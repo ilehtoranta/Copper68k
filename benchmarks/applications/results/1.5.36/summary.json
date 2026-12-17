@@ -1,115 +1,117 @@
 {
   "release": "Copper68k 1.5.36",
-  "date": "2026-12-16",
+  "date": "2026-12-17",
   "host": "Ryzen 5 5600X, Windows 11 Home x64 build 26300, Balanced, affinity 0xC00, normal priority, DOTNET_PROCESSOR_COUNT=2",
-  "protocol": "Copper68k Windows application suite v1",
+  "protocol": "Copper68k Windows application suite v2, idle host",
   "programs": "MC68040, Ocs68040JitMaxSpeed, .NET 11.0.0. One fresh process per engine and workload. Pass 0 is first, passes 1 and 2 warm up, passes 3 through 7 contribute to the median. Setup excluded.",
   "machine": "PAL OCS 68000, .NET 10, headless CopperScreen 9b0d8ab1. Five runs per workload with 250 warmup fields. Medians of run statistics. Real time uses 50 fields per second.",
   "cpu": {
     "unpack": {
       "interpreter": {
-        "firstMs": 3254.218,
-        "warmMs": 2851.525
+        "firstMs": 3306.371,
+        "warmMs": 2838.825
       },
       "jit": {
-        "firstMs": 1889.292,
-        "warmMs": 270.514,
+        "firstMs": 1811.718,
+        "warmMs": 269.697,
         "nonFallbackPct": 99.99
       },
-      "speedRatio": 10.541
+      "speedRatio": 10.526
     },
     "jpeg": {
       "interpreter": {
-        "firstMs": 1716.993,
-        "warmMs": 923.731
+        "firstMs": 1739.262,
+        "warmMs": 946.902
       },
       "jit": {
-        "firstMs": 6468.724,
-        "warmMs": 426.822,
-        "nonFallbackPct": 96.32
+        "firstMs": 4710.626,
+        "warmMs": 399.206,
+        "nonFallbackPct": 95.58
       },
-      "speedRatio": 2.164
+      "speedRatio": 2.372
     },
     "mixer": {
       "interpreter": {
-        "firstMs": 1529.002,
-        "warmMs": 903.283
+        "firstMs": 1544.45,
+        "warmMs": 919.272
       },
       "jit": {
-        "firstMs": 3290.745,
-        "warmMs": 152.017,
+        "firstMs": 2779.278,
+        "warmMs": 191.621,
         "nonFallbackPct": 98.2
       },
-      "speedRatio": 5.942
+      "speedRatio": 4.797
     },
     "doom": {
       "interpreter": {
-        "firstMs": 3867.479,
-        "warmMs": 3730.314
+        "firstMs": 4150.583,
+        "warmMs": 3794.729
       },
       "jit": {
-        "firstMs": 9258.336,
-        "warmMs": 1274.503,
-        "nonFallbackPct": 94.32
+        "firstMs": 9832.507,
+        "warmMs": 1184.877,
+        "nonFallbackPct": 95.55
       },
-      "speedRatio": 2.927
+      "speedRatio": 3.203
     }
   },
   "replays": {
     "desktop": {
-      "fieldsPerSecond": 221.459,
-      "realTime": 4.429,
-      "medianMs": 4.606,
-      "p99Ms": 6.718,
+      "fieldsPerSecond": 216.02,
+      "realTime": 4.32,
+      "medianMs": 4.643,
+      "p99Ms": 8.188,
       "over20ms": 0
     },
     "lotus": {
-      "fieldsPerSecond": 223.248,
-      "realTime": 4.465,
-      "medianMs": 4.438,
-      "p99Ms": 5.058,
-      "over20ms": 0
+      "fieldsPerSecond": 223.625,
+      "realTime": 4.473,
+      "medianMs": 4.421,
+      "p99Ms": 5.722,
+      "over20ms": 1
     }
   },
+  "files": {
+    "cpu.csv": "065e7617ae057430259114a409bd4fb3164544984243b5f8cafdf7b4e7dd6aa3",
+    "replays.csv": "97bc1b610168ace231de9b73e775dab57250e30e5fe3dc14dc2aa6e60f9b0281",
+    "fields.csv": "314fc2c422bff024dbedc7d787e4e87f4b1de2a603361b009158a4726c28e111",
+    "hashes.json": "f0eb82ccce93f130c9d853809d1fc3e8de13923c8cc1d0cf1f02a8c07b7a9883",
+    "demo3.json": "c8e8f9dab009995d60d749b0409dfb4eebca9e8cb750e5d48786a6360ba4ac92"
+  },
   "preCpuPct": [
-    1.25,
-    8.45
+    0.91,
+    4.31
   ],
   "meanCpuPct": [
-    10.52,
-    20.51
+    10.38,
+    19.57
   ],
   "peakCpuPct": [
-    12.83,
-    31.66
+    13.58,
+    30.38
   ],
-  "files": {
-    "cpu.csv": "047091f93b927c0f47e330b85afa2ec11b444e8c4e75f421659703c54075f3af",
-    "replays.csv": "54176d284e9e193b116b5cd543d02c7e2c5de510162ae93bfec5adb19425174b",
-    "fields.csv": "e7ee5458a5813e3ac9aeb7329e0b1f548d93a345c5ce82047f5aa1803da72c96",
-    "hashes.json": "31388e74bc4166847c0c93719913f1f32417584d1a61ec0b3a19db3d184cc4a4",
-    "demo3.json": "918255344cbe68263ad75cbb9ac84fcf7582fbdb6955ec7518072b1eb1c6eab1"
-  },
   "fullDemo": {
     "demo": "DEMO3",
-    "framesPerSecond": 21.944140466512085,
-    "driver": "ec69d946dbde2fc58496fb0640fc4febd7a913b51c17b2dc56149a3008a461af",
+    "framesPerSecond": 21.934142781523512,
+    "driver": "1aec111b780e6ce0c1797ef312f0733ddf6b595b33573e1dbcff2350bc014820",
     "image": "d7ceeb74cc8024b53ba2e4aefb64df43436a7e07cc2fb601ef46eb031f70648d",
     "core": "c96811c192723846dadaadde8ac89ca558a83110df3b6d09a8966dca5e4f4cc6",
     "iwad": "1d7d43be501e67d927e415e0b8f3e29c3bf33075e859721816f652a526cac771",
     "engine": "jit",
     "pass": 0,
-    "setupSeconds": 8.7300444,
-    "seconds": 97.2469167,
+    "setupSeconds": 6.7807346,
+    "seconds": 97.2912423,
     "instructions": 2222798848,
     "size": 64000,
     "sha256": "51cc6263bbadaecf80f8d95c519c4e88ea46ca036d0a8a4efee10e2e9f229aae",
     "startTic": 0,
     "endTic": 2134,
-    "fallback": 162487995,
-    "compiled": 8269,
-    "preCpuPct": 3.0,
-    "meanCpuPct": 20.28,
-    "peakCpuPct": 57.13
+    "fallback": 162909678,
+    "compiled": 8242,
+    "started": "2026-12-17T01:55:33+02:00",
+    "preCpuPct": 2.29,
+    "meanCpuPct": 16.78,
+    "peakCpuPct": 27.8,
+    "rejectedRuns": 0
   }
 }

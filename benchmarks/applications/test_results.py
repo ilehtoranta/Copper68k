@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 import engine_summary
+import run
 import summarize
 
 DATA = summarize.HERE / "results" / "1.5.36"
@@ -47,23 +48,35 @@ class RecordedResults(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Changed guest"):
             engine_summary.verify_info(info)
 
-    def test_select_quieter_series_even_when_slower(self):
-        first = summarize.read(DATA / "engines.csv", 166)[:8]
-        for row in first:
-            row["meanCpuPct"] = "75.0"
-        retry = [dict(r, meanCpuPct="30.0", seconds="10.0") for r in first]
-        with patch.object(engine_summary, "read", return_value=retry):
-            selected, replacements = engine_summary.select_runs(first, DATA)
-        self.assertEqual(selected, retry)
-        self.assertEqual(len(replacements), 1)
-
-    def test_missing_repeat(self):
-        rows = summarize.read(DATA / "engines.csv", 166)
+    def test_preflight_resets_on_load(self):
+        ticks = [
+            (0, 0),
+            (95, 100),
+            (190, 200),
+            (278, 300),
+            (374, 400),
+            (472, 500),
+            (567, 600),
+        ]
         with (
-            patch.object(engine_summary, "read", return_value=[]),
-            self.assertRaisesRegex(ValueError, "repeat coverage"),
+            patch.object(run, "ticks", side_effect=ticks),
+            patch.object(run.time, "sleep") as sleep,
         ):
-            engine_summary.select_runs(rows, DATA)
+            self.assertEqual(run.wait_idle(), (5.0, ticks[-1]))
+            self.assertEqual(sleep.call_count, 6)
+
+    def test_discard_busy_process(self):
+        ok = {"preCpuPct": 5, "meanCpuPct": 25, "peakCpuPct": 45}
+        attempts = [(["discard"], {**ok, k: v + 0.01}) for k, v in ok.items()]
+        with (
+            patch.object(run, "attempt", side_effect=[*attempts, (["valid"], ok)]),
+            patch("builtins.print"),
+        ):
+            self.assertEqual(run.run([]), (["valid"], dict(ok, rejectedRuns=3)))
+
+    def test_reject_high_load_evidence(self):
+        for k in ("preCpuPct", "meanCpuPct", "peakCpuPct"):
+            self.rejected("cpu.csv", k, "55", "Host load")
 
     def test_published_summary(self):
         actual = summarize.summary(DATA)

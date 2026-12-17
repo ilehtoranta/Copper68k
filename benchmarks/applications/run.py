@@ -11,6 +11,7 @@ import os
 import statistics
 import subprocess
 import time
+from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -106,11 +107,48 @@ def load(a, b):
     return round(100 * (1 - (b[0] - a[0]) / (b[1] - a[1])), 2)
 
 
-def run(cmd):
-    start = ticks()
-    time.sleep(2)
+PREFLIGHT_LIMIT = 5
+MEAN_LIMIT = 25
+PEAK_LIMIT = 45
+
+
+def wait_idle():
+    """Wait for three consecutive two-second windows on a quiet machine."""
+    windows = []
     prev = ticks()
-    idle_load = load(start, prev)
+    while len(windows) < 3:
+        time.sleep(2)
+        cur = ticks()
+        usage = load(prev, cur)
+        if usage <= PREFLIGHT_LIMIT:
+            windows.append(usage)
+        else:
+            windows.clear()
+        prev = cur
+    return max(windows), prev
+
+
+def acceptable(row):
+    return (
+        0 <= float(row["preCpuPct"]) <= PREFLIGHT_LIMIT
+        and 0 <= float(row["meanCpuPct"]) <= MEAN_LIMIT
+        and 0 <= float(row["peakCpuPct"]) <= PEAK_LIMIT
+    )
+
+
+def run(cmd):
+    rejected = 0
+    while True:
+        lines, telemetry = attempt(cmd)
+        if acceptable(telemetry):
+            return lines, {**telemetry, "rejectedRuns": rejected}
+        print("Discarding busy run", telemetry, flush=True)
+        rejected += 1
+
+
+def attempt(cmd):
+    idle_load, prev = wait_idle()
+    started = datetime.now().astimezone().isoformat(timespec="seconds")
     begin = prev
     readings = []
     with subprocess.Popen(
@@ -135,6 +173,7 @@ def run(cmd):
         raise RuntimeError(output[-1500:])
     active = load(begin, ticks())
     return output.splitlines(), {
+        "started": started,
         "preCpuPct": idle_load,
         "meanCpuPct": active,
         "peakCpuPct": max(readings or [active]),

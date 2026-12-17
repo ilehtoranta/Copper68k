@@ -1,17 +1,15 @@
 """Measure additional engines in the private build directory on Windows x64."""
 
 import argparse
-import csv
 import ctypes
 import hashlib
 import json
 import statistics
 import subprocess
 import sys
-import time
 from pathlib import Path
 
-from run import CPU, HERE, INPUTS, OUTPUT, append, digest, load, run, ticks
+from run import CPU, HERE, INPUTS, OUTPUT, append, digest, run
 
 ORIGINAL = "m68040"
 COMPAT = "m68000"
@@ -113,12 +111,6 @@ def measure(target, name, engine, qemu):
             str(count),
             qemu,
         ]
-    # Avoid starting during sustained background builds. Include actual CPU load in the CSV.
-    for _ in range(60 if engine in ("jit", "interpreter") else 10):
-        start = ticks()
-        time.sleep(2)
-        if load(start, ticks()) < (15 if engine in ("jit", "interpreter") else 25):
-            break
     lines, telemetry = run(command)
     if len(lines) != count:
         raise ValueError(lines)
@@ -159,44 +151,17 @@ def measure(target, name, engine, qemu):
     return results
 
 
-def key(row):
-    return row["target"], row["workload"], row["engine"]
-
-
-def retry_busy(root, qemu):
-    # Repeat whole series based only on host telemetry. Keep the original in engines.csv.
-    retry = root / "repeats.csv"
-    if retry.exists():
-        raise FileExistsError(retry)
-    with (root / "engines.csv").open(newline="", encoding="utf-8") as f:
-        busy = [
-            key(r)
-            for r in csv.DictReader(f)
-            if r["pass"] == "0" and float(r["meanCpuPct"]) > 60
-        ]
-    for target, name, engine in busy:
-        print("Repeating", target, name, engine, flush=True)
-        rows = measure(target, name, engine, qemu)
-        print("Mean host CPU", rows[0]["meanCpuPct"], flush=True)
-        append(retry, rows)
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
     parser.add_argument("qemu", type=Path)
-    parser.add_argument(
-        "--group", choices=["all", "copper", "external", "repeat"], default="all"
-    )
+    parser.add_argument("--group", choices=["all", "copper", "external"], default="all")
     args = parser.parse_args()
     if not ctypes.windll.kernel32.SetProcessAffinityMask(
         ctypes.c_void_p(-1), ctypes.c_size_t(0xC00)
     ):
         raise ctypes.WinError()
     args.out.mkdir(exist_ok=True)
-    if args.group == "repeat":
-        retry_busy(args.out, args.qemu.resolve())
-        sys.exit(0)
     if args.group != "copper":
         info = metadata(args.qemu.resolve())
         with (args.out / "engines.json").open("x", encoding="utf-8", newline="\n") as f:
