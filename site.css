@@ -69,7 +69,6 @@ footer { padding-block:24px; border-top:1px solid var(--line); }
   #benchmarks .replay td:nth-child(4)::before { content:"99th percentile"; }
 }
 
-.engines sup { color:var(--copper); line-height:0; }
 .load-note { border-left:3px solid var(--copper); padding-inline-start:1em; }
 .engines small { display:block; font-weight:400; }
 .engines td small { color:var(--muted); font:normal .78rem/1.5 "Segoe UI",sans-serif; }

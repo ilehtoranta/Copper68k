@@ -1,282 +1,230 @@
 {
   "host": "Ryzen 5 5600X, Windows 11 Home x64 build 26300, Balanced, affinity 0xC00, normal priority, DOTNET_PROCESSOR_COUNT=2",
   "release": "Copper68k 1.5.36",
-  "selectedRepeats": [
-    [
-      "m68000",
-      "demo3",
-      "jit"
-    ],
-    [
-      "m68000",
-      "doom",
-      "jit"
-    ],
-    [
-      "m68040",
-      "doom",
-      "musashi"
-    ],
-    [
-      "m68040",
-      "jpeg",
-      "musashi"
-    ],
-    [
-      "m68040",
-      "jpeg",
-      "qemu"
-    ],
-    [
-      "m68040",
-      "jpeg",
-      "unicorn"
-    ],
-    [
-      "m68040",
-      "mixer",
-      "musashi"
-    ],
-    [
-      "m68040",
-      "mixer",
-      "qemu"
-    ],
-    [
-      "m68040",
-      "unpack",
-      "qemu"
-    ],
-    [
-      "m68040",
-      "unpack",
-      "unicorn"
-    ]
-  ],
+  "date": "2026-12-17",
   "protocol": "Times in milliseconds for passes 0 and median of 3-7. DEMO3 is a single fresh process. QEMU includes GDB continue through breakpoint.",
   "files": {
-    "engines.csv": "6003b6aee08dc37a9a7dd9fef11b4177add0ec98d68f3255c9c363b8a27675af",
-    "engines.json": "aab3a8ee670fcf5358894ca32267834fab8c7915b6f1c715deb15d9c727a106f",
-    "cpu.csv": "047091f93b927c0f47e330b85afa2ec11b444e8c4e75f421659703c54075f3af",
-    "demo3.json": "918255344cbe68263ad75cbb9ac84fcf7582fbdb6955ec7518072b1eb1c6eab1",
-    "repeats.csv": "e9a22a5903835d11d8c3f1ade50b9427af3329e4d725e4a9fb64ca323e860929"
+    "engines.csv": "69a41c222358d5f15b3497b27bd5b2d7cf38dabe2e5024a754f6f121862d38c8",
+    "engines.json": "ed9a5fedb349553557bccde9482087923067eca7d8089b304689cdded1298abb",
+    "cpu.csv": "065e7617ae057430259114a409bd4fb3164544984243b5f8cafdf7b4e7dd6aa3",
+    "demo3.json": "c8e8f9dab009995d60d749b0409dfb4eebca9e8cb750e5d48786a6360ba4ac92"
   },
   "results": {
     "m68040": {
       "unpack": {
         "interpreter": {
-          "firstMs": 3254.218,
-          "warmMs": 2851.525,
-          "meanCpuPct": 11.96
+          "firstMs": 3306.371,
+          "warmMs": 2838.825,
+          "meanCpuPct": 13.46
         },
         "jit": {
-          "firstMs": 1889.292,
-          "warmMs": 270.514,
-          "meanCpuPct": 18.08
+          "firstMs": 1811.718,
+          "warmMs": 269.697,
+          "meanCpuPct": 14.36
         },
         "musashi": {
-          "firstMs": 415.524,
-          "warmMs": 329.128,
-          "meanCpuPct": 68.54
+          "firstMs": 245.708,
+          "warmMs": 245.378,
+          "meanCpuPct": 10.16
         },
         "unicorn": {
-          "firstMs": 740.439,
-          "warmMs": 742.142,
-          "meanCpuPct": 61.2
+          "firstMs": 449.035,
+          "warmMs": 448.927,
+          "meanCpuPct": 10.96
         },
         "qemu": {
-          "firstMs": 2488.113,
-          "warmMs": 1631.023,
-          "meanCpuPct": 85.96
+          "firstMs": 1503.124,
+          "warmMs": 919.168,
+          "meanCpuPct": 11.1
         }
       },
       "jpeg": {
         "interpreter": {
-          "firstMs": 1716.993,
-          "warmMs": 923.731,
-          "meanCpuPct": 14.02
+          "firstMs": 1739.262,
+          "warmMs": 946.902,
+          "meanCpuPct": 12.21
         },
         "jit": {
-          "firstMs": 6468.724,
-          "warmMs": 426.822,
-          "meanCpuPct": 20.51
+          "firstMs": 4710.626,
+          "warmMs": 399.206,
+          "meanCpuPct": 17.74
         },
         "musashi": {
-          "firstMs": 135.429,
-          "warmMs": 145.96,
-          "meanCpuPct": 69.95
+          "firstMs": 78.17,
+          "warmMs": 78.291,
+          "meanCpuPct": 9.53
         },
         "unicorn": {
-          "firstMs": 194.176,
-          "warmMs": 157.878,
-          "meanCpuPct": 82.06
+          "firstMs": 83.601,
+          "warmMs": 81.72,
+          "meanCpuPct": 10.47
         },
         "qemu": {
-          "firstMs": 1043.587,
-          "warmMs": 512.607,
-          "meanCpuPct": 74.76
+          "firstMs": 446.247,
+          "warmMs": 265.514,
+          "meanCpuPct": 12.65
         }
       },
       "mixer": {
         "interpreter": {
-          "firstMs": 1529.002,
-          "warmMs": 903.283,
-          "meanCpuPct": 10.52
+          "firstMs": 1544.45,
+          "warmMs": 919.272,
+          "meanCpuPct": 10.38
         },
         "jit": {
-          "firstMs": 3290.745,
-          "warmMs": 152.017,
-          "meanCpuPct": 18.81
+          "firstMs": 2779.278,
+          "warmMs": 191.621,
+          "meanCpuPct": 19.57
         },
         "musashi": {
-          "firstMs": 337.154,
-          "warmMs": 357.674,
-          "meanCpuPct": 99.96
+          "firstMs": 67.788,
+          "warmMs": 67.644,
+          "meanCpuPct": 9.26
         },
         "unicorn": {
           "error": "UC_ERR_EXCEPTION during setup"
         },
         "qemu": {
-          "firstMs": 3528.365,
-          "warmMs": 1453.415,
-          "meanCpuPct": 97.58
+          "firstMs": 737.513,
+          "warmMs": 438.968,
+          "meanCpuPct": 13.94
         }
       },
       "doom": {
         "interpreter": {
-          "firstMs": 3867.479,
-          "warmMs": 3730.314,
-          "meanCpuPct": 12.13
+          "firstMs": 4150.583,
+          "warmMs": 3794.729,
+          "meanCpuPct": 14.59
         },
         "jit": {
-          "firstMs": 9258.336,
-          "warmMs": 1274.503,
-          "meanCpuPct": 19.78
+          "firstMs": 9832.507,
+          "warmMs": 1184.877,
+          "meanCpuPct": 17.96
         },
         "musashi": {
-          "firstMs": 1241.643,
-          "warmMs": 1279.85,
-          "meanCpuPct": 99.99
+          "firstMs": 319.485,
+          "warmMs": 293.174,
+          "meanCpuPct": 14.06
         },
         "unicorn": {
           "error": "UC_ERR_EXCEPTION during setup"
         },
         "qemu": {
-          "firstMs": 730.541,
-          "warmMs": 671.27,
-          "meanCpuPct": 100.0
+          "firstMs": 229.517,
+          "warmMs": 140.347,
+          "meanCpuPct": 14.02
         }
       },
       "demo3": {
         "jit": {
-          "seconds": 97.2469167,
-          "framesPerSecond": 21.944,
-          "meanCpuPct": 20.28
+          "seconds": 97.2912423,
+          "framesPerSecond": 21.934,
+          "meanCpuPct": 16.78
         },
         "musashi": {
-          "seconds": 73.3466105,
-          "framesPerSecond": 29.095,
-          "meanCpuPct": 100.0
+          "seconds": 18.3688963,
+          "framesPerSecond": 116.175,
+          "meanCpuPct": 11.51
         },
         "unicorn": {
           "error": "UC_ERR_EXCEPTION during setup"
         },
         "qemu": {
-          "seconds": 25.423600999987684,
-          "framesPerSecond": 83.938,
-          "meanCpuPct": 81.34
+          "seconds": 12.383084499975666,
+          "framesPerSecond": 172.332,
+          "meanCpuPct": 11.81
         }
       }
     },
     "m68000": {
       "mixer": {
         "interpreter": {
-          "firstMs": 1615.628,
-          "warmMs": 960.922,
-          "meanCpuPct": 34.42
+          "firstMs": 1535.404,
+          "warmMs": 1012.131,
+          "meanCpuPct": 16.17
         },
         "jit": {
-          "firstMs": 2794.763,
-          "warmMs": 599.951,
-          "meanCpuPct": 40.66
+          "firstMs": 2582.329,
+          "warmMs": 201.078,
+          "meanCpuPct": 19.3
         },
         "musashi": {
-          "firstMs": 121.251,
-          "warmMs": 118.999,
-          "meanCpuPct": 68.33
+          "firstMs": 67.765,
+          "warmMs": 67.68,
+          "meanCpuPct": 9.56
         },
         "unicorn": {
-          "firstMs": 251.584,
-          "warmMs": 278.23,
-          "meanCpuPct": 100.0
+          "firstMs": 69.191,
+          "warmMs": 68.514,
+          "meanCpuPct": 10.11
         },
         "qemu": {
-          "firstMs": 2805.75,
-          "warmMs": 1698.536,
-          "meanCpuPct": 100.0
+          "firstMs": 823.543,
+          "warmMs": 492.272,
+          "meanCpuPct": 14.16
         }
       },
       "doom": {
         "interpreter": {
-          "firstMs": 8395.054,
-          "warmMs": 5087.018,
-          "meanCpuPct": 35.6
+          "firstMs": 4728.556,
+          "warmMs": 4587.326,
+          "meanCpuPct": 10.35
         },
         "jit": {
-          "firstMs": 12239.501,
-          "warmMs": 1415.924,
-          "meanCpuPct": 63.14
+          "firstMs": 9645.328,
+          "warmMs": 1058.664,
+          "meanCpuPct": 18.84
         },
         "musashi": {
-          "firstMs": 1342.172,
-          "warmMs": 1819.614,
-          "meanCpuPct": 99.95
+          "firstMs": 377.027,
+          "warmMs": 376.344,
+          "meanCpuPct": 10.02
         },
         "unicorn": {
-          "firstMs": 1460.984,
-          "warmMs": 1342.049,
-          "meanCpuPct": 100.0
+          "firstMs": 292.007,
+          "warmMs": 289.488,
+          "meanCpuPct": 11.42
         },
         "qemu": {
-          "firstMs": 487.99,
-          "warmMs": 427.594,
-          "meanCpuPct": 100.0
+          "firstMs": 160.43,
+          "warmMs": 96.734,
+          "meanCpuPct": 16.65
         }
       },
       "demo3": {
         "jit": {
-          "seconds": 143.4751106,
-          "framesPerSecond": 14.874,
-          "meanCpuPct": 86.57
+          "seconds": 89.7957334,
+          "framesPerSecond": 23.765,
+          "meanCpuPct": 17.44
         },
         "musashi": {
-          "seconds": 78.1077556,
-          "framesPerSecond": 27.321,
-          "meanCpuPct": 100.0
+          "seconds": 24.5834132,
+          "framesPerSecond": 86.806,
+          "meanCpuPct": 12.38
         },
         "unicorn": {
-          "seconds": 61.900881900044624,
-          "framesPerSecond": 34.474,
-          "meanCpuPct": 97.07
+          "seconds": 19.946661599969957,
+          "framesPerSecond": 106.985,
+          "meanCpuPct": 9.99
         },
         "qemu": {
-          "seconds": 29.384648900013417,
-          "framesPerSecond": 72.623,
-          "meanCpuPct": 100.0
+          "seconds": 7.449387900007423,
+          "framesPerSecond": 286.466,
+          "meanCpuPct": 12.43
         }
       }
     }
   },
   "preCpuPct": [
-    13.09,
-    100.0
+    0.91,
+    4.88
   ],
   "meanCpuPct": [
-    34.42,
-    100.0
+    9.26,
+    19.57
   ],
   "peakCpuPct": [
-    62.46,
-    100.0
+    9.26,
+    33.42
   ]
 }
