@@ -1,0 +1,3175 @@
+{
+  "guest": "-m68040",
+  "affinity": "0x44",
+  "dotnetProcessorCount": 2,
+  "sha256": {
+    "candidate/Copper68k.dll": "640c9e44083ff90278c5748c447aa3fe2bae7fbcd49d963f37f2553dd1769ce8",
+    "audit/Copper68k.dll": "18006376ba975d31bf67cff06337e2098eee82ee9db12036fcc3ef388e8a8e45",
+    "output/demo3.bin": "d7ceeb74cc8024b53ba2e4aefb64df43436a7e07cc2fb601ef46eb031f70648d",
+    "output/doom.bin": "1096c3b57f0b0ffe5d7bf0039416eb7115fd6f644769af9c4b658b4ac441869d"
+  },
+  "demo3Splits": {
+    "jitLoad": {
+      "pre": 17.12,
+      "avg": 37.34,
+      "peak": 52.15,
+      "pin": "",
+      "driver": "split",
+      "trace": false
+    },
+    "jit": [
+      {
+        "seconds": 24.6667961,
+        "threadCpu": 21.734375,
+        "gcPause": 0.115453,
+        "FallbackInstructions": 5148617,
+        "TraceHits": 54223520,
+        "V2TraceHandoffExecutions": 48573425,
+        "V2SideExits": 887661,
+        "V2SideExitBeforeGraph": 880359,
+        "AsyncWorkerCompilesFailed": 11,
+        "AsyncRequestsQueued": 3422,
+        "AsyncCompletedInstalled": 3092,
+        "AsyncCompletedDiscardedSuperseded": 85,
+        "V2WorkerExpandedGraphs": 1552,
+        "tic1": {
+          "seconds": 2.1774477,
+          "instructions": 11137024,
+          "fallback": 815306,
+          "compiled": 331
+        },
+        "tic35": {
+          "seconds": 4.0764604,
+          "instructions": 33622016,
+          "fallback": 1329684,
+          "compiled": 633
+        }
+      },
+      {
+        "seconds": 16.6492882,
+        "threadCpu": 15.484375,
+        "gcPause": 0.032188,
+        "FallbackInstructions": 985626,
+        "TraceHits": 54008248,
+        "V2TraceHandoffExecutions": 48400707,
+        "V2SideExits": 876969,
+        "V2SideExitBeforeGraph": 875697,
+        "AsyncWorkerCompilesFailed": 21,
+        "AsyncRequestsQueued": 541,
+        "AsyncCompletedInstalled": 980,
+        "AsyncCompletedDiscardedSuperseded": 18,
+        "V2WorkerExpandedGraphs": 689,
+        "tic1": {
+          "seconds": 0.0758241,
+          "instructions": 11137024,
+          "fallback": 10401,
+          "compiled": 14
+        },
+        "tic35": {
+          "seconds": 0.2544034,
+          "instructions": 33622016,
+          "fallback": 19313,
+          "compiled": 57
+        }
+      },
+      {
+        "seconds": 16.116602,
+        "threadCpu": 15.40625,
+        "gcPause": 0.013182,
+        "FallbackInstructions": 866413,
+        "TraceHits": 53815840,
+        "V2TraceHandoffExecutions": 48199278,
+        "V2SideExits": 876976,
+        "V2SideExitBeforeGraph": 875734,
+        "AsyncWorkerCompilesFailed": 22,
+        "AsyncRequestsQueued": 388,
+        "AsyncCompletedInstalled": 403,
+        "AsyncCompletedDiscardedSuperseded": 14,
+        "V2WorkerExpandedGraphs": 322,
+        "tic1": {
+          "seconds": 0.0694239,
+          "instructions": 11137024,
+          "fallback": 7398,
+          "compiled": 29
+        },
+        "tic35": {
+          "seconds": 0.2038708,
+          "instructions": 33622016,
+          "fallback": 14673,
+          "compiled": 61
+        }
+      }
+    ],
+    "qemu": [
+      {
+        "engine": "qemu",
+        "pass": 0,
+        "seconds": 14.119338999851607,
+        "size": 64000,
+        "startTic": 0,
+        "endTic": 2134,
+        "sha256": "51cc6263bbadaecf80f8d95c519c4e88ea46ca036d0a8a4efee10e2e9f229aae",
+        "processCpuSeconds": 14.609375,
+        "tic1": 0.056458899984136224,
+        "tic35": 0.14997589983977377
+      },
+      {
+        "engine": "qemu",
+        "pass": 1,
+        "seconds": 12.884388300182763,
+        "size": 64000,
+        "startTic": 0,
+        "endTic": 2134,
+        "sha256": "51cc6263bbadaecf80f8d95c519c4e88ea46ca036d0a8a4efee10e2e9f229aae",
+        "processCpuSeconds": 12.828125,
+        "tic1": 0.03518350003287196,
+        "tic35": 0.12910910014761612
+      },
+      {
+        "engine": "qemu",
+        "pass": 2,
+        "seconds": 13.949405600258615,
+        "size": 64000,
+        "startTic": 0,
+        "endTic": 2134,
+        "sha256": "51cc6263bbadaecf80f8d95c519c4e88ea46ca036d0a8a4efee10e2e9f229aae",
+        "processCpuSeconds": 13.703125,
+        "tic1": 0.036983199999667704,
+        "tic35": 0.12067030026810244
+      }
+    ]
+  },
+  "demo3Stacks": [
+    {
+      "load": {
+        "pre": 1.82,
+        "avg": 20.22,
+        "peak": 36.64,
+        "pin": "",
+        "driver": "profile",
+        "trace": true
+      },
+      "passes": [
+        {
+          "seconds": 20.9774875,
+          "threadCpu": 19.515625,
+          "gcPause": 0.089507,
+          "FallbackInstructions": 4930038,
+          "TraceHits": 54073459,
+          "V2TraceHandoffExecutions": 48401340,
+          "V2SideExits": 887518,
+          "V2SideExitBeforeGraph": 880661,
+          "AsyncWorkerCompilesFailed": 13,
+          "AsyncRequestsQueued": 3409,
+          "AsyncCompletedInstalled": 3218,
+          "AsyncCompletedDiscardedSuperseded": 85,
+          "V2WorkerExpandedGraphs": 1664,
+          "spans": 1253,
+          "mainThreadPct": {
+            "generated": 58.14,
+            "fallbackInterpreter": 15.06,
+            "otherBatch": 14.67,
+            "rest": 7.05,
+            "fallbackObserve": 2.19,
+            "fallbackOther": 2.04,
+            "sideExit": 0.85
+          },
+          "fallbackPct": 19.29,
+          "fallbackByElapsedQuarterPct": [
+            53.9,
+            16.1,
+            4.3,
+            3.0
+          ],
+          "workerPrepareDelegatePct": 85.0,
+          "traceRootPct": {
+            "R_DrawColumn": 11.58,
+            "R_DrawSpan": 5.62,
+            "R_RenderSegLoop": 5.53,
+            "__divdf3": 4.2,
+            "R_MakeSpans": 3.15,
+            "__muldf3": 3.02,
+            "R_DrawMaskedColumn": 1.7,
+            "R_DrawPlanes": 1.47,
+            "V_DrawPatch": 1.39,
+            "__floatsidf": 1.19,
+            "R_StoreWallRange": 1.16,
+            "__cmpdf2_internal": 1.1
+          },
+          "topLeaves": {
+            "ExecuteV2BusAccessTraceBatchChain": 10.39,
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 6.16,
+            "Until": 4.6,
+            "M68kV2BusAccessTrace_Tier3_02FED0": 3.21,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 2.88,
+            "ExecuteMovem": 2.59,
+            "M68kV2BusAccessTrace_Tier1_00FF7E": 2.31,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 2.29
+          },
+          "first100MiInstructions": {
+            "seconds": 6.330444,
+            "fallback": 2216769
+          }
+        },
+        {
+          "seconds": 12.7480489,
+          "threadCpu": 12.5,
+          "gcPause": 0.01865,
+          "FallbackInstructions": 962765,
+          "TraceHits": 53825433,
+          "V2TraceHandoffExecutions": 48215635,
+          "V2SideExits": 876991,
+          "V2SideExitBeforeGraph": 875723,
+          "AsyncWorkerCompilesFailed": 21,
+          "AsyncRequestsQueued": 558,
+          "AsyncCompletedInstalled": 871,
+          "AsyncCompletedDiscardedSuperseded": 19,
+          "V2WorkerExpandedGraphs": 565,
+          "spans": 4381,
+          "mainThreadPct": {
+            "generated": 75.77,
+            "otherBatch": 15.61,
+            "rest": 4.76,
+            "fallbackInterpreter": 1.85,
+            "sideExit": 1.12,
+            "fallbackObserve": 0.75,
+            "fallbackOther": 0.15
+          },
+          "fallbackPct": 2.74,
+          "fallbackByElapsedQuarterPct": [
+            3.3,
+            2.6,
+            3.2,
+            1.9
+          ],
+          "workerPrepareDelegatePct": 76.7,
+          "traceRootPct": {
+            "R_DrawColumn": 17.31,
+            "R_DrawSpan": 7.32,
+            "R_RenderSegLoop": 5.48,
+            "__divdf3": 4.95,
+            "__muldf3": 4.62,
+            "R_MakeSpans": 3.18,
+            "R_DrawPlanes": 1.89,
+            "V_DrawPatch": 1.77,
+            "__floatsidf": 1.62,
+            "R_StoreWallRange": 1.51,
+            "R_DrawMaskedColumn": 1.44,
+            "R_GetColumn": 1.42
+          },
+          "topLeaves": {
+            "ExecuteV2BusAccessTraceBatchChain": 12.05,
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 11.67,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 3.79,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 3.69,
+            "Until": 3.59,
+            "ExecuteMovem": 3.58,
+            "M68kV2BusAccessTrace_Tier3_02FED0": 3.24,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 3.06
+          },
+          "first100MiInstructions": {
+            "seconds": 0.620863,
+            "fallback": 55675
+          }
+        },
+        {
+          "seconds": 12.6368492,
+          "threadCpu": 12.375,
+          "gcPause": 0.015648,
+          "FallbackInstructions": 862424,
+          "TraceHits": 53629350,
+          "V2TraceHandoffExecutions": 48010598,
+          "V2SideExits": 876979,
+          "V2SideExitBeforeGraph": 875734,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncRequestsQueued": 377,
+          "AsyncCompletedInstalled": 388,
+          "AsyncCompletedDiscardedSuperseded": 14,
+          "V2WorkerExpandedGraphs": 310,
+          "spans": 5167,
+          "mainThreadPct": {
+            "generated": 78.08,
+            "otherBatch": 14.26,
+            "rest": 4.43,
+            "fallbackInterpreter": 2.02,
+            "sideExit": 0.59,
+            "fallbackObserve": 0.51,
+            "fallbackOther": 0.11
+          },
+          "fallbackPct": 2.64,
+          "fallbackByElapsedQuarterPct": [
+            3.3,
+            2.1,
+            2.7,
+            2.5
+          ],
+          "workerPrepareDelegatePct": 94.0,
+          "traceRootPct": {
+            "R_DrawColumn": 17.44,
+            "R_DrawSpan": 7.31,
+            "R_RenderSegLoop": 6.62,
+            "__divdf3": 6.13,
+            "__muldf3": 4.85,
+            "R_MakeSpans": 4.25,
+            "R_StoreWallRange": 2.05,
+            "V_DrawPatch": 1.71,
+            "R_MapPlane": 1.56,
+            "R_DrawPlanes": 1.42,
+            "__floatsidf": 1.39,
+            "R_DrawMaskedColumn": 1.38
+          },
+          "topLeaves": {
+            "ExecuteV2BusAccessTraceBatchChain": 11.33,
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 11.11,
+            "M68kV2BusAccessTrace_Tier3_02FED0": 3.97,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 3.89,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 3.78,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 3.33,
+            "ExecuteMovem": 3.33,
+            "Until": 3.15
+          },
+          "first100MiInstructions": {
+            "seconds": 0.612977,
+            "fallback": 43815
+          }
+        }
+      ]
+    },
+    {
+      "load": {
+        "pre": 51.95,
+        "avg": 53.19,
+        "peak": 100.0,
+        "pin": "",
+        "driver": "profile",
+        "trace": true
+      },
+      "passes": [
+        {
+          "seconds": 26.1615205,
+          "threadCpu": 22.609375,
+          "gcPause": 0.144598,
+          "FallbackInstructions": 5729078,
+          "TraceHits": 53933384,
+          "V2TraceHandoffExecutions": 48304897,
+          "V2SideExits": 894766,
+          "V2SideExitBeforeGraph": 883860,
+          "AsyncWorkerCompilesFailed": 11,
+          "AsyncRequestsQueued": 3457,
+          "AsyncCompletedInstalled": 3118,
+          "AsyncCompletedDiscardedSuperseded": 86,
+          "V2WorkerExpandedGraphs": 1653,
+          "spans": 1441,
+          "mainThreadPct": {
+            "generated": 59.27,
+            "otherBatch": 16.57,
+            "fallbackInterpreter": 12.3,
+            "rest": 6.67,
+            "fallbackObserve": 2.44,
+            "fallbackOther": 1.88,
+            "sideExit": 0.86
+          },
+          "fallbackPct": 16.63,
+          "fallbackByElapsedQuarterPct": [
+            46.0,
+            9.0,
+            6.3,
+            5.1
+          ],
+          "workerPrepareDelegatePct": 87.9,
+          "traceRootPct": {
+            "R_DrawColumn": 11.59,
+            "R_RenderSegLoop": 5.08,
+            "__divdf3": 4.65,
+            "R_DrawSpan": 4.42,
+            "__muldf3": 3.8,
+            "R_MakeSpans": 2.71,
+            "__cmpdf2_internal": 1.44,
+            "R_GetColumn": 1.43,
+            "R_DrawPlanes": 1.36,
+            "R_StoreWallRange": 1.3,
+            "V_DrawPatch": 1.27,
+            "R_DrawMaskedColumn": 1.13
+          },
+          "topLeaves": {
+            "ExecuteV2BusAccessTraceBatchChain": 11.42,
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 7.44,
+            "Until": 5.0,
+            "BulkMoveWithWriteBarrier": 2.96,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 2.75,
+            "M68kV2BusAccessTrace_Tier3_02FED0": 2.51,
+            "ExecuteMovem": 2.44,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 2.28
+          },
+          "first100MiInstructions": {
+            "seconds": 6.284348,
+            "fallback": 2487567
+          }
+        },
+        {
+          "seconds": 24.3767407,
+          "threadCpu": 20.25,
+          "gcPause": 0.052668,
+          "FallbackInstructions": 980089,
+          "TraceHits": 53751599,
+          "V2TraceHandoffExecutions": 48182031,
+          "V2SideExits": 876987,
+          "V2SideExitBeforeGraph": 875720,
+          "AsyncWorkerCompilesFailed": 21,
+          "AsyncRequestsQueued": 521,
+          "AsyncCompletedInstalled": 968,
+          "AsyncCompletedDiscardedSuperseded": 19,
+          "V2WorkerExpandedGraphs": 684,
+          "spans": 5726,
+          "mainThreadPct": {
+            "generated": 74.5,
+            "otherBatch": 15.49,
+            "rest": 4.64,
+            "fallbackInterpreter": 3.75,
+            "sideExit": 0.91,
+            "fallbackObserve": 0.6,
+            "fallbackOther": 0.12
+          },
+          "fallbackPct": 4.47,
+          "fallbackByElapsedQuarterPct": [
+            4.5,
+            3.8,
+            3.0,
+            6.6
+          ],
+          "workerPrepareDelegatePct": 91.7,
+          "traceRootPct": {
+            "R_DrawColumn": 14.7,
+            "R_RenderSegLoop": 7.55,
+            "R_DrawSpan": 5.22,
+            "__divdf3": 4.59,
+            "R_MakeSpans": 4.14,
+            "__muldf3": 3.82,
+            "R_StoreWallRange": 3.17,
+            "R_DrawPlanes": 1.93,
+            "V_DrawPatch": 1.52,
+            "R_DrawSprite": 1.35,
+            "FixedDiv.part.0": 1.31,
+            "R_MapPlane": 1.28
+          },
+          "topLeaves": {
+            "ExecuteV2BusAccessTraceBatchChain": 12.35,
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 9.5,
+            "Until": 4.39,
+            "ExecuteMovem": 3.68,
+            "M68kV2BusAccessTrace_Tier3_02FED0": 2.75,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 2.67,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 2.62,
+            "M68kV2BusAccessTrace_Tier3_010FE2": 2.57
+          },
+          "first100MiInstructions": {
+            "seconds": 0.771722,
+            "fallback": 60050
+          }
+        },
+        {
+          "seconds": 14.0896195,
+          "threadCpu": 13.84375,
+          "gcPause": 0.007564,
+          "FallbackInstructions": 860242,
+          "TraceHits": 53570498,
+          "V2TraceHandoffExecutions": 47992249,
+          "V2SideExits": 876976,
+          "V2SideExitBeforeGraph": 875734,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncRequestsQueued": 392,
+          "AsyncCompletedInstalled": 410,
+          "AsyncCompletedDiscardedSuperseded": 13,
+          "V2WorkerExpandedGraphs": 318,
+          "spans": 5524,
+          "mainThreadPct": {
+            "generated": 77.06,
+            "otherBatch": 14.25,
+            "rest": 5.11,
+            "fallbackInterpreter": 1.94,
+            "sideExit": 0.81,
+            "fallbackObserve": 0.59,
+            "fallbackOther": 0.24
+          },
+          "fallbackPct": 2.77,
+          "fallbackByElapsedQuarterPct": [
+            2.6,
+            3.2,
+            2.5,
+            2.8
+          ],
+          "workerPrepareDelegatePct": 97.8,
+          "traceRootPct": {
+            "R_DrawColumn": 16.04,
+            "R_DrawSpan": 7.5,
+            "R_RenderSegLoop": 6.07,
+            "__divdf3": 5.07,
+            "__muldf3": 4.7,
+            "R_MakeSpans": 4.12,
+            "R_GetColumn": 2.06,
+            "R_DrawPlanes": 1.89,
+            "V_DrawPatch": 1.69,
+            "R_StoreWallRange": 1.57,
+            "__cmpdf2_internal": 1.52,
+            "R_MapPlane": 1.48
+          },
+          "topLeaves": {
+            "ExecuteV2BusAccessTraceBatchChain": 11.34,
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 10.12,
+            "Until": 4.87,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 3.79,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 3.61,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 3.42,
+            "ExecuteMovem": 3.35,
+            "M68kV2BusAccessTrace_Tier3_02FED0": 3.23
+          },
+          "first100MiInstructions": {
+            "seconds": 0.61395,
+            "fallback": 44335
+          }
+        }
+      ]
+    },
+    {
+      "load": {
+        "pre": 22.79,
+        "avg": 32.97,
+        "peak": 85.7,
+        "pin": "",
+        "driver": "profile",
+        "trace": true
+      },
+      "passes": [
+        {
+          "seconds": 23.4492629,
+          "threadCpu": 20.03125,
+          "gcPause": 0.105882,
+          "FallbackInstructions": 9463401,
+          "TraceHits": 51699543,
+          "V2TraceHandoffExecutions": 46574290,
+          "V2SideExits": 930111,
+          "V2SideExitBeforeGraph": 897199,
+          "AsyncWorkerCompilesFailed": 7,
+          "AsyncRequestsQueued": 3566,
+          "AsyncCompletedInstalled": 2716,
+          "AsyncCompletedDiscardedSuperseded": 80,
+          "V2WorkerExpandedGraphs": 1422,
+          "spans": 736,
+          "mainThreadPct": {
+            "generated": 52.85,
+            "fallbackInterpreter": 17.43,
+            "otherBatch": 15.45,
+            "rest": 6.99,
+            "fallbackObserve": 4.81,
+            "fallbackOther": 2.37,
+            "sideExit": 0.11
+          },
+          "fallbackPct": 24.61,
+          "fallbackByElapsedQuarterPct": [
+            66.5,
+            17.0,
+            9.0,
+            6.1
+          ],
+          "workerPrepareDelegatePct": 97.4,
+          "traceRootPct": {
+            "R_DrawColumn": 9.9,
+            "R_DrawSpan": 4.98,
+            "R_RenderSegLoop": 4.62,
+            "__divdf3": 4.02,
+            "__muldf3": 3.37,
+            "R_MakeSpans": 2.3,
+            "R_StoreWallRange": 1.69,
+            "R_DrawPlanes": 1.3,
+            "V_DrawPatch": 1.11,
+            "R_GetColumn": 1.07,
+            "R_DrawMaskedColumn": 0.92,
+            "FixedDiv.part.0": 0.9
+          },
+          "topLeaves": {
+            "ExecuteV2BusAccessTraceBatchChain": 8.96,
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 6.59,
+            "Until": 5.1,
+            "MemmoveNative": 4.67,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 3.24,
+            "BulkMoveWithWriteBarrier": 2.67,
+            "FindValue": 2.56,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 2.33
+          },
+          "first100MiInstructions": {
+            "seconds": 7.504878,
+            "fallback": 3560349
+          }
+        },
+        {
+          "seconds": 13.2470468,
+          "threadCpu": 12.703125,
+          "gcPause": 0.042836,
+          "FallbackInstructions": 1065314,
+          "TraceHits": 51821539,
+          "V2TraceHandoffExecutions": 46782055,
+          "V2SideExits": 877171,
+          "V2SideExitBeforeGraph": 875586,
+          "AsyncWorkerCompilesFailed": 19,
+          "AsyncRequestsQueued": 549,
+          "AsyncCompletedInstalled": 1338,
+          "AsyncCompletedDiscardedSuperseded": 20,
+          "V2WorkerExpandedGraphs": 1082,
+          "spans": 2816,
+          "mainThreadPct": {
+            "generated": 77.12,
+            "otherBatch": 13.66,
+            "rest": 5.44,
+            "fallbackInterpreter": 1.74,
+            "sideExit": 1.33,
+            "fallbackObserve": 0.62,
+            "fallbackOther": 0.09
+          },
+          "fallbackPct": 2.45,
+          "fallbackByElapsedQuarterPct": [
+            1.6,
+            2.5,
+            2.2,
+            3.5
+          ],
+          "workerPrepareDelegatePct": 96.8,
+          "traceRootPct": {
+            "R_DrawColumn": 17.12,
+            "R_RenderSegLoop": 7.67,
+            "R_DrawSpan": 6.52,
+            "__divdf3": 5.7,
+            "R_MakeSpans": 4.74,
+            "__muldf3": 4.49,
+            "R_DrawMaskedColumn": 1.89,
+            "__floatsidf": 1.78,
+            "__cmpdf2_internal": 1.61,
+            "P_CrossSubsector": 1.32,
+            "R_DrawVisSprite": 1.31,
+            "__fixdfsi": 1.29
+          },
+          "topLeaves": {
+            "ExecuteV2BusAccessTraceBatchChain": 11.65,
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 11.46,
+            "ExecuteMovem": 3.97,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 3.64,
+            "Until": 3.55,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 3.37,
+            "M68kV2BusAccessTrace_Tier1_00FF7E": 3.15,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 3.06
+          },
+          "first100MiInstructions": {
+            "seconds": 0.699799,
+            "fallback": 90037
+          }
+        },
+        {
+          "seconds": 12.804734,
+          "threadCpu": 12.421875,
+          "gcPause": 0.015156,
+          "FallbackInstructions": 847032,
+          "TraceHits": 51766876,
+          "V2TraceHandoffExecutions": 46713587,
+          "V2SideExits": 876979,
+          "V2SideExitBeforeGraph": 875734,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncRequestsQueued": 383,
+          "AsyncCompletedInstalled": 429,
+          "AsyncCompletedDiscardedSuperseded": 12,
+          "V2WorkerExpandedGraphs": 305,
+          "spans": 5089,
+          "mainThreadPct": {
+            "generated": 78.63,
+            "otherBatch": 13.55,
+            "rest": 4.54,
+            "fallbackInterpreter": 1.74,
+            "sideExit": 0.85,
+            "fallbackObserve": 0.59,
+            "fallbackOther": 0.1
+          },
+          "fallbackPct": 2.43,
+          "fallbackByElapsedQuarterPct": [
+            2.5,
+            3.1,
+            2.4,
+            1.7
+          ],
+          "workerPrepareDelegatePct": 95.5,
+          "traceRootPct": {
+            "R_DrawColumn": 16.01,
+            "R_DrawSpan": 7.48,
+            "R_RenderSegLoop": 6.64,
+            "R_MakeSpans": 5.42,
+            "__divdf3": 5.34,
+            "__muldf3": 4.96,
+            "R_GetColumn": 1.7,
+            "V_DrawPatch": 1.64,
+            "R_MapPlane": 1.57,
+            "__cmpdf2_internal": 1.54,
+            "R_DrawMaskedColumn": 1.52,
+            "R_DrawPlanes": 1.36
+          },
+          "topLeaves": {
+            "ExecuteV2BusAccessTraceBatchChain": 10.8,
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 10.67,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 3.74,
+            "M68kV2BusAccessTrace_Tier3_02FED0": 3.63,
+            "ExecuteMovem": 3.5,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 3.46,
+            "Until": 3.45,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 3.41
+          },
+          "first100MiInstructions": {
+            "seconds": 0.696127,
+            "fallback": 43820
+          }
+        }
+      ]
+    },
+    {
+      "load": {
+        "pre": 4.73,
+        "avg": 49.64,
+        "peak": 100.0,
+        "pin": "",
+        "driver": "profile",
+        "trace": true
+      },
+      "passes": [
+        {
+          "seconds": 21.204019,
+          "threadCpu": 19.5,
+          "gcPause": 0.121779,
+          "FallbackInstructions": 5909995,
+          "TraceHits": 53968269,
+          "V2TraceHandoffExecutions": 48334665,
+          "V2SideExits": 891765,
+          "V2SideExitBeforeGraph": 882392,
+          "AsyncWorkerCompilesFailed": 8,
+          "AsyncRequestsQueued": 3433,
+          "AsyncCompletedInstalled": 2964,
+          "AsyncCompletedDiscardedSuperseded": 81,
+          "V2WorkerExpandedGraphs": 1484,
+          "spans": 716,
+          "mainThreadPct": {
+            "generated": 56.89,
+            "otherBatch": 16.15,
+            "fallbackInterpreter": 13.58,
+            "rest": 7.97,
+            "fallbackObserve": 3.39,
+            "fallbackOther": 1.81,
+            "sideExit": 0.21
+          },
+          "fallbackPct": 18.78,
+          "fallbackByElapsedQuarterPct": [
+            52.7,
+            11.4,
+            6.7,
+            4.3
+          ],
+          "workerPrepareDelegatePct": 94.8,
+          "traceRootPct": {
+            "R_DrawColumn": 10.86,
+            "R_DrawSpan": 6.05,
+            "__muldf3": 4.26,
+            "R_RenderSegLoop": 3.98,
+            "__divdf3": 2.88,
+            "R_DrawPlanes": 2.39,
+            "R_DrawMaskedColumn": 1.76,
+            "R_MakeSpans": 1.74,
+            "R_StoreWallRange": 1.32,
+            "R_MapPlane": 1.27,
+            "V_DrawPatch": 1.25,
+            "__floatsidf": 1.21
+          },
+          "topLeaves": {
+            "ExecuteV2BusAccessTraceBatchChain": 11.09,
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 7.7,
+            "Until": 5.18,
+            "MemmoveNative": 3.0,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 2.93,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 2.85,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 2.79,
+            "ExecuteMovem": 2.69
+          },
+          "first100MiInstructions": {
+            "seconds": 4.890036,
+            "fallback": 2333422
+          }
+        },
+        {
+          "seconds": 21.3975631,
+          "threadCpu": 17.671875,
+          "gcPause": 0.039736,
+          "FallbackInstructions": 1007713,
+          "TraceHits": 53787786,
+          "V2TraceHandoffExecutions": 48212142,
+          "V2SideExits": 876923,
+          "V2SideExitBeforeGraph": 875642,
+          "AsyncWorkerCompilesFailed": 20,
+          "AsyncRequestsQueued": 565,
+          "AsyncCompletedInstalled": 1165,
+          "AsyncCompletedDiscardedSuperseded": 20,
+          "V2WorkerExpandedGraphs": 858,
+          "spans": 3062,
+          "mainThreadPct": {
+            "generated": 76.3,
+            "otherBatch": 13.75,
+            "rest": 5.13,
+            "fallbackInterpreter": 2.6,
+            "fallbackObserve": 0.91,
+            "sideExit": 0.74,
+            "fallbackOther": 0.57
+          },
+          "fallbackPct": 4.08,
+          "fallbackByElapsedQuarterPct": [
+            7.9,
+            2.0,
+            3.9,
+            2.4
+          ],
+          "workerPrepareDelegatePct": 89.4,
+          "traceRootPct": {
+            "R_DrawColumn": 13.55,
+            "R_DrawSpan": 7.84,
+            "__divdf3": 5.56,
+            "R_RenderSegLoop": 5.1,
+            "__muldf3": 4.78,
+            "R_MakeSpans": 4.17,
+            "R_StoreWallRange": 2.62,
+            "R_DrawPlanes": 1.72,
+            "R_GetColumn": 1.6,
+            "R_DrawVisSprite": 1.6,
+            "__cmpdf2_internal": 1.48,
+            "__floatsidf": 1.28
+          },
+          "topLeaves": {
+            "ExecuteV2BusAccessTraceBatchChain": 10.65,
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 9.99,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 3.6,
+            "Until": 3.57,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 3.55,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 3.47,
+            "M68kV2BusAccessTrace_Tier3_010FE2": 2.93,
+            "M68kV2BusAccessTrace_Tier3_02FED0": 2.82
+          },
+          "first100MiInstructions": {
+            "seconds": 1.461539,
+            "fallback": 62262
+          }
+        },
+        {
+          "seconds": 13.7223821,
+          "threadCpu": 13.34375,
+          "gcPause": 0.00713,
+          "FallbackInstructions": 857546,
+          "TraceHits": 53609884,
+          "V2TraceHandoffExecutions": 48024957,
+          "V2SideExits": 876975,
+          "V2SideExitBeforeGraph": 875734,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncRequestsQueued": 373,
+          "AsyncCompletedInstalled": 387,
+          "AsyncCompletedDiscardedSuperseded": 14,
+          "V2WorkerExpandedGraphs": 308,
+          "spans": 5571,
+          "mainThreadPct": {
+            "generated": 77.19,
+            "otherBatch": 15.75,
+            "rest": 3.76,
+            "fallbackInterpreter": 1.61,
+            "sideExit": 1.0,
+            "fallbackObserve": 0.54,
+            "fallbackOther": 0.14
+          },
+          "fallbackPct": 2.3,
+          "fallbackByElapsedQuarterPct": [
+            2.5,
+            2.6,
+            2.0,
+            2.1
+          ],
+          "workerPrepareDelegatePct": 100.0,
+          "traceRootPct": {
+            "R_DrawColumn": 17.02,
+            "R_DrawSpan": 6.56,
+            "R_RenderSegLoop": 6.54,
+            "__divdf3": 6.12,
+            "__muldf3": 4.45,
+            "R_MakeSpans": 4.14,
+            "R_DrawPlanes": 1.77,
+            "__floatsidf": 1.51,
+            "R_DrawMaskedColumn": 1.43,
+            "__cmpdf2_internal": 1.43,
+            "R_StoreWallRange": 1.39,
+            "R_GetColumn": 1.31
+          },
+          "topLeaves": {
+            "ExecuteV2BusAccessTraceBatchChain": 12.09,
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 11.41,
+            "M68kV2BusAccessTrace_Tier3_02FED0": 4.0,
+            "ExecuteMovem": 3.75,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 3.38,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 3.33,
+            "FlushM68040DirectRamWrite": 3.01,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 2.88
+          },
+          "first100MiInstructions": {
+            "seconds": 0.620195,
+            "fallback": 43705
+          }
+        }
+      ]
+    }
+  ],
+  "demo3Worker": [
+    {
+      "load": {
+        "pre": 2.61,
+        "avg": 32.2,
+        "peak": 56.84,
+        "pin": "",
+        "driver": "audit",
+        "trace": false
+      },
+      "queued": 3417,
+      "begun": 3005,
+      "peakDepth": 1005,
+      "installed": 2913,
+      "summary": {
+        "compiled": 2995,
+        "installed": 2912,
+        "planMs": 95.28,
+        "emitMs": 416.82,
+        "prepareMs": 19612.5,
+        "workerNativeJitMs": 19600.42,
+        "compileMs": 20127.68,
+        "instructions": 61949,
+        "queueMs": [
+          1262.875,
+          9810.676,
+          19995.344
+        ],
+        "serviceMs": [
+          4.407,
+          16.371,
+          29.722
+        ],
+        "installDelayMs": [
+          0.014,
+          0.038,
+          9.988
+        ],
+        "zeroHits": 644,
+        "hits": 46546722
+      },
+      "allPasses": [
+        {
+          "seconds": 20.1428786,
+          "threadCpu": 18.875,
+          "gcPause": 0.098866,
+          "FallbackInstructions": 6089733,
+          "TraceHits": 53915249,
+          "V2TraceHandoffExecutions": 48297298,
+          "V2SideExits": 894391,
+          "V2SideExitBeforeGraph": 882960,
+          "AsyncWorkerCompilesFailed": 9,
+          "AsyncRequestsQueued": 3417,
+          "AsyncCompletedInstalled": 2913,
+          "AsyncCompletedDiscardedSuperseded": 83,
+          "V2WorkerExpandedGraphs": 1504,
+          "compileMs": 20127.677,
+          "successful": 2995,
+          "sameRootInEarlierTimedPass": 0,
+          "fallbackGroups": {
+            "other": 5471864,
+            "mulLong": 313085,
+            "index3PCs": 210081,
+            "bftst": 94703
+          }
+        },
+        {
+          "seconds": 16.0121109,
+          "threadCpu": 14.921875,
+          "gcPause": 0.035602,
+          "FallbackInstructions": 1024950,
+          "TraceHits": 53757923,
+          "V2TraceHandoffExecutions": 48197837,
+          "V2SideExits": 876881,
+          "V2SideExitBeforeGraph": 875622,
+          "AsyncWorkerCompilesFailed": 20,
+          "AsyncRequestsQueued": 591,
+          "AsyncCompletedInstalled": 1233,
+          "AsyncCompletedDiscardedSuperseded": 18,
+          "V2WorkerExpandedGraphs": 892,
+          "compileMs": 9066.478,
+          "successful": 1250,
+          "sameRootInEarlierTimedPass": 31,
+          "fallbackGroups": {
+            "other": 455734,
+            "mulLong": 264432,
+            "index3PCs": 210081,
+            "bftst": 94703
+          }
+        },
+        {
+          "seconds": 15.6812694,
+          "threadCpu": 14.734375,
+          "gcPause": 0.015507,
+          "FallbackInstructions": 855814,
+          "TraceHits": 53581517,
+          "V2TraceHandoffExecutions": 48012462,
+          "V2SideExits": 876980,
+          "V2SideExitBeforeGraph": 875734,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncRequestsQueued": 379,
+          "AsyncCompletedInstalled": 397,
+          "AsyncCompletedDiscardedSuperseded": 13,
+          "V2WorkerExpandedGraphs": 316,
+          "compileMs": 3523.736,
+          "successful": 409,
+          "sameRootInEarlierTimedPass": 21,
+          "fallbackGroups": {
+            "other": 291333,
+            "mulLong": 259697,
+            "index3PCs": 210081,
+            "bftst": 94703
+          }
+        }
+      ],
+      "queuedDuringPassWithoutStartByEnd": 522,
+      "reason": {
+        "GraphHole": {
+          "compiled": 1,
+          "installed": 1,
+          "compileMs": 6.84,
+          "hits": 482
+        },
+        "Handoff": {
+          "compiled": 1407,
+          "installed": 1406,
+          "compileMs": 5950.7,
+          "hits": 15757346
+        },
+        "HotRoot": {
+          "compiled": 1454,
+          "installed": 1454,
+          "compileMs": 12324.26,
+          "hits": 21831563
+        },
+        "Promotion": {
+          "compiled": 133,
+          "installed": 51,
+          "compileMs": 1845.88,
+          "hits": 8957331
+        }
+      },
+      "length": {
+        "1-8": {
+          "compiled": 1138,
+          "installed": 1137,
+          "compileMs": 1992.22,
+          "hits": 10016363
+        },
+        "17-32": {
+          "compiled": 756,
+          "installed": 722,
+          "compileMs": 6150.48,
+          "hits": 14800326
+        },
+        "33-64": {
+          "compiled": 560,
+          "installed": 524,
+          "compileMs": 9329.97,
+          "hits": 10457591
+        },
+        "65+": {
+          "compiled": 14,
+          "installed": 13,
+          "compileMs": 450.74,
+          "hits": 3832966
+        },
+        "9-16": {
+          "compiled": 527,
+          "installed": 516,
+          "compileMs": 2204.27,
+          "hits": 7439476
+        }
+      },
+      "usage": {
+        "1-10": {
+          "compiled": 302,
+          "installed": 302,
+          "compileMs": 1736.73,
+          "hits": 1326
+        },
+        "101-1000": {
+          "compiled": 512,
+          "installed": 512,
+          "compileMs": 3970.86,
+          "hits": 191279
+        },
+        "11-100": {
+          "compiled": 642,
+          "installed": 642,
+          "compileMs": 4126.9,
+          "hits": 26267
+        },
+        "notInstalledDuringPass": {
+          "compiled": 83,
+          "installed": 0,
+          "compileMs": 939.69,
+          "hits": 0
+        },
+        "over1000": {
+          "compiled": 812,
+          "installed": 812,
+          "compileMs": 6174.72,
+          "hits": 46327850
+        },
+        "unused": {
+          "compiled": 644,
+          "installed": 644,
+          "compileMs": 3178.78,
+          "hits": 0
+        }
+      },
+      "zeroHitsThroughLastPass": {
+        "installed": 333,
+        "compileMs": 1230.22
+      },
+      "slowToStartWithAtLeast10kHits": [
+        {
+          "pc": "00F280",
+          "guest": "P_CheckSight",
+          "reason": "HotRoot",
+          "instructions": 48,
+          "hits": 19544,
+          "queueStartMs": 2301.07,
+          "waitMs": 5279.88,
+          "compileMs": 15.8,
+          "priority": 9472
+        },
+        {
+          "pc": "007E62",
+          "guest": "R_PointToAngle",
+          "reason": "HotRoot",
+          "instructions": 3,
+          "hits": 11256,
+          "queueStartMs": 3759.1,
+          "waitMs": 5184.81,
+          "compileMs": 1.28,
+          "priority": 9472
+        },
+        {
+          "pc": "01D99A",
+          "guest": "P_Move",
+          "reason": "HotRoot",
+          "instructions": 4,
+          "hits": 19134,
+          "queueStartMs": 5011.58,
+          "waitMs": 4939.93,
+          "compileMs": 2.24,
+          "priority": 9472
+        }
+      ],
+      "topHits": [
+        {
+          "pc": "010FE2",
+          "guest": "R_MakeSpans",
+          "reason": "Promotion",
+          "instructions": 68,
+          "hits": 2653647,
+          "queueStartMs": 2987.51,
+          "waitMs": 4.02,
+          "compileMs": 22.36,
+          "priority": 35756
+        },
+        {
+          "pc": "02B932",
+          "guest": "R_DrawPlanes",
+          "reason": "HotRoot",
+          "instructions": 28,
+          "hits": 2649931,
+          "queueStartMs": 1247.14,
+          "waitMs": 55.91,
+          "compileMs": 7.81,
+          "priority": 9472
+        },
+        {
+          "pc": "02B90C",
+          "guest": "R_DrawPlanes",
+          "reason": "HotRoot",
+          "instructions": 14,
+          "hits": 2628543,
+          "queueStartMs": 1247.15,
+          "waitMs": 102.15,
+          "compileMs": 7.39,
+          "priority": 8960
+        }
+      ],
+      "firstPassFallback": {
+        "R_StoreWallRange": 352293,
+        "R_RenderSegLoop": 342118,
+        "__muldf3": 235211,
+        "R_PointToAngle": 215205,
+        "R_MapPlane": 211725,
+        "V_DrawPatch": 172972,
+        "__divdf3": 164472,
+        "R_DrawPlanes": 158476,
+        "P_CheckSight": 155391,
+        "PIT_CheckThing": 138340,
+        "G_BuildTiccmd": 135593,
+        "R_DrawSpan": 129530,
+        "R_DrawMaskedColumn": 128843,
+        "R_ProjectSprite": 126844
+      },
+      "lastPassFallback": {
+        "functions": {
+          "R_PointToAngle": 149455,
+          "PIT_CheckThing": 93669,
+          "V_DrawPatch": 80336,
+          "P_CheckSight": 73961,
+          "R_StoreWallRange": 58746,
+          "P_UpdateSpecials": 47411,
+          "R_DrawPlanes": 45399,
+          "P_Move": 45128,
+          "STlib_drawNum": 44735,
+          "P_LookForPlayers": 23855,
+          "A_Chase": 14474,
+          "I_GetTime": 11068,
+          "R_ProjectSprite": 9677,
+          "P_CheckPosition": 9582
+        },
+        "pcs": {
+          "0225EA PIT_CheckThing": 92343,
+          "007F58 R_PointToAngle": 82484,
+          "009F9E V_DrawPatch": 78083,
+          "007DF2 R_PointToAngle": 49514,
+          "0122D2 STlib_drawNum": 41695,
+          "02A852 R_StoreWallRange": 24882,
+          "00F25C P_CheckSight": 24180,
+          "00F266 P_CheckSight": 24180,
+          "00F278 P_CheckSight": 24180,
+          "00F5F4 P_LookForPlayers": 22759
+        }
+      },
+      "firstSecond": {
+        "compiled": 164,
+        "installedAtMost10Hits": 112,
+        "msAtMost10Hits": 623.643,
+        "byReason": {
+          "Handoff": 89,
+          "HotRoot": 23
+        },
+        "guest": {
+          "ST_loadGraphics": 14,
+          "P_LoadLineDefs": 12,
+          "P_LoadSegs": 10,
+          "P_GroupLines": 10,
+          "P_SetupLevel": 8,
+          "R_InstallSpriteLump": 6,
+          "P_LoadNodes": 6,
+          "P_LoadBlockMap": 5
+        }
+      }
+    },
+    {
+      "load": {
+        "pre": 22.66,
+        "avg": 40.67,
+        "peak": 73.46,
+        "pin": "",
+        "driver": "audit",
+        "trace": false
+      },
+      "queued": 3420,
+      "begun": 2928,
+      "peakDepth": 978,
+      "installed": 2834,
+      "summary": {
+        "compiled": 2918,
+        "installed": 2833,
+        "planMs": 116.11,
+        "emitMs": 543.29,
+        "prepareMs": 22639.54,
+        "workerNativeJitMs": 22621.29,
+        "compileMs": 23303.17,
+        "instructions": 60096,
+        "queueMs": [
+          996.78,
+          10787.285,
+          19113.322
+        ],
+        "serviceMs": [
+          5.228,
+          18.657,
+          37.714
+        ],
+        "installDelayMs": [
+          0.017,
+          0.041,
+          4.229
+        ],
+        "zeroHits": 611,
+        "hits": 46681237
+      },
+      "allPasses": [
+        {
+          "seconds": 23.3224971,
+          "threadCpu": 21.203125,
+          "gcPause": 0.110527,
+          "FallbackInstructions": 5817413,
+          "TraceHits": 54111038,
+          "V2TraceHandoffExecutions": 48464996,
+          "V2SideExits": 890208,
+          "V2SideExitBeforeGraph": 881583,
+          "AsyncWorkerCompilesFailed": 9,
+          "AsyncRequestsQueued": 3420,
+          "AsyncCompletedInstalled": 2834,
+          "AsyncCompletedDiscardedSuperseded": 85,
+          "V2WorkerExpandedGraphs": 1357,
+          "compileMs": 23303.166,
+          "successful": 2918,
+          "sameRootInEarlierTimedPass": 0,
+          "fallbackGroups": {
+            "other": 5201191,
+            "mulLong": 311438,
+            "index3PCs": 210081,
+            "bftst": 94703
+          }
+        },
+        {
+          "seconds": 15.4512668,
+          "threadCpu": 15.171875,
+          "gcPause": 0.043508,
+          "FallbackInstructions": 1040956,
+          "TraceHits": 53938308,
+          "V2TraceHandoffExecutions": 48332350,
+          "V2SideExits": 877213,
+          "V2SideExitBeforeGraph": 875622,
+          "AsyncWorkerCompilesFailed": 20,
+          "AsyncRequestsQueued": 549,
+          "AsyncCompletedInstalled": 1241,
+          "AsyncCompletedDiscardedSuperseded": 18,
+          "V2WorkerExpandedGraphs": 961,
+          "compileMs": 8339.359,
+          "successful": 1257,
+          "sameRootInEarlierTimedPass": 35,
+          "fallbackGroups": {
+            "other": 471885,
+            "mulLong": 264287,
+            "index3PCs": 210081,
+            "bftst": 94703
+          }
+        },
+        {
+          "seconds": 16.206379,
+          "threadCpu": 15.640625,
+          "gcPause": 0.011523,
+          "FallbackInstructions": 860506,
+          "TraceHits": 53759647,
+          "V2TraceHandoffExecutions": 48144986,
+          "V2SideExits": 876985,
+          "V2SideExitBeforeGraph": 875734,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncRequestsQueued": 395,
+          "AsyncCompletedInstalled": 444,
+          "AsyncCompletedDiscardedSuperseded": 14,
+          "V2WorkerExpandedGraphs": 316,
+          "compileMs": 3686.423,
+          "successful": 457,
+          "sameRootInEarlierTimedPass": 22,
+          "fallbackGroups": {
+            "other": 296167,
+            "mulLong": 259555,
+            "index3PCs": 210081,
+            "bftst": 94703
+          }
+        }
+      ],
+      "queuedDuringPassWithoutStartByEnd": 578,
+      "reason": {
+        "GraphHole": {
+          "compiled": 1,
+          "installed": 1,
+          "compileMs": 6.92,
+          "hits": 474
+        },
+        "Handoff": {
+          "compiled": 1475,
+          "installed": 1474,
+          "compileMs": 7943.65,
+          "hits": 17102016
+        },
+        "HotRoot": {
+          "compiled": 1306,
+          "installed": 1306,
+          "compileMs": 12963.22,
+          "hits": 20654115
+        },
+        "Promotion": {
+          "compiled": 136,
+          "installed": 52,
+          "compileMs": 2389.37,
+          "hits": 8924632
+        }
+      },
+      "length": {
+        "1-8": {
+          "compiled": 1112,
+          "installed": 1110,
+          "compileMs": 2461.18,
+          "hits": 10074765
+        },
+        "17-32": {
+          "compiled": 755,
+          "installed": 723,
+          "compileMs": 7317.41,
+          "hits": 14933674
+        },
+        "33-64": {
+          "compiled": 534,
+          "installed": 496,
+          "compileMs": 10506.17,
+          "hits": 10383620
+        },
+        "65+": {
+          "compiled": 13,
+          "installed": 13,
+          "compileMs": 493.45,
+          "hits": 3834343
+        },
+        "9-16": {
+          "compiled": 504,
+          "installed": 491,
+          "compileMs": 2524.96,
+          "hits": 7454835
+        }
+      },
+      "usage": {
+        "1-10": {
+          "compiled": 294,
+          "installed": 294,
+          "compileMs": 1895.2,
+          "hits": 1365
+        },
+        "101-1000": {
+          "compiled": 519,
+          "installed": 519,
+          "compileMs": 4718.85,
+          "hits": 187323
+        },
+        "11-100": {
+          "compiled": 578,
+          "installed": 578,
+          "compileMs": 4055.36,
+          "hits": 23262
+        },
+        "notInstalledDuringPass": {
+          "compiled": 85,
+          "installed": 0,
+          "compileMs": 1212.21,
+          "hits": 0
+        },
+        "over1000": {
+          "compiled": 831,
+          "installed": 831,
+          "compileMs": 7728.08,
+          "hits": 46469287
+        },
+        "unused": {
+          "compiled": 611,
+          "installed": 611,
+          "compileMs": 3693.47,
+          "hits": 0
+        }
+      },
+      "zeroHitsThroughLastPass": {
+        "installed": 332,
+        "compileMs": 1549.72
+      },
+      "slowToStartWithAtLeast10kHits": [
+        {
+          "pc": "008736",
+          "guest": "P_SetThingPosition",
+          "reason": "HotRoot",
+          "instructions": 22,
+          "hits": 14303,
+          "queueStartMs": 981.16,
+          "waitMs": 8411.13,
+          "compileMs": 14.31,
+          "priority": 9472
+        },
+        {
+          "pc": "00F280",
+          "guest": "P_CheckSight",
+          "reason": "HotRoot",
+          "instructions": 48,
+          "hits": 19792,
+          "queueStartMs": 2573.96,
+          "waitMs": 7286.2,
+          "compileMs": 20.73,
+          "priority": 10496
+        },
+        {
+          "pc": "007E62",
+          "guest": "R_PointToAngle",
+          "reason": "HotRoot",
+          "instructions": 3,
+          "hits": 11257,
+          "queueStartMs": 5164.72,
+          "waitMs": 6261.85,
+          "compileMs": 1.34,
+          "priority": 9472
+        }
+      ],
+      "topHits": [
+        {
+          "pc": "010FE2",
+          "guest": "R_MakeSpans",
+          "reason": "Promotion",
+          "instructions": 68,
+          "hits": 2654031,
+          "queueStartMs": 3713.83,
+          "waitMs": 11.0,
+          "compileMs": 28.5,
+          "priority": 35787
+        },
+        {
+          "pc": "02B932",
+          "guest": "R_DrawPlanes",
+          "reason": "HotRoot",
+          "instructions": 28,
+          "hits": 2649931,
+          "queueStartMs": 1462.76,
+          "waitMs": 81.47,
+          "compileMs": 10.18,
+          "priority": 9472
+        },
+        {
+          "pc": "02B90C",
+          "guest": "R_DrawPlanes",
+          "reason": "HotRoot",
+          "instructions": 14,
+          "hits": 2628543,
+          "queueStartMs": 1462.77,
+          "waitMs": 125.63,
+          "compileMs": 7.63,
+          "priority": 8960
+        }
+      ],
+      "firstPassFallback": {
+        "R_RenderSegLoop": 335796,
+        "R_StoreWallRange": 322221,
+        "__muldf3": 237389,
+        "R_PointToAngle": 214927,
+        "R_MapPlane": 207766,
+        "V_DrawPatch": 170995,
+        "__divdf3": 166524,
+        "R_DrawPlanes": 156664,
+        "P_CheckSight": 144374,
+        "G_BuildTiccmd": 135659,
+        "PIT_CheckThing": 130811,
+        "R_DrawMaskedColumn": 130189,
+        "R_DrawSpan": 118925,
+        "P_UpdateSpecials": 105432
+      },
+      "lastPassFallback": {
+        "functions": {
+          "R_PointToAngle": 149488,
+          "PIT_CheckThing": 93685,
+          "V_DrawPatch": 80126,
+          "P_CheckSight": 73961,
+          "R_StoreWallRange": 59917,
+          "P_UpdateSpecials": 47416,
+          "R_DrawPlanes": 45399,
+          "P_Move": 45128,
+          "STlib_drawNum": 44735,
+          "P_LookForPlayers": 23855,
+          "A_Chase": 14646,
+          "I_GetTime": 11068,
+          "P_CheckPosition": 10460,
+          "R_ProjectSprite": 9892
+        },
+        "pcs": {
+          "0225EA PIT_CheckThing": 92343,
+          "007F58 R_PointToAngle": 82484,
+          "009F9E V_DrawPatch": 78083,
+          "007DF2 R_PointToAngle": 49514,
+          "0122D2 STlib_drawNum": 41695,
+          "02A852 R_StoreWallRange": 24882,
+          "00F25C P_CheckSight": 24180,
+          "00F266 P_CheckSight": 24180,
+          "00F278 P_CheckSight": 24180,
+          "00F5F4 P_LookForPlayers": 22759
+        }
+      },
+      "firstSecond": {
+        "compiled": 131,
+        "installedAtMost10Hits": 87,
+        "msAtMost10Hits": 624.576,
+        "byReason": {
+          "Handoff": 70,
+          "HotRoot": 17
+        },
+        "guest": {
+          "ST_loadGraphics": 15,
+          "R_InstallSpriteLump": 14,
+          "P_LoadLineDefs": 10,
+          "P_LoadSegs": 6,
+          "P_LoadBlockMap": 5,
+          "P_LoadSectors": 4,
+          "R_InitSpriteDefs": 3,
+          "P_LoadVertexes": 3
+        }
+      }
+    }
+  ],
+  "demo1Worker": [
+    {
+      "load": {
+        "pre": 15.1,
+        "avg": 52.53,
+        "peak": 69.57,
+        "pin": "",
+        "driver": "audit",
+        "trace": false
+      },
+      "queued": 617,
+      "begun": 466,
+      "peakDepth": 463,
+      "installed": 460,
+      "summary": {
+        "compiled": 465,
+        "installed": 458,
+        "planMs": 32.59,
+        "emitMs": 108.84,
+        "prepareMs": 2626.2,
+        "workerNativeJitMs": 2624.0,
+        "compileMs": 2768.37,
+        "instructions": 7388,
+        "queueMs": [
+          189.179,
+          1300.085,
+          2993.31
+        ],
+        "serviceMs": [
+          4.165,
+          13.35,
+          24.437
+        ],
+        "installDelayMs": [
+          0.024,
+          0.052,
+          3.484
+        ],
+        "zeroHits": 115,
+        "hits": 237523
+      },
+      "allPasses": [
+        {
+          "seconds": 2.7743563,
+          "threadCpu": 2.640625,
+          "gcPause": 0.010286,
+          "FallbackInstructions": 708198,
+          "TraceHits": 791155,
+          "V2TraceHandoffExecutions": 708386,
+          "V2SideExits": 13668,
+          "V2SideExitBeforeGraph": 12388,
+          "AsyncRequestsQueued": 617,
+          "AsyncCompletedInstalled": 460,
+          "AsyncCompletedDiscardedSuperseded": 7,
+          "V2WorkerExpandedGraphs": 72
+        },
+        {
+          "seconds": 0.853914,
+          "threadCpu": 0.859375,
+          "gcPause": 0.007188,
+          "FallbackInstructions": 285129,
+          "TraceHits": 786422,
+          "V2TraceHandoffExecutions": 711801,
+          "V2SideExits": 12428,
+          "V2SideExitBeforeGraph": 12397,
+          "AsyncRequestsQueued": 106,
+          "AsyncCompletedInstalled": 151,
+          "AsyncCompletedDiscardedSuperseded": 5,
+          "V2WorkerExpandedGraphs": 21
+        },
+        {
+          "seconds": 0.5660877,
+          "threadCpu": 0.546875,
+          "gcPause": 0,
+          "FallbackInstructions": 185516,
+          "TraceHits": 792228,
+          "V2TraceHandoffExecutions": 715905,
+          "V2SideExits": 12394,
+          "V2SideExitBeforeGraph": 12391,
+          "AsyncRequestsQueued": 46,
+          "AsyncCompletedInstalled": 61,
+          "AsyncCompletedDiscardedSuperseded": 3,
+          "V2WorkerExpandedGraphs": 34
+        },
+        {
+          "seconds": 0.3724452,
+          "threadCpu": 0.34375,
+          "gcPause": 0,
+          "FallbackInstructions": 161947,
+          "TraceHits": 764179,
+          "V2TraceHandoffExecutions": 687043,
+          "V2SideExits": 12395,
+          "V2SideExitBeforeGraph": 12393,
+          "AsyncRequestsQueued": 174,
+          "AsyncCompletedInstalled": 32,
+          "AsyncCompletedDiscardedSuperseded": 5,
+          "V2WorkerExpandedGraphs": 17
+        },
+        {
+          "seconds": 0.3957749,
+          "threadCpu": 0.40625,
+          "gcPause": 0,
+          "FallbackInstructions": 137658,
+          "TraceHits": 760907,
+          "V2TraceHandoffExecutions": 683519,
+          "V2SideExits": 12391,
+          "V2SideExitBeforeGraph": 12389,
+          "AsyncRequestsQueued": 58,
+          "AsyncCompletedInstalled": 32,
+          "AsyncCompletedDiscardedSuperseded": 2,
+          "V2WorkerExpandedGraphs": 13
+        },
+        {
+          "seconds": 0.2831268,
+          "threadCpu": 0.28125,
+          "gcPause": 0,
+          "FallbackInstructions": 114128,
+          "TraceHits": 762814,
+          "V2TraceHandoffExecutions": 684819,
+          "V2SideExits": 12461,
+          "V2SideExitBeforeGraph": 12440,
+          "AsyncRequestsQueued": 63,
+          "AsyncCompletedInstalled": 46,
+          "AsyncCompletedDiscardedSuperseded": 1,
+          "V2WorkerExpandedGraphs": 26
+        },
+        {
+          "seconds": 0.4537954,
+          "threadCpu": 0.328125,
+          "gcPause": 0,
+          "FallbackInstructions": 96492,
+          "TraceHits": 760819,
+          "V2TraceHandoffExecutions": 684359,
+          "V2SideExits": 12464,
+          "V2SideExitBeforeGraph": 12422,
+          "AsyncRequestsQueued": 50,
+          "AsyncCompletedInstalled": 53,
+          "AsyncCompletedDiscardedSuperseded": 2,
+          "V2WorkerExpandedGraphs": 33
+        },
+        {
+          "seconds": 0.2436644,
+          "threadCpu": 0.25,
+          "gcPause": 0,
+          "FallbackInstructions": 83289,
+          "TraceHits": 761526,
+          "V2TraceHandoffExecutions": 685188,
+          "V2SideExits": 12409,
+          "V2SideExitBeforeGraph": 12402,
+          "AsyncRequestsQueued": 35,
+          "AsyncCompletedInstalled": 25,
+          "AsyncCompletedDiscardedSuperseded": 2,
+          "V2WorkerExpandedGraphs": 20
+        }
+      ],
+      "queuedDuringPassWithoutStartByEnd": 210,
+      "reason": {
+        "Handoff": {
+          "compiled": 386,
+          "installed": 386,
+          "compileMs": 1956.23,
+          "hits": 55249
+        },
+        "HotRoot": {
+          "compiled": 66,
+          "installed": 66,
+          "compileMs": 624.07,
+          "hits": 130703
+        },
+        "Promotion": {
+          "compiled": 13,
+          "installed": 6,
+          "compileMs": 188.07,
+          "hits": 51571
+        }
+      },
+      "length": {
+        "1-8": {
+          "compiled": 195,
+          "installed": 195,
+          "compileMs": 356.32,
+          "hits": 55932
+        },
+        "17-32": {
+          "compiled": 162,
+          "installed": 157,
+          "compileMs": 1576.88,
+          "hits": 52773
+        },
+        "33-64": {
+          "compiled": 24,
+          "installed": 22,
+          "compileMs": 433.9,
+          "hits": 77642
+        },
+        "65+": {
+          "compiled": 1,
+          "installed": 1,
+          "compileMs": 22.59,
+          "hits": 24622
+        },
+        "9-16": {
+          "compiled": 83,
+          "installed": 83,
+          "compileMs": 378.68,
+          "hits": 26554
+        }
+      },
+      "usage": {
+        "1-10": {
+          "compiled": 42,
+          "installed": 42,
+          "compileMs": 216.09,
+          "hits": 226
+        },
+        "101-1000": {
+          "compiled": 134,
+          "installed": 134,
+          "compileMs": 796.45,
+          "hits": 50575
+        },
+        "11-100": {
+          "compiled": 132,
+          "installed": 132,
+          "compileMs": 843.75,
+          "hits": 4260
+        },
+        "notInstalledDuringPass": {
+          "compiled": 7,
+          "installed": 0,
+          "compileMs": 88.03,
+          "hits": 0
+        },
+        "over1000": {
+          "compiled": 35,
+          "installed": 35,
+          "compileMs": 364.3,
+          "hits": 182462
+        },
+        "unused": {
+          "compiled": 115,
+          "installed": 115,
+          "compileMs": 459.76,
+          "hits": 0
+        }
+      },
+      "zeroHitsThroughLastPass": {
+        "installed": 96,
+        "compileMs": 366.48
+      },
+      "slowToStartWithAtLeast10kHits": [
+        {
+          "pc": "01F204",
+          "guest": "W_CacheLumpNum",
+          "reason": "HotRoot",
+          "instructions": 3,
+          "hits": 18284,
+          "queueStartMs": -2943.37,
+          "waitMs": 3627.72,
+          "compileMs": 2.11,
+          "priority": 11008
+        },
+        {
+          "pc": "0076E8",
+          "guest": "P_DivlineSide",
+          "reason": "HotRoot",
+          "instructions": 54,
+          "hits": 11930,
+          "queueStartMs": -965.94,
+          "waitMs": 1663.41,
+          "compileMs": 15.16,
+          "priority": 9472
+        },
+        {
+          "pc": "02A250",
+          "guest": "R_RenderSegLoop",
+          "reason": "HotRoot",
+          "instructions": 61,
+          "hits": 17950,
+          "queueStartMs": 84.66,
+          "waitMs": 369.6,
+          "compileMs": 27.88,
+          "priority": 9472
+        }
+      ],
+      "topHits": [
+        {
+          "pc": "010FE2",
+          "guest": "R_MakeSpans",
+          "reason": "Promotion",
+          "instructions": 68,
+          "hits": 24622,
+          "queueStartMs": 1546.59,
+          "waitMs": 5.65,
+          "compileMs": 22.59,
+          "priority": 35702
+        },
+        {
+          "pc": "01F084",
+          "guest": "W_CacheLumpNum",
+          "reason": "Promotion",
+          "instructions": 49,
+          "hits": 18350,
+          "queueStartMs": 617.69,
+          "waitMs": 5.06,
+          "compileMs": 18.58,
+          "priority": 11568
+        },
+        {
+          "pc": "01F204",
+          "guest": "W_CacheLumpNum",
+          "reason": "HotRoot",
+          "instructions": 3,
+          "hits": 18284,
+          "queueStartMs": -2943.37,
+          "waitMs": 3627.72,
+          "compileMs": 2.11,
+          "priority": 11008
+        }
+      ],
+      "firstPassFallback": {
+        "R_MapPlane": 109144,
+        "R_StoreWallRange": 67349,
+        "R_DrawSpan": 48998,
+        "P_CrossSubsector": 28492,
+        "P_CheckSight": 26700,
+        "P_DivlineSide": 26267,
+        "R_DrawSprite": 26105,
+        "P_MobjThinker": 24967,
+        "R_RenderSegLoop": 22629,
+        "P_RunThinkers": 16895,
+        "R_SortVisSprites": 16890,
+        "P_CrossBSPNode": 15515,
+        "R_CheckPlane": 13950,
+        "R_PointToAngle": 13351
+      },
+      "lastPassFallback": {
+        "functions": {
+          "R_RenderSegLoop": 10961,
+          "G_BuildTiccmd": 4278,
+          "__muldf3": 3863,
+          "R_DrawPlanes": 3459,
+          "__divdf3": 3105,
+          "P_UpdateSpecials": 3061,
+          "P_CheckPosition": 2956,
+          "P_BlockLinesIterator": 2835,
+          "P_BlockThingsIterator": 2660,
+          "R_PointToAngle": 2568,
+          "R_DrawMaskedColumn": 2284,
+          "R_StoreWallRange": 2159,
+          "R_MapPlane": 2064,
+          "R_AddLine": 2023
+        },
+        "pcs": {
+          "007E5A R_PointToAngle": 1570,
+          "009F9E V_DrawPatch": 736,
+          "0122D2 STlib_drawNum": 595,
+          "00F25C P_CheckSight": 578,
+          "00F266 P_CheckSight": 578,
+          "00F278 P_CheckSight": 578,
+          "00F5F4 P_LookForPlayers": 578,
+          "007DF2 R_PointToAngle": 418,
+          "02A24A R_RenderSegLoop": 341,
+          "02A246 R_RenderSegLoop": 329
+        }
+      }
+    },
+    {
+      "load": {
+        "pre": 18.82,
+        "avg": 39.76,
+        "peak": 54.01,
+        "pin": "",
+        "driver": "audit",
+        "trace": false
+      },
+      "queued": 603,
+      "begun": 453,
+      "peakDepth": 470,
+      "installed": 448,
+      "summary": {
+        "compiled": 452,
+        "installed": 446,
+        "planMs": 32.57,
+        "emitMs": 121.0,
+        "prepareMs": 2645.37,
+        "workerNativeJitMs": 2642.03,
+        "compileMs": 2799.72,
+        "instructions": 7081,
+        "queueMs": [
+          220.283,
+          1361.766,
+          2837.699
+        ],
+        "serviceMs": [
+          4.549,
+          12.959,
+          28.352
+        ],
+        "installDelayMs": [
+          0.024,
+          0.082,
+          4.939
+        ],
+        "zeroHits": 118,
+        "hits": 218713
+      },
+      "allPasses": [
+        {
+          "seconds": 2.8240596,
+          "threadCpu": 2.4375,
+          "gcPause": 0.012895,
+          "FallbackInstructions": 705532,
+          "TraceHits": 790017,
+          "V2TraceHandoffExecutions": 707044,
+          "V2SideExits": 13934,
+          "V2SideExitBeforeGraph": 12339,
+          "AsyncRequestsQueued": 603,
+          "AsyncCompletedInstalled": 448,
+          "AsyncCompletedDiscardedSuperseded": 6,
+          "V2WorkerExpandedGraphs": 79
+        },
+        {
+          "seconds": 0.6425456,
+          "threadCpu": 0.515625,
+          "gcPause": 0,
+          "FallbackInstructions": 299080,
+          "TraceHits": 785998,
+          "V2TraceHandoffExecutions": 711067,
+          "V2SideExits": 12441,
+          "V2SideExitBeforeGraph": 12404,
+          "AsyncRequestsQueued": 109,
+          "AsyncCompletedInstalled": 106,
+          "AsyncCompletedDiscardedSuperseded": 5,
+          "V2WorkerExpandedGraphs": 15
+        },
+        {
+          "seconds": 0.4288575,
+          "threadCpu": 0.34375,
+          "gcPause": 0,
+          "FallbackInstructions": 230638,
+          "TraceHits": 789330,
+          "V2TraceHandoffExecutions": 713019,
+          "V2SideExits": 12405,
+          "V2SideExitBeforeGraph": 12391,
+          "AsyncRequestsQueued": 40,
+          "AsyncCompletedInstalled": 52,
+          "AsyncCompletedDiscardedSuperseded": 3,
+          "V2WorkerExpandedGraphs": 28
+        },
+        {
+          "seconds": 0.3482471,
+          "threadCpu": 0.359375,
+          "gcPause": 0.01397,
+          "FallbackInstructions": 169424,
+          "TraceHits": 763726,
+          "V2TraceHandoffExecutions": 686286,
+          "V2SideExits": 12388,
+          "V2SideExitBeforeGraph": 12388,
+          "AsyncRequestsQueued": 173,
+          "AsyncCompletedInstalled": 35,
+          "AsyncCompletedDiscardedSuperseded": 4,
+          "V2WorkerExpandedGraphs": 26
+        },
+        {
+          "seconds": 0.4406183,
+          "threadCpu": 0.28125,
+          "gcPause": 0,
+          "FallbackInstructions": 145392,
+          "TraceHits": 760811,
+          "V2TraceHandoffExecutions": 683323,
+          "V2SideExits": 12399,
+          "V2SideExitBeforeGraph": 12398,
+          "AsyncRequestsQueued": 53,
+          "AsyncCompletedInstalled": 73,
+          "AsyncCompletedDiscardedSuperseded": 2,
+          "V2WorkerExpandedGraphs": 15
+        },
+        {
+          "seconds": 0.493367,
+          "threadCpu": 0.296875,
+          "gcPause": 0,
+          "FallbackInstructions": 123778,
+          "TraceHits": 762698,
+          "V2TraceHandoffExecutions": 684443,
+          "V2SideExits": 12490,
+          "V2SideExitBeforeGraph": 12455,
+          "AsyncRequestsQueued": 62,
+          "AsyncCompletedInstalled": 42,
+          "AsyncCompletedDiscardedSuperseded": 1,
+          "V2WorkerExpandedGraphs": 29
+        },
+        {
+          "seconds": 0.2721452,
+          "threadCpu": 0.265625,
+          "gcPause": 0.011691,
+          "FallbackInstructions": 108794,
+          "TraceHits": 760618,
+          "V2TraceHandoffExecutions": 683871,
+          "V2SideExits": 12435,
+          "V2SideExitBeforeGraph": 12421,
+          "AsyncRequestsQueued": 45,
+          "AsyncCompletedInstalled": 35,
+          "V2WorkerExpandedGraphs": 12
+        },
+        {
+          "seconds": 0.2516775,
+          "threadCpu": 0.25,
+          "gcPause": 0,
+          "FallbackInstructions": 95004,
+          "TraceHits": 760786,
+          "V2TraceHandoffExecutions": 684038,
+          "V2SideExits": 12556,
+          "V2SideExitBeforeGraph": 12466,
+          "AsyncRequestsQueued": 56,
+          "AsyncCompletedInstalled": 32,
+          "AsyncCompletedDiscardedSuperseded": 3,
+          "V2WorkerExpandedGraphs": 26
+        }
+      ],
+      "queuedDuringPassWithoutStartByEnd": 204,
+      "reason": {
+        "Handoff": {
+          "compiled": 367,
+          "installed": 367,
+          "compileMs": 1943.23,
+          "hits": 44988
+        },
+        "HotRoot": {
+          "compiled": 72,
+          "installed": 72,
+          "compileMs": 664.7,
+          "hits": 122356
+        },
+        "Promotion": {
+          "compiled": 13,
+          "installed": 7,
+          "compileMs": 191.79,
+          "hits": 51369
+        }
+      },
+      "length": {
+        "1-8": {
+          "compiled": 188,
+          "installed": 188,
+          "compileMs": 366.42,
+          "hits": 36408
+        },
+        "17-32": {
+          "compiled": 157,
+          "installed": 153,
+          "compileMs": 1585.6,
+          "hits": 53032
+        },
+        "33-64": {
+          "compiled": 20,
+          "installed": 18,
+          "compileMs": 407.63,
+          "hits": 74546
+        },
+        "65+": {
+          "compiled": 1,
+          "installed": 1,
+          "compileMs": 28.39,
+          "hits": 24622
+        },
+        "9-16": {
+          "compiled": 86,
+          "installed": 86,
+          "compileMs": 411.68,
+          "hits": 30105
+        }
+      },
+      "usage": {
+        "1-10": {
+          "compiled": 48,
+          "installed": 48,
+          "compileMs": 265.72,
+          "hits": 245
+        },
+        "101-1000": {
+          "compiled": 131,
+          "installed": 131,
+          "compileMs": 817.26,
+          "hits": 51691
+        },
+        "11-100": {
+          "compiled": 119,
+          "installed": 119,
+          "compileMs": 791.92,
+          "hits": 4177
+        },
+        "notInstalledDuringPass": {
+          "compiled": 6,
+          "installed": 0,
+          "compileMs": 75.68,
+          "hits": 0
+        },
+        "over1000": {
+          "compiled": 30,
+          "installed": 30,
+          "compileMs": 353.62,
+          "hits": 162600
+        },
+        "unused": {
+          "compiled": 118,
+          "installed": 118,
+          "compileMs": 495.53,
+          "hits": 0
+        }
+      },
+      "zeroHitsThroughLastPass": {
+        "installed": 93,
+        "compileMs": 385.37
+      },
+      "slowToStartWithAtLeast10kHits": [
+        {
+          "pc": "0076E8",
+          "guest": "P_DivlineSide",
+          "reason": "HotRoot",
+          "instructions": 54,
+          "hits": 11930,
+          "queueStartMs": -1033.3,
+          "waitMs": 1769.5,
+          "compileMs": 17.94,
+          "priority": 9472
+        },
+        {
+          "pc": "02A250",
+          "guest": "R_RenderSegLoop",
+          "reason": "HotRoot",
+          "instructions": 61,
+          "hits": 18328,
+          "queueStartMs": -384.19,
+          "waitMs": 721.1,
+          "compileMs": 32.88,
+          "priority": 9472
+        },
+        {
+          "pc": "010FE2",
+          "guest": "R_MakeSpans",
+          "reason": "Promotion",
+          "instructions": 68,
+          "hits": 24622,
+          "queueStartMs": 1452.93,
+          "waitMs": 9.45,
+          "compileMs": 28.39,
+          "priority": 35706
+        }
+      ],
+      "topHits": [
+        {
+          "pc": "010FE2",
+          "guest": "R_MakeSpans",
+          "reason": "Promotion",
+          "instructions": 68,
+          "hits": 24622,
+          "queueStartMs": 1452.93,
+          "waitMs": 9.45,
+          "compileMs": 28.39,
+          "priority": 35706
+        },
+        {
+          "pc": "01F084",
+          "guest": "W_CacheLumpNum",
+          "reason": "Promotion",
+          "instructions": 49,
+          "hits": 18374,
+          "queueStartMs": 638.02,
+          "waitMs": 1.66,
+          "compileMs": 17.73,
+          "priority": 11016
+        },
+        {
+          "pc": "02A250",
+          "guest": "R_RenderSegLoop",
+          "reason": "HotRoot",
+          "instructions": 61,
+          "hits": 18328,
+          "queueStartMs": -384.19,
+          "waitMs": 721.1,
+          "compileMs": 32.88,
+          "priority": 9472
+        }
+      ],
+      "firstPassFallback": {
+        "R_StoreWallRange": 72596,
+        "R_MapPlane": 69324,
+        "R_DrawSpan": 49971,
+        "R_DrawSprite": 38377,
+        "P_CrossSubsector": 28954,
+        "P_CheckSight": 26700,
+        "P_DivlineSide": 26267,
+        "P_MobjThinker": 24981,
+        "R_RenderSegLoop": 19397,
+        "R_PointToAngle": 16913,
+        "R_SortVisSprites": 16890,
+        "P_RunThinkers": 16560,
+        "R_ProjectSprite": 16518,
+        "P_CrossBSPNode": 15806
+      },
+      "lastPassFallback": {
+        "functions": {
+          "R_RenderSegLoop": 10961,
+          "R_MapPlane": 5307,
+          "__muldf3": 4524,
+          "G_BuildTiccmd": 4278,
+          "P_UpdateSpecials": 3955,
+          "R_DrawPlanes": 3625,
+          "__divdf3": 3249,
+          "P_CheckPosition": 2956,
+          "P_BlockLinesIterator": 2835,
+          "P_BlockThingsIterator": 2660,
+          "R_PointToAngle": 2568,
+          "R_DrawMaskedColumn": 2284,
+          "R_StoreWallRange": 2159,
+          "R_AddLine": 2023
+        },
+        "pcs": {
+          "007E5A R_PointToAngle": 1570,
+          "009F9E V_DrawPatch": 736,
+          "0122D2 STlib_drawNum": 595,
+          "00F25C P_CheckSight": 578,
+          "00F266 P_CheckSight": 578,
+          "00F278 P_CheckSight": 578,
+          "00F5F4 P_LookForPlayers": 578,
+          "007DF2 R_PointToAngle": 418,
+          "02A24A R_RenderSegLoop": 341,
+          "02A246 R_RenderSegLoop": 329
+        }
+      }
+    }
+  ],
+  "acceptedChecks": {
+    "candidate-demo3-1": [
+      {
+        "engine": "jit",
+        "pass": 0,
+        "setupSeconds": 1.3350986,
+        "seconds": 20.2607832,
+        "threadCpuSeconds": 19.03125,
+        "instructions": 2222798848,
+        "size": 64000,
+        "sha256": "51cc6263bbadaecf80f8d95c519c4e88ea46ca036d0a8a4efee10e2e9f229aae",
+        "startTic": 0,
+        "endTic": 2134,
+        "fallback": 4913742,
+        "compiled": 3135,
+        "logicalCpuPeaks": "{\"2\":100.0,\"3\":30.43,\"6\":100.0,\"7\":24.64}",
+        "peakSiblingPct": 30.43,
+        "peakOtherCpuPct": 9.19,
+        "peakOffCpuPct": 6.07,
+        "started": "2026-12-17T16:18:56+02:00",
+        "preCpuPct": 3.98,
+        "meanCpuPct": 18.09,
+        "peakCpuPct": 29.55
+      },
+      {
+        "engine": "jit",
+        "pass": 1,
+        "setupSeconds": 0.0919902,
+        "seconds": 12.4473217,
+        "threadCpuSeconds": 12.34375,
+        "instructions": 2222798848,
+        "size": 64000,
+        "sha256": "51cc6263bbadaecf80f8d95c519c4e88ea46ca036d0a8a4efee10e2e9f229aae",
+        "startTic": 0,
+        "endTic": 2134,
+        "fallback": 968098,
+        "compiled": 862,
+        "logicalCpuPeaks": "{\"2\":100.0,\"3\":30.43,\"6\":100.0,\"7\":24.64}",
+        "peakSiblingPct": 30.43,
+        "peakOtherCpuPct": 9.19,
+        "peakOffCpuPct": 6.07,
+        "started": "2026-12-17T16:18:56+02:00",
+        "preCpuPct": 3.98,
+        "meanCpuPct": 18.09,
+        "peakCpuPct": 29.55
+      },
+      {
+        "engine": "jit",
+        "pass": 2,
+        "setupSeconds": 0.0801869,
+        "seconds": 12.512392,
+        "threadCpuSeconds": 12.453125,
+        "instructions": 2222798848,
+        "size": 64000,
+        "sha256": "51cc6263bbadaecf80f8d95c519c4e88ea46ca036d0a8a4efee10e2e9f229aae",
+        "startTic": 0,
+        "endTic": 2134,
+        "fallback": 863675,
+        "compiled": 402,
+        "logicalCpuPeaks": "{\"2\":100.0,\"3\":30.43,\"6\":100.0,\"7\":24.64}",
+        "peakSiblingPct": 30.43,
+        "peakOtherCpuPct": 9.19,
+        "peakOffCpuPct": 6.07,
+        "started": "2026-12-17T16:18:56+02:00",
+        "preCpuPct": 3.98,
+        "meanCpuPct": 18.09,
+        "peakCpuPct": 29.55
+      }
+    ],
+    "qemu-demo3-1": [
+      {
+        "engine": "qemu",
+        "pass": 0,
+        "seconds": 11.839652199996635,
+        "size": 64000,
+        "startTic": 0,
+        "endTic": 2134,
+        "sha256": "51cc6263bbadaecf80f8d95c519c4e88ea46ca036d0a8a4efee10e2e9f229aae",
+        "processCpuSeconds": 12.546875,
+        "logicalCpuPeaks": "{\"2\":75.38,\"3\":26.15,\"6\":96.88,\"7\":42.19}",
+        "peakSiblingPct": 42.19,
+        "peakOtherCpuPct": 19.87,
+        "peakOffCpuPct": 0.52,
+        "started": "2026-12-17T16:20:56+02:00",
+        "preCpuPct": 4.17,
+        "meanCpuPct": 14.56,
+        "peakCpuPct": 29.62
+      },
+      {
+        "engine": "qemu",
+        "pass": 1,
+        "seconds": 12.020009199972264,
+        "size": 64000,
+        "startTic": 0,
+        "endTic": 2134,
+        "sha256": "51cc6263bbadaecf80f8d95c519c4e88ea46ca036d0a8a4efee10e2e9f229aae",
+        "processCpuSeconds": 12.015625,
+        "logicalCpuPeaks": "{\"2\":75.38,\"3\":26.15,\"6\":96.88,\"7\":42.19}",
+        "peakSiblingPct": 42.19,
+        "peakOtherCpuPct": 19.87,
+        "peakOffCpuPct": 0.52,
+        "started": "2026-12-17T16:20:56+02:00",
+        "preCpuPct": 4.17,
+        "meanCpuPct": 14.56,
+        "peakCpuPct": 29.62
+      },
+      {
+        "engine": "qemu",
+        "pass": 2,
+        "seconds": 12.706137999950442,
+        "size": 64000,
+        "startTic": 0,
+        "endTic": 2134,
+        "sha256": "51cc6263bbadaecf80f8d95c519c4e88ea46ca036d0a8a4efee10e2e9f229aae",
+        "processCpuSeconds": 12.640625,
+        "logicalCpuPeaks": "{\"2\":75.38,\"3\":26.15,\"6\":96.88,\"7\":42.19}",
+        "peakSiblingPct": 42.19,
+        "peakOtherCpuPct": 19.87,
+        "peakOffCpuPct": 0.52,
+        "started": "2026-12-17T16:20:56+02:00",
+        "preCpuPct": 4.17,
+        "meanCpuPct": 14.56,
+        "peakCpuPct": 29.62
+      }
+    ],
+    "candidate-doom-1": [
+      {
+        "engine": "jit",
+        "pass": 0,
+        "setupSeconds": 2.6882163,
+        "seconds": 2.1936791,
+        "threadCpuSeconds": 2.09375,
+        "instructions": 35196928,
+        "size": 64000,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "startTic": 1,
+        "endTic": 36,
+        "fallback": 741681,
+        "compiled": 434,
+        "logicalCpuPeaks": "{\"2\":100.0,\"3\":31.15,\"6\":100.0,\"7\":28.57}",
+        "peakSiblingPct": 31.15,
+        "peakOtherCpuPct": 2.71,
+        "peakOffCpuPct": 4.56,
+        "started": "2026-12-17T16:22:04+02:00",
+        "preCpuPct": 3.88,
+        "meanCpuPct": 21.89,
+        "peakCpuPct": 25.68
+      },
+      {
+        "engine": "jit",
+        "pass": 1,
+        "setupSeconds": 0.6519778,
+        "seconds": 0.8102308,
+        "threadCpuSeconds": 0.71875,
+        "instructions": 35196928,
+        "size": 64000,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "startTic": 1,
+        "endTic": 36,
+        "fallback": 288173,
+        "compiled": 183,
+        "logicalCpuPeaks": "{\"2\":100.0,\"3\":31.15,\"6\":100.0,\"7\":28.57}",
+        "peakSiblingPct": 31.15,
+        "peakOtherCpuPct": 2.71,
+        "peakOffCpuPct": 4.56,
+        "started": "2026-12-17T16:22:04+02:00",
+        "preCpuPct": 3.88,
+        "meanCpuPct": 21.89,
+        "peakCpuPct": 25.68
+      },
+      {
+        "engine": "jit",
+        "pass": 2,
+        "setupSeconds": 0.3688058,
+        "seconds": 0.3665903,
+        "threadCpuSeconds": 0.34375,
+        "instructions": 35196928,
+        "size": 64000,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "startTic": 1,
+        "endTic": 36,
+        "fallback": 211955,
+        "compiled": 31,
+        "logicalCpuPeaks": "{\"2\":100.0,\"3\":31.15,\"6\":100.0,\"7\":28.57}",
+        "peakSiblingPct": 31.15,
+        "peakOtherCpuPct": 2.71,
+        "peakOffCpuPct": 4.56,
+        "started": "2026-12-17T16:22:04+02:00",
+        "preCpuPct": 3.88,
+        "meanCpuPct": 21.89,
+        "peakCpuPct": 25.68
+      },
+      {
+        "engine": "jit",
+        "pass": 3,
+        "setupSeconds": 0.1875834,
+        "seconds": 0.2578296,
+        "threadCpuSeconds": 0.265625,
+        "instructions": 35196928,
+        "size": 64000,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "startTic": 1,
+        "endTic": 36,
+        "fallback": 162630,
+        "compiled": 41,
+        "logicalCpuPeaks": "{\"2\":100.0,\"3\":31.15,\"6\":100.0,\"7\":28.57}",
+        "peakSiblingPct": 31.15,
+        "peakOtherCpuPct": 2.71,
+        "peakOffCpuPct": 4.56,
+        "started": "2026-12-17T16:22:04+02:00",
+        "preCpuPct": 3.88,
+        "meanCpuPct": 21.89,
+        "peakCpuPct": 25.68
+      },
+      {
+        "engine": "jit",
+        "pass": 4,
+        "setupSeconds": 0.1782297,
+        "seconds": 0.2549232,
+        "threadCpuSeconds": 0.234375,
+        "instructions": 35196928,
+        "size": 64000,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "startTic": 1,
+        "endTic": 36,
+        "fallback": 145034,
+        "compiled": 26,
+        "logicalCpuPeaks": "{\"2\":100.0,\"3\":31.15,\"6\":100.0,\"7\":28.57}",
+        "peakSiblingPct": 31.15,
+        "peakOtherCpuPct": 2.71,
+        "peakOffCpuPct": 4.56,
+        "started": "2026-12-17T16:22:04+02:00",
+        "preCpuPct": 3.88,
+        "meanCpuPct": 21.89,
+        "peakCpuPct": 25.68
+      },
+      {
+        "engine": "jit",
+        "pass": 5,
+        "setupSeconds": 0.1855436,
+        "seconds": 0.2571652,
+        "threadCpuSeconds": 0.234375,
+        "instructions": 35196928,
+        "size": 64000,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "startTic": 1,
+        "endTic": 36,
+        "fallback": 123479,
+        "compiled": 26,
+        "logicalCpuPeaks": "{\"2\":100.0,\"3\":31.15,\"6\":100.0,\"7\":28.57}",
+        "peakSiblingPct": 31.15,
+        "peakOtherCpuPct": 2.71,
+        "peakOffCpuPct": 4.56,
+        "started": "2026-12-17T16:22:04+02:00",
+        "preCpuPct": 3.88,
+        "meanCpuPct": 21.89,
+        "peakCpuPct": 25.68
+      },
+      {
+        "engine": "jit",
+        "pass": 6,
+        "setupSeconds": 0.1817209,
+        "seconds": 0.2427313,
+        "threadCpuSeconds": 0.25,
+        "instructions": 35196928,
+        "size": 64000,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "startTic": 1,
+        "endTic": 36,
+        "fallback": 109598,
+        "compiled": 31,
+        "logicalCpuPeaks": "{\"2\":100.0,\"3\":31.15,\"6\":100.0,\"7\":28.57}",
+        "peakSiblingPct": 31.15,
+        "peakOtherCpuPct": 2.71,
+        "peakOffCpuPct": 4.56,
+        "started": "2026-12-17T16:22:04+02:00",
+        "preCpuPct": 3.88,
+        "meanCpuPct": 21.89,
+        "peakCpuPct": 25.68
+      },
+      {
+        "engine": "jit",
+        "pass": 7,
+        "setupSeconds": 0.1866458,
+        "seconds": 0.2196291,
+        "threadCpuSeconds": 0.21875,
+        "instructions": 35196928,
+        "size": 64000,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "startTic": 1,
+        "endTic": 36,
+        "fallback": 94589,
+        "compiled": 39,
+        "logicalCpuPeaks": "{\"2\":100.0,\"3\":31.15,\"6\":100.0,\"7\":28.57}",
+        "peakSiblingPct": 31.15,
+        "peakOtherCpuPct": 2.71,
+        "peakOffCpuPct": 4.56,
+        "started": "2026-12-17T16:22:04+02:00",
+        "preCpuPct": 3.88,
+        "meanCpuPct": 21.89,
+        "peakCpuPct": 25.68
+      }
+    ],
+    "qemu-doom-1": [
+      {
+        "engine": "qemu",
+        "pass": 0,
+        "seconds": 0.14218139997683465,
+        "size": 64000,
+        "startTic": 1,
+        "endTic": 36,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "processCpuSeconds": 0.28125,
+        "logicalCpuPeaks": "{\"2\":86.15,\"3\":4.62,\"6\":84.38,\"7\":4.55}",
+        "peakSiblingPct": 4.62,
+        "peakOtherCpuPct": 27.66,
+        "peakOffCpuPct": 0.0,
+        "started": "2026-12-17T16:22:23+02:00",
+        "preCpuPct": 2.6,
+        "meanCpuPct": 13.39,
+        "peakCpuPct": 18.92
+      },
+      {
+        "engine": "qemu",
+        "pass": 1,
+        "seconds": 0.14181169995572418,
+        "size": 64000,
+        "startTic": 1,
+        "endTic": 36,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "processCpuSeconds": 0.21875,
+        "logicalCpuPeaks": "{\"2\":86.15,\"3\":4.62,\"6\":84.38,\"7\":4.55}",
+        "peakSiblingPct": 4.62,
+        "peakOtherCpuPct": 27.66,
+        "peakOffCpuPct": 0.0,
+        "started": "2026-12-17T16:22:23+02:00",
+        "preCpuPct": 2.6,
+        "meanCpuPct": 13.39,
+        "peakCpuPct": 18.92
+      },
+      {
+        "engine": "qemu",
+        "pass": 2,
+        "seconds": 0.1403580000041984,
+        "size": 64000,
+        "startTic": 1,
+        "endTic": 36,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "processCpuSeconds": 0.125,
+        "logicalCpuPeaks": "{\"2\":86.15,\"3\":4.62,\"6\":84.38,\"7\":4.55}",
+        "peakSiblingPct": 4.62,
+        "peakOtherCpuPct": 27.66,
+        "peakOffCpuPct": 0.0,
+        "started": "2026-12-17T16:22:23+02:00",
+        "preCpuPct": 2.6,
+        "meanCpuPct": 13.39,
+        "peakCpuPct": 18.92
+      },
+      {
+        "engine": "qemu",
+        "pass": 3,
+        "seconds": 0.13913440000033006,
+        "size": 64000,
+        "startTic": 1,
+        "endTic": 36,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "processCpuSeconds": 0.140625,
+        "logicalCpuPeaks": "{\"2\":86.15,\"3\":4.62,\"6\":84.38,\"7\":4.55}",
+        "peakSiblingPct": 4.62,
+        "peakOtherCpuPct": 27.66,
+        "peakOffCpuPct": 0.0,
+        "started": "2026-12-17T16:22:23+02:00",
+        "preCpuPct": 2.6,
+        "meanCpuPct": 13.39,
+        "peakCpuPct": 18.92
+      },
+      {
+        "engine": "qemu",
+        "pass": 4,
+        "seconds": 0.14279119996353984,
+        "size": 64000,
+        "startTic": 1,
+        "endTic": 36,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "processCpuSeconds": 0.140625,
+        "logicalCpuPeaks": "{\"2\":86.15,\"3\":4.62,\"6\":84.38,\"7\":4.55}",
+        "peakSiblingPct": 4.62,
+        "peakOtherCpuPct": 27.66,
+        "peakOffCpuPct": 0.0,
+        "started": "2026-12-17T16:22:23+02:00",
+        "preCpuPct": 2.6,
+        "meanCpuPct": 13.39,
+        "peakCpuPct": 18.92
+      },
+      {
+        "engine": "qemu",
+        "pass": 5,
+        "seconds": 0.14065149996895343,
+        "size": 64000,
+        "startTic": 1,
+        "endTic": 36,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "processCpuSeconds": 0.140625,
+        "logicalCpuPeaks": "{\"2\":86.15,\"3\":4.62,\"6\":84.38,\"7\":4.55}",
+        "peakSiblingPct": 4.62,
+        "peakOtherCpuPct": 27.66,
+        "peakOffCpuPct": 0.0,
+        "started": "2026-12-17T16:22:23+02:00",
+        "preCpuPct": 2.6,
+        "meanCpuPct": 13.39,
+        "peakCpuPct": 18.92
+      },
+      {
+        "engine": "qemu",
+        "pass": 6,
+        "seconds": 0.1439750000135973,
+        "size": 64000,
+        "startTic": 1,
+        "endTic": 36,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "processCpuSeconds": 0.140625,
+        "logicalCpuPeaks": "{\"2\":86.15,\"3\":4.62,\"6\":84.38,\"7\":4.55}",
+        "peakSiblingPct": 4.62,
+        "peakOtherCpuPct": 27.66,
+        "peakOffCpuPct": 0.0,
+        "started": "2026-12-17T16:22:23+02:00",
+        "preCpuPct": 2.6,
+        "meanCpuPct": 13.39,
+        "peakCpuPct": 18.92
+      },
+      {
+        "engine": "qemu",
+        "pass": 7,
+        "seconds": 0.14108159998431802,
+        "size": 64000,
+        "startTic": 1,
+        "endTic": 36,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "processCpuSeconds": 0.140625,
+        "logicalCpuPeaks": "{\"2\":86.15,\"3\":4.62,\"6\":84.38,\"7\":4.55}",
+        "peakSiblingPct": 4.62,
+        "peakOtherCpuPct": 27.66,
+        "peakOffCpuPct": 0.0,
+        "started": "2026-12-17T16:22:23+02:00",
+        "preCpuPct": 2.6,
+        "meanCpuPct": 13.39,
+        "peakCpuPct": 18.92
+      }
+    ]
+  },
+  "rejectedChecks": [
+    [
+      {
+        "engine": "jit",
+        "pass": 0,
+        "setupSeconds": 2.9148901,
+        "seconds": 2.2150512,
+        "threadCpuSeconds": 2.125,
+        "instructions": 35196928,
+        "size": 64000,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "startTic": 1,
+        "endTic": 36,
+        "fallback": 697244,
+        "compiled": 471,
+        "logicalCpuPeaks": "{\"2\":100.0,\"3\":33.33,\"6\":100.0,\"7\":63.77}",
+        "peakSiblingPct": 63.77,
+        "peakOtherCpuPct": 6.83,
+        "peakOffCpuPct": 4.07,
+        "started": "2026-12-17T16:21:40+02:00",
+        "preCpuPct": 1.89,
+        "meanCpuPct": 27.35,
+        "peakCpuPct": 51.92
+      },
+      {
+        "engine": "jit",
+        "pass": 1,
+        "setupSeconds": 1.1251554,
+        "seconds": 0.696807,
+        "threadCpuSeconds": 0.6875,
+        "instructions": 35196928,
+        "size": 64000,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "startTic": 1,
+        "endTic": 36,
+        "fallback": 257128,
+        "compiled": 111,
+        "logicalCpuPeaks": "{\"2\":100.0,\"3\":33.33,\"6\":100.0,\"7\":63.77}",
+        "peakSiblingPct": 63.77,
+        "peakOtherCpuPct": 6.83,
+        "peakOffCpuPct": 4.07,
+        "started": "2026-12-17T16:21:40+02:00",
+        "preCpuPct": 1.89,
+        "meanCpuPct": 27.35,
+        "peakCpuPct": 51.92
+      },
+      {
+        "engine": "jit",
+        "pass": 2,
+        "setupSeconds": 0.375207,
+        "seconds": 0.5472326,
+        "threadCpuSeconds": 0.53125,
+        "instructions": 35196928,
+        "size": 64000,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "startTic": 1,
+        "endTic": 36,
+        "fallback": 168626,
+        "compiled": 69,
+        "logicalCpuPeaks": "{\"2\":100.0,\"3\":33.33,\"6\":100.0,\"7\":63.77}",
+        "peakSiblingPct": 63.77,
+        "peakOtherCpuPct": 6.83,
+        "peakOffCpuPct": 4.07,
+        "started": "2026-12-17T16:21:40+02:00",
+        "preCpuPct": 1.89,
+        "meanCpuPct": 27.35,
+        "peakCpuPct": 51.92
+      },
+      {
+        "engine": "jit",
+        "pass": 3,
+        "setupSeconds": 0.3153235,
+        "seconds": 0.4266267,
+        "threadCpuSeconds": 0.390625,
+        "instructions": 35196928,
+        "size": 64000,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "startTic": 1,
+        "endTic": 36,
+        "fallback": 140185,
+        "compiled": 40,
+        "logicalCpuPeaks": "{\"2\":100.0,\"3\":33.33,\"6\":100.0,\"7\":63.77}",
+        "peakSiblingPct": 63.77,
+        "peakOtherCpuPct": 6.83,
+        "peakOffCpuPct": 4.07,
+        "started": "2026-12-17T16:21:40+02:00",
+        "preCpuPct": 1.89,
+        "meanCpuPct": 27.35,
+        "peakCpuPct": 51.92
+      },
+      {
+        "engine": "jit",
+        "pass": 4,
+        "setupSeconds": 0.3011427,
+        "seconds": 0.3109781,
+        "threadCpuSeconds": 0.3125,
+        "instructions": 35196928,
+        "size": 64000,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "startTic": 1,
+        "endTic": 36,
+        "fallback": 121373,
+        "compiled": 47,
+        "logicalCpuPeaks": "{\"2\":100.0,\"3\":33.33,\"6\":100.0,\"7\":63.77}",
+        "peakSiblingPct": 63.77,
+        "peakOtherCpuPct": 6.83,
+        "peakOffCpuPct": 4.07,
+        "started": "2026-12-17T16:21:40+02:00",
+        "preCpuPct": 1.89,
+        "meanCpuPct": 27.35,
+        "peakCpuPct": 51.92
+      },
+      {
+        "engine": "jit",
+        "pass": 5,
+        "setupSeconds": 0.1854858,
+        "seconds": 0.2532524,
+        "threadCpuSeconds": 0.25,
+        "instructions": 35196928,
+        "size": 64000,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "startTic": 1,
+        "endTic": 36,
+        "fallback": 106619,
+        "compiled": 33,
+        "logicalCpuPeaks": "{\"2\":100.0,\"3\":33.33,\"6\":100.0,\"7\":63.77}",
+        "peakSiblingPct": 63.77,
+        "peakOtherCpuPct": 6.83,
+        "peakOffCpuPct": 4.07,
+        "started": "2026-12-17T16:21:40+02:00",
+        "preCpuPct": 1.89,
+        "meanCpuPct": 27.35,
+        "peakCpuPct": 51.92
+      },
+      {
+        "engine": "jit",
+        "pass": 6,
+        "setupSeconds": 0.2301397,
+        "seconds": 0.4828245,
+        "threadCpuSeconds": 0.359375,
+        "instructions": 35196928,
+        "size": 64000,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "startTic": 1,
+        "endTic": 36,
+        "fallback": 82201,
+        "compiled": 76,
+        "logicalCpuPeaks": "{\"2\":100.0,\"3\":33.33,\"6\":100.0,\"7\":63.77}",
+        "peakSiblingPct": 63.77,
+        "peakOtherCpuPct": 6.83,
+        "peakOffCpuPct": 4.07,
+        "started": "2026-12-17T16:21:40+02:00",
+        "preCpuPct": 1.89,
+        "meanCpuPct": 27.35,
+        "peakCpuPct": 51.92
+      },
+      {
+        "engine": "jit",
+        "pass": 7,
+        "setupSeconds": 0.288665,
+        "seconds": 0.3178992,
+        "threadCpuSeconds": 0.3125,
+        "instructions": 35196928,
+        "size": 64000,
+        "sha256": "fe33d91bb416b2b9a5fb0e89007e5f2913c1483336db4da3109eab7db71d07eb",
+        "startTic": 1,
+        "endTic": 36,
+        "fallback": 63995,
+        "compiled": 18,
+        "logicalCpuPeaks": "{\"2\":100.0,\"3\":33.33,\"6\":100.0,\"7\":63.77}",
+        "peakSiblingPct": 63.77,
+        "peakOtherCpuPct": 6.83,
+        "peakOffCpuPct": 4.07,
+        "started": "2026-12-17T16:21:40+02:00",
+        "preCpuPct": 1.89,
+        "meanCpuPct": 27.35,
+        "peakCpuPct": 51.92
+      }
+    ],
+    [
+      {
+        "engine": "qemu",
+        "pass": 0,
+        "seconds": 12.474553400010336,
+        "size": 64000,
+        "startTic": 0,
+        "endTic": 2134,
+        "sha256": "51cc6263bbadaecf80f8d95c519c4e88ea46ca036d0a8a4efee10e2e9f229aae",
+        "processCpuSeconds": 13.40625,
+        "logicalCpuPeaks": "{\"2\":84.62,\"3\":35.94,\"6\":100.0,\"7\":36.92}",
+        "peakSiblingPct": 36.92,
+        "peakOtherCpuPct": 28.86,
+        "peakOffCpuPct": 0.79,
+        "started": "2026-12-17T16:20:05+02:00",
+        "preCpuPct": 2.86,
+        "meanCpuPct": 18.67,
+        "peakCpuPct": 47.05
+      },
+      {
+        "engine": "qemu",
+        "pass": 1,
+        "seconds": 12.67912799998885,
+        "size": 64000,
+        "startTic": 0,
+        "endTic": 2134,
+        "sha256": "51cc6263bbadaecf80f8d95c519c4e88ea46ca036d0a8a4efee10e2e9f229aae",
+        "processCpuSeconds": 12.59375,
+        "logicalCpuPeaks": "{\"2\":84.62,\"3\":35.94,\"6\":100.0,\"7\":36.92}",
+        "peakSiblingPct": 36.92,
+        "peakOtherCpuPct": 28.86,
+        "peakOffCpuPct": 0.79,
+        "started": "2026-12-17T16:20:05+02:00",
+        "preCpuPct": 2.86,
+        "meanCpuPct": 18.67,
+        "peakCpuPct": 47.05
+      },
+      {
+        "engine": "qemu",
+        "pass": 2,
+        "seconds": 12.174485800031107,
+        "size": 64000,
+        "startTic": 0,
+        "endTic": 2134,
+        "sha256": "51cc6263bbadaecf80f8d95c519c4e88ea46ca036d0a8a4efee10e2e9f229aae",
+        "processCpuSeconds": 12.078125,
+        "logicalCpuPeaks": "{\"2\":84.62,\"3\":35.94,\"6\":100.0,\"7\":36.92}",
+        "peakSiblingPct": 36.92,
+        "peakOtherCpuPct": 28.86,
+        "peakOffCpuPct": 0.79,
+        "started": "2026-12-17T16:20:05+02:00",
+        "preCpuPct": 2.86,
+        "meanCpuPct": 18.67,
+        "peakCpuPct": 47.05
+      }
+    ]
+  ],
+  "splitChecks": {
+    "quietsplit": {
+      "accepted": true,
+      "load": {
+        "logicalCpuPeaks": "{\"2\":100.0,\"3\":39.06,\"6\":100.0,\"7\":35.94}",
+        "peakSiblingPct": 39.06,
+        "peakOtherCpuPct": 7.57,
+        "peakOffCpuPct": 6.67,
+        "started": "2026-12-17T16:22:37+02:00",
+        "preCpuPct": 4.79,
+        "meanCpuPct": 19.47,
+        "peakCpuPct": 36.85
+      },
+      "passes": [
+        {
+          "engine": "jit",
+          "pass": 0,
+          "setupSeconds": 1.323373,
+          "seconds": 17.6954888,
+          "threadCpuSeconds": 16.515625,
+          "instructions": 2222798848,
+          "size": 64000,
+          "sha256": "51cc6263bbadaecf80f8d95c519c4e88ea46ca036d0a8a4efee10e2e9f229aae",
+          "startTic": 0,
+          "endTic": 2134,
+          "fallback": 6178746,
+          "compiled": 2717,
+          "tic1": 1.3591742,
+          "tic1Fallback": 968326,
+          "tic1Instructions": 11137024,
+          "tic35": 3.0728062,
+          "tic35Fallback": 1580276,
+          "tic35Instructions": 33622016
+        },
+        {
+          "engine": "jit",
+          "pass": 1,
+          "setupSeconds": 0.0842621,
+          "seconds": 12.3782628,
+          "threadCpuSeconds": 12.328125,
+          "instructions": 2222798848,
+          "size": 64000,
+          "sha256": "51cc6263bbadaecf80f8d95c519c4e88ea46ca036d0a8a4efee10e2e9f229aae",
+          "startTic": 0,
+          "endTic": 2134,
+          "fallback": 1065400,
+          "compiled": 1291,
+          "tic1": 0.0621222,
+          "tic1Fallback": 24244,
+          "tic1Instructions": 11137024,
+          "tic35": 0.1704281,
+          "tic35Fallback": 35123,
+          "tic35Instructions": 33622016
+        },
+        {
+          "engine": "jit",
+          "pass": 2,
+          "setupSeconds": 0.080719,
+          "seconds": 12.2594942,
+          "threadCpuSeconds": 12.25,
+          "instructions": 2222798848,
+          "size": 64000,
+          "sha256": "51cc6263bbadaecf80f8d95c519c4e88ea46ca036d0a8a4efee10e2e9f229aae",
+          "startTic": 0,
+          "endTic": 2134,
+          "fallback": 857538,
+          "compiled": 434,
+          "tic1": 0.0592957,
+          "tic1Fallback": 7051,
+          "tic1Instructions": 11137024,
+          "tic35": 0.1697499,
+          "tic35Fallback": 14231,
+          "tic35Instructions": 33622016
+        }
+      ]
+    },
+    "quietqemu": {
+      "accepted": true,
+      "load": {
+        "logicalCpuPeaks": "{\"2\":73.85,\"3\":23.44,\"6\":93.85,\"7\":27.69}",
+        "peakSiblingPct": 27.69,
+        "peakOtherCpuPct": 24.55,
+        "peakOffCpuPct": 0.0,
+        "started": "2026-12-17T16:23:27+02:00",
+        "preCpuPct": 3.94,
+        "meanCpuPct": 12.02,
+        "peakCpuPct": 24.1
+      },
+      "passes": [
+        {
+          "engine": "qemu",
+          "pass": 0,
+          "seconds": 11.863116900145542,
+          "size": 64000,
+          "startTic": 0,
+          "endTic": 2134,
+          "sha256": "51cc6263bbadaecf80f8d95c519c4e88ea46ca036d0a8a4efee10e2e9f229aae",
+          "processCpuSeconds": 12.53125,
+          "tic1": 0.04790730000240728,
+          "tic35": 0.12787720013875514
+        },
+        {
+          "engine": "qemu",
+          "pass": 1,
+          "seconds": 11.85269390034955,
+          "size": 64000,
+          "startTic": 0,
+          "endTic": 2134,
+          "sha256": "51cc6263bbadaecf80f8d95c519c4e88ea46ca036d0a8a4efee10e2e9f229aae",
+          "processCpuSeconds": 11.859375,
+          "tic1": 0.0331558000179939,
+          "tic35": 0.1115171003038995
+        },
+        {
+          "engine": "qemu",
+          "pass": 2,
+          "seconds": 11.703089299960993,
+          "size": 64000,
+          "startTic": 0,
+          "endTic": 2134,
+          "sha256": "51cc6263bbadaecf80f8d95c519c4e88ea46ca036d0a8a4efee10e2e9f229aae",
+          "processCpuSeconds": 11.703125,
+          "tic1": 0.03334520000498742,
+          "tic35": 0.10975750000216067
+        }
+      ]
+    }
+  }
+}

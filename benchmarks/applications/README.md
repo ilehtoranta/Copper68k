@@ -1,6 +1,6 @@
 # Copper68k application benchmarks
 
-[Published tables](https://ilehtoranta.github.io/Copper68k/#benchmarks) · [Engine comparison](#engine-comparison) · [Measured data](results/1.5.36/) · [Input identities](inputs.json)
+[Published tables](https://ilehtoranta.github.io/Copper68k/#benchmarks) · [Engine comparison](#engine-comparison) · [Doom JIT profile](doom-profile-1.5.36.md) · [JIT improvements vs 1.5.36](diagnostics/README.md) · [Measured data](results/1.5.36/) · [Input identities](inputs.json)
 
 This Windows x64 protocol measures time spent executing useful guest work. The CPU tests and the complete Amiga replays answer different questions. Compare the interpreter and JIT within a CPU row. Use the replays to estimate headless emulation speed on a PAL A500.
 
@@ -54,6 +54,16 @@ Before each measured process the harness samples Windows GetSystemTimes in three
 During execution, total host CPU use includes the benchmark. We reject the entire process and wait again if average use exceeds 25% or any full one-second sample exceeds 45%. Shorter runs use the process average as their peak. We keep the first qualifying series regardless of elapsed time. The limit on an individual process is 600 seconds. These are elapsed times on one host and do not measure hardware cycle accuracy.
 
 Each process records its local start time and UTC offset, highest preflight reading, mean and peak load, and the number of preceding load rejections. These values repeat across all passes from that process. The offline checks enforce the same limits on all published series.
+
+### Detecting contention on the benchmark cores
+
+The current Windows x64 launcher also reads the process affinity, physical core topology and per-logical-CPU utilization. It supports a single Windows processor group. It records `logicalCpuPeaks` for the selected CPUs and their SMT siblings at roughly one-second intervals, including a final interval if it lasts at least 250 ms. A whole process is retried when any of these checks fails.
+
+* `peakSiblingPct` must stay at or below 50% on every sibling outside the affinity mask.
+* `peakOtherCpuPct` must stay at or below half a logical CPU (50 percentage points). The monitor subtracts the child’s CPU time from total utilization inside the mask. A Windows job object accounts for the Python adapter and its QEMU child together, including helper threads.
+* `peakOffCpuPct` must stay at or below 15% for each timed playback lasting at least one second. Copper68k reports the emulation thread’s CPU seconds. QEMU reports process CPU seconds, which include helper threads and can underestimate descheduling. Shorter playbacks still use the utilization checks.
+
+These thresholds can miss brief interference. The [controlled replay experiment](diagnostics/doom-round2-profile.md#why-was-one-warm-series-so-slow) shows why the system-wide measurements alone can miss a competing thread. The published 1.5.36 results predate the new fields and retain their original validation criteria.
 
 ## Verify the published data
 

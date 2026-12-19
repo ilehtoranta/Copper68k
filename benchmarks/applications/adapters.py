@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 
 from compare import COMPAT, EXPECTED, ORIGINAL, paths
+from run import process_seconds
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "comparison"))
 from qemu_m68k import _command, _connect
@@ -32,7 +33,7 @@ LAYOUT = {
 }
 
 
-def emit(engine, k, seconds, first, last, buf):
+def emit(engine, k, seconds, first, last, buf, **extra):
     print(
         json.dumps(
             {
@@ -43,6 +44,7 @@ def emit(engine, k, seconds, first, last, buf):
                 "startTic": first,
                 "endTic": last,
                 "sha256": hashlib.sha256(buf).hexdigest(),
+                **extra,
             }
         )
     )
@@ -209,8 +211,10 @@ def qemu_run(target, name, count, exe):
                     if read(0x804, 4) != struct.pack(">I", 1):
                         raise RuntimeError("setup")
                     check("M808,4:00000001")
+                    before = process_seconds(child)
                     seconds = resume(done)
-                    emit("qemu", i, seconds, *output(name, read))
+                    cpu = process_seconds(child) - before
+                    emit("qemu", i, seconds, *output(name, read), processCpuSeconds=cpu)
         finally:
             child.terminate()
 

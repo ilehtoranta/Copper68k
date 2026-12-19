@@ -4301,6 +4301,7 @@ namespace Copper68k
         private readonly bool _hasModelSpecificInstructions;
         private readonly bool _enableAdvancedFastPath;
         private readonly bool _use040StreamDispatch;
+        internal bool UseJitFallbackDispatch { get; init; }
         private readonly bool _enableM68020StackMode;
         private int _ec020DecodeOverlap;
         private uint _ec020DecodeOverlapPc;
@@ -4637,15 +4638,20 @@ namespace Copper68k
             // decoding before the ordinary integer table can be consulted.
             if (direct && (opcode >> 12) is not (0 or 8 or 15))
             {
-                var fast = (M68kAdvancedFastKind)_fastKinds[opcode];
-                if (fast != M68kAdvancedFastKind.None)
-                    ExecuteHotInstruction(fast, opcode);
-                else if (!ExecuteDispatchedInstruction(opcode, _opcodeKinds[opcode]))
-                    ExecuteUndispatchedInstruction(opcode);
+                ExecutePredecodedInteger(opcode);
                 return;
             }
 
             ExecuteDecodedInstruction(opcode);
+        }
+
+        private void ExecutePredecodedInteger(ushort opcode)
+        {
+            var fast = (M68kAdvancedFastKind)_fastKinds[opcode];
+            if (fast != M68kAdvancedFastKind.None)
+                ExecuteHotInstruction(fast, opcode);
+            else if (!ExecuteDispatchedInstruction(opcode, _opcodeKinds[opcode]))
+                ExecuteUndispatchedInstruction(opcode);
         }
 
         private void ExecuteDecodedInstruction(ushort opcode)
@@ -4659,6 +4665,15 @@ namespace Copper68k
                 { ExecuteCmpLongAddressDisplacementToData(opcode); return; }
                 if ((opcode & 0xFF00) == 0x6700 && (opcode & 0xFF) is not (0 or 0xFF))
                 { ExecuteByteBranch(opcode); return; }
+                // While a trace is pending use the stream decoder's tables
+                // keyed by the fetched word. Keep the normal fetch pipeline,
+                // continuation handling and all operand accesses in place.
+                if (UseJitFallbackDispatch && _enableAdvancedFastPath &&
+                    (opcode >> 12) is not (0 or 8 or 15) && State.M68040Mmu.DirectIdentityAccessEnabled)
+                {
+                    ExecutePredecodedInteger(opcode);
+                    return;
+                }
             }
             if (TryExecuteModule(opcode) || TryExecuteExtendedSystem(opcode) || TryExecutePackUnpack(opcode)) return;
 
@@ -9124,6 +9139,12 @@ namespace Copper68k
 
         private void LinkFrame(int register, int displacement)
         {
+            PushLinkFrame(register, displacement);
+            CompleteTiming(M68kInstructionTimingKey.LinkLong);
+        }
+
+        internal void PushLinkFrame(int register, int displacement)
+        {
             var savedFramePointer = register == 7 && _profile.Model == M68kAcceleratorModel.M68040
                 ? State.A[7] - 4 : State.A[register];
             try
@@ -9138,7 +9159,6 @@ namespace Copper68k
             }
 
             SetLinkFrame(register, displacement);
-            CompleteTiming(M68kInstructionTimingKey.LinkLong);
         }
 
         private void SetLinkFrame(int register, int displacement)
@@ -9151,12 +9171,16 @@ namespace Copper68k
         {
             BeginInstruction(opcode);
             _ = FetchWord();
-            var register = opcode & 7;
+            PopLinkFrame(opcode & 7);
+            CompleteTiming(M68kInstructionTimingKey.LinkLong);
+        }
+
+        internal void PopLinkFrame(int register)
+        {
             var frame = State.A[register];
             var restoredRegister = ReadLong(frame);
             State.SetActiveStackPointer(frame + 4);
             WriteGeneralRegister(true, register, restoredRegister);
-            CompleteTiming(M68kInstructionTimingKey.LinkLong);
         }
 
         private void ExecuteExtbLong(ushort opcode)
@@ -14768,7 +14792,7 @@ namespace Copper68k
             State.SetFlag(M68kCpuState.Carry, false);
         }
 
-        private void ExecuteDivideLong(
+        internal void ExecuteDivideLong(
             uint source,
             int quotientRegister,
             int remainderRegister,

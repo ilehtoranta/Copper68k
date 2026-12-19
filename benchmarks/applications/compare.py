@@ -141,6 +141,8 @@ def measure(target, name, engine, qemu):
                 "workload": name,
                 "engine": engine,
                 "pass": idx,
+                "threadCpuSeconds": row.get("threadCpuSeconds", ""),
+                "processCpuSeconds": row.get("processCpuSeconds", ""),
                 **{
                     k: row[k]
                     for k in ("seconds", "size", "sha256", "startTic", "endTic")

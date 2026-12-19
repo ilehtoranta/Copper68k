@@ -11,6 +11,7 @@ import os
 import statistics
 import subprocess
 import time
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
@@ -128,11 +129,160 @@ def wait_idle():
     return max(windows), prev
 
 
+# All launcher processes inherit a fixed affinity. Count work on the selected
+# CPUs separately from work on their unselected SMT siblings.
+def affinity_cpus():
+    kernel = ctypes.windll.kernel32
+    if (
+        ctypes.sizeof(ctypes.c_void_p) != 8
+        or kernel.GetActiveProcessorGroupCount() != 1
+    ):
+        raise RuntimeError("CPU monitor requires Windows x64 with one processor group")
+
+    class Info(ctypes.Structure):
+        _fields_ = [
+            ("mask", ctypes.c_size_t),
+            ("relationship", ctypes.c_int),
+            ("data", ctypes.c_uint64 * 2),
+        ]
+
+    mask, system = ctypes.c_size_t(), ctypes.c_size_t()
+    if not kernel.GetProcessAffinityMask(
+        ctypes.c_void_p(-1), ctypes.byref(mask), ctypes.byref(system)
+    ):
+        raise ctypes.WinError()
+    length = ctypes.c_ulong()
+    kernel.GetLogicalProcessorInformation(None, ctypes.byref(length))
+    entries = (Info * (length.value // ctypes.sizeof(Info)))()
+    if not kernel.GetLogicalProcessorInformation(entries, ctypes.byref(length)):
+        raise ctypes.WinError()
+    cores = [e.mask for e in entries if e.relationship == 0 and e.mask & mask.value]
+    selected = {i for i in range(64) if mask.value & (1 << i)}
+    related = {i for i in range(64) if any(m & (1 << i) for m in cores)}
+    if not selected <= related:
+        raise RuntimeError("Incomplete processor topology")
+    return selected, related - selected
+
+
+def processor_ticks(cpus):
+    # SystemProcessorPerformanceInformation, one 48-byte record per logical CPU
+    # on Windows x64. First three LARGE_INTEGERs match GetSystemTimes.
+    records = ((ctypes.c_int64 * 6) * 64)()
+    size = ctypes.c_ulong()
+    status = ctypes.windll.ntdll.NtQuerySystemInformation(
+        8, records, ctypes.sizeof(records), ctypes.byref(size)
+    )
+    if status or size.value != 48 * ctypes.windll.kernel32.GetActiveProcessorCount(0):
+        raise RuntimeError("Per-CPU telemetry unavailable")
+    return {i: (records[i][0], records[i][1] + records[i][2]) for i in cpus}
+
+
+def process_seconds(proc):
+    created, exited, kernel, user = [ctypes.c_ulonglong() for _ in range(4)]
+    if not ctypes.windll.kernel32.GetProcessTimes(
+        ctypes.c_void_p(int(proc._handle)),
+        *map(ctypes.byref, (created, exited, kernel, user)),
+    ):
+        raise ctypes.WinError()
+    return (kernel.value + user.value) / 10_000_000
+
+
+@contextmanager
+def benchmark_cpu(proc, include_children):
+    if not include_children:
+        yield lambda: process_seconds(proc)
+        return
+
+    # QEMU runs as a child of the Python adapter. Account for all threads,
+    # including startup work and descendants that exit between samples.
+    kernel = ctypes.windll.kernel32
+    kernel.CreateJobObjectW.restype = ctypes.c_void_p
+    job = ctypes.c_void_p(kernel.CreateJobObjectW(None, None))
+    if not job:
+        raise ctypes.WinError()
+
+    class Accounting(ctypes.Structure):
+        _fields_ = [
+            ("user", ctypes.c_int64),
+            ("kernel", ctypes.c_int64),
+            ("period_user", ctypes.c_int64),
+            ("period_kernel", ctypes.c_int64),
+            ("page_faults", ctypes.c_ulong),
+            ("processes", ctypes.c_ulong),
+            ("active", ctypes.c_ulong),
+            ("terminated", ctypes.c_ulong),
+        ]
+
+    def seconds():
+        info = Accounting()
+        if not kernel.QueryInformationJobObject(
+            job, 1, ctypes.byref(info), ctypes.sizeof(info), None
+        ):
+            raise ctypes.WinError()
+        if proc.returncode == 0 and info.processes < 2:
+            raise RuntimeError("QEMU was missing from adapter CPU accounting")
+        return (info.user + info.kernel) / 10_000_000
+
+    try:
+        if not kernel.AssignProcessToJobObject(job, ctypes.c_void_p(int(proc._handle))):
+            raise ctypes.WinError()
+        yield seconds
+    finally:
+        kernel.CloseHandle(job)
+
+
+def off_cpu_peak(lines):
+    # Ignore tiny intervals where Windows' scheduler tick dominates the delta.
+    peak = 0.0
+    for line in lines:
+        if not line.startswith("{"):
+            continue
+        row = json.loads(line)
+        cpu = row.get("threadCpuSeconds", row.get("processCpuSeconds"))
+        if cpu is not None and row.get("seconds", 0) >= 1:
+            peak = max(peak, 100 * (1 - cpu / row["seconds"]))
+    return round(peak, 2)
+
+
+class CpuMonitor:
+    def __init__(self):
+        self.selected, self.siblings = affinity_cpus()
+        self.cpus = self.selected | self.siblings
+        self.peaks = dict.fromkeys(sorted(self.cpus), 0.0)
+        self.previous = processor_ticks(self.cpus)
+        self.last = time.monotonic()
+        self.cpu = self.other = 0.0
+
+    def sample(self, cpu):
+        now = time.monotonic()
+        elapsed = now - self.last
+        if elapsed < 0.25:
+            return
+        current = processor_ticks(self.cpus)
+        usage = {i: load(self.previous[i], current[i]) for i in self.cpus}
+        for i, value in usage.items():
+            self.peaks[i] = max(self.peaks[i], value)
+        own = 100 * (cpu - self.cpu) / elapsed
+        self.other = max(self.other, sum(usage[i] for i in self.selected) - own)
+        self.previous, self.last, self.cpu = current, now, cpu
+
+    def results(self):
+        return {
+            "logicalCpuPeaks": json.dumps(self.peaks, separators=(",", ":")),
+            "peakSiblingPct": max((self.peaks[i] for i in self.siblings), default=0),
+            "peakOtherCpuPct": round(self.other, 2),
+        }
+
+
 def acceptable(row):
     return (
         0 <= float(row["preCpuPct"]) <= PREFLIGHT_LIMIT
         and 0 <= float(row["meanCpuPct"]) <= MEAN_LIMIT
         and 0 <= float(row["peakCpuPct"]) <= PEAK_LIMIT
+        # Older archived results only recorded system-wide utilization.
+        and 0 <= float(row.get("peakSiblingPct", 0)) <= 50
+        and 0 <= float(row.get("peakOtherCpuPct", 0)) <= 50
+        and 0 <= float(row.get("peakOffCpuPct", 0)) <= 15
     )
 
 
@@ -151,20 +301,24 @@ def attempt(cmd):
     started = datetime.now().astimezone().isoformat(timespec="seconds")
     begin = prev
     readings = []
+    monitor = CpuMonitor()
     with subprocess.Popen(
         cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
     ) as proc:
         try:
-            for i in range(600):
-                try:
-                    output, _ = proc.communicate(timeout=1)
-                    break
-                except subprocess.TimeoutExpired:
-                    cur = ticks()
-                    readings.append(load(prev, cur))
-                    prev = cur
-            else:
-                raise TimeoutError("600-second run limit exceeded")
+            with benchmark_cpu(proc, include_children="qemu" in cmd) as seconds:
+                for i in range(600):
+                    try:
+                        output, _ = proc.communicate(timeout=1)
+                        monitor.sample(seconds())
+                        break
+                    except subprocess.TimeoutExpired:
+                        monitor.sample(seconds())
+                        cur = ticks()
+                        readings.append(load(prev, cur))
+                        prev = cur
+                else:
+                    raise TimeoutError("600-second run limit exceeded")
         finally:
             if proc.poll() is None:
                 proc.kill()
@@ -172,7 +326,10 @@ def attempt(cmd):
     if proc.returncode:
         raise RuntimeError(output[-1500:])
     active = load(begin, ticks())
-    return output.splitlines(), {
+    lines = output.splitlines()
+    return lines, {
+        **monitor.results(),
+        "peakOffCpuPct": off_cpu_peak(lines),
         "started": started,
         "preCpuPct": idle_load,
         "meanCpuPct": active,

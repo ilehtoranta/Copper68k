@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -7,6 +8,18 @@ using Copper68k;
 
 internal static class ApplicationGuest
 {
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool GetThreadTimes(nint thread, out long created, out long exited,
+        out long kernel, out long user);
+
+    private static long ThreadTicks()
+    {
+        if (!OperatingSystem.IsWindows()) return 0;
+        if (!GetThreadTimes(-2, out _, out _, out var kernel, out var user))
+            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+        return kernel + user;
+    }
+
     // See benchmarks/applications/guest.h. The guest waits at each phase boundary.
     const int Ram = 1 << 24, Input = 0xb00000, Stack = 0xfff000, Entry = 0x1000;
     public static void Run(string[] args)
@@ -36,7 +49,10 @@ internal static class ApplicationGuest
             var setup = Until(1);
             var before = jit?.GetJitStatistics() ?? default;
             bus.WriteLongValue(0x808, 1);
+            long startCpu = ThreadTicks();
             var work = Until(2);
+            double? threadCpuSeconds = OperatingSystem.IsWindows()
+                ? (ThreadTicks() - startCpu) / (double)TimeSpan.TicksPerSecond : null;
             var after = jit?.GetJitStatistics() ?? default;
             uint address = bus.ReadLongValue(0x80c), size = bus.ReadLongValue(0x810);
             if (size == 0 || address >= Ram || size > Ram - address)
@@ -45,6 +61,7 @@ internal static class ApplicationGuest
             if (!buffer.ContainsAnyExcept((byte)0)) throw new InvalidDataException("Silent or blank guest output");
             Console.WriteLine(JsonSerializer.Serialize(new {
                 engine, pass, setupSeconds = setup.Seconds, seconds = work.Seconds,
+                threadCpuSeconds,
                 instructions = work.Instructions, size,
                 sha256 = Convert.ToHexStringLower(SHA256.HashData(buffer)),
                 startTic = bus.ReadLongValue(0x814), endTic = bus.ReadLongValue(0x818),

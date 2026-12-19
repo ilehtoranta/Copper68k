@@ -1,0 +1,5098 @@
+{
+  "hashes": {
+    "cpu/Copper68k.dll": "af1f682257d365df46e0fcffb2ce4a1ee9cea4bf6e1a00ab162e6d83ad418003",
+    "cpu/Copper68k.Benchmarks.dll": "9329610f9569a279772ba814c5cd56140e65d60071acc398156fdb5fa87e17dc",
+    "profile/Copper68k.dll": "af1f682257d365df46e0fcffb2ce4a1ee9cea4bf6e1a00ab162e6d83ad418003",
+    "profile/Copper68k.Benchmarks.dll": "66791a79f6c98ec855e7ee92376526989fbdec454bdf8e5304a8a05cd6136483",
+    "output/demo3.bin": "d7ceeb74cc8024b53ba2e4aefb64df43436a7e07cc2fb601ef46eb031f70648d",
+    "output/doom.bin": "1096c3b57f0b0ffe5d7bf0039416eb7115fd6f644769af9c4b658b4ac441869d",
+    "pure/doom1.wad": "1d7d43be501e67d927e415e0b8f3e29c3bf33075e859721816f652a526cac771",
+    "window/Copper68k.dll": "af1f682257d365df46e0fcffb2ce4a1ee9cea4bf6e1a00ab162e6d83ad418003",
+    "window/Copper68k.Benchmarks.dll": "42a13758d5769b8324ce3352e7f5db3553e0f3612961c9b81be9450dc6577492",
+    "qemu-system-m68k.exe": "c53520b74010e112abfdeb845ca6095df167747f38b08f0252b114af06b935c8",
+    "Copper68k/M68kJitCore.cs": "3417855eea941520ab3e21a8ca8e584cfa53ab08c8288a5da89eee898dcd0a5c",
+    "Copper68k/M68kAdvancedTimingInterpreter.cs": "1802f0777ad07d84338522067816f408b9773171b243a71db69403e926695856",
+    "Copper68k/M68kDecodedInstruction.cs": "3c781fef4e4bdf2ae3d0b7a3711a1f931a447e85d149eec8c9dbd2d00db65edb"
+  },
+  "diagnostics": {
+    "a1": {
+      "window": {
+        "pre": 2.54,
+        "avg": 18.55,
+        "peak": 53.12,
+        "pin": "",
+        "driver": "profile",
+        "trace": true
+      },
+      "passes": [
+        {
+          "pass": 0,
+          "seconds": 23.1902063,
+          "threadCpu": 21.703125,
+          "threadCycles": 80144816810,
+          "processor": 44.9375,
+          "elapsedJit": 23.8073007,
+          "currentJit": 0.0168032,
+          "gcPause": 0.085879,
+          "allocated": 212263728,
+          "instructions": 2222798848,
+          "fallback": 5001370,
+          "compiled": 3388,
+          "TraceHits": 54120468,
+          "V2TraceHandoffAttempts": 48567362,
+          "V2TraceHandoffExecutions": 48450410,
+          "V2TraceHandoffFailures": 14152,
+          "V2BusAccessBatchExecutions": 5611601,
+          "AsyncRequestsQueued": 3443,
+          "AsyncRequestsDeduped": 54026,
+          "AsyncWorkerCompilesCompleted": 3523,
+          "AsyncWorkerCompilesFailed": 14,
+          "AsyncWorkerCompileMilliseconds": 20277,
+          "V2SideExitGraphHole": 247,
+          "V2FlagMaterializations": 163525620,
+          "V2BranchPendingFlagChecks": 268163287,
+          "M68040DirectRealFastReads": 651256163,
+          "M68040DirectRealFastWrites": 203564453,
+          "M68040DirectRamWriteCompletionFlushes": 117888388,
+          "V2ZeroWaitReadSlow": 6802784,
+          "V2ZeroWaitWriteSlow": 1012108
+        },
+        {
+          "pass": 1,
+          "seconds": 16.6014779,
+          "threadCpu": 16.296875,
+          "threadCycles": 59957475840,
+          "processor": 20.328125,
+          "elapsedJit": 3.6129559,
+          "currentJit": 6.89e-05,
+          "gcPause": 0.012928,
+          "allocated": 33421136,
+          "instructions": 2222798848,
+          "fallback": 952955,
+          "compiled": 609,
+          "TraceHits": 53876903,
+          "V2TraceHandoffAttempts": 48357337,
+          "V2TraceHandoffExecutions": 48270372,
+          "V2TraceHandoffFailures": 149,
+          "V2BusAccessBatchExecutions": 5567190,
+          "AsyncRequestsQueued": 507,
+          "AsyncRequestsDeduped": 923,
+          "AsyncWorkerCompilesCompleted": 644,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 3192,
+          "V2SideExitGraphHole": 2,
+          "V2FlagMaterializations": 163424441,
+          "V2BranchPendingFlagChecks": 268790125,
+          "M68040DirectRealFastReads": 652100773,
+          "M68040DirectRealFastWrites": 204028349,
+          "M68040DirectRamWriteCompletionFlushes": 118068839,
+          "V2ZeroWaitReadSlow": 6883899,
+          "V2ZeroWaitWriteSlow": 1038197
+        },
+        {
+          "pass": 2,
+          "seconds": 17.6505161,
+          "threadCpu": 17.234375,
+          "threadCycles": 63675948090,
+          "processor": 21.03125,
+          "elapsedJit": 3.1092395,
+          "currentJit": 0.0008002,
+          "gcPause": 0.011045,
+          "allocated": 27515776,
+          "instructions": 2222798848,
+          "fallback": 863714,
+          "compiled": 393,
+          "TraceHits": 53685483,
+          "V2TraceHandoffAttempts": 48150731,
+          "V2TraceHandoffExecutions": 48069960,
+          "V2TraceHandoffFailures": 88,
+          "V2BusAccessBatchExecutions": 5576098,
+          "AsyncRequestsQueued": 399,
+          "AsyncRequestsDeduped": 412,
+          "AsyncWorkerCompilesCompleted": 417,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 2861,
+          "V2SideExitGraphHole": 2,
+          "V2FlagMaterializations": 163237678,
+          "V2BranchPendingFlagChecks": 268790259,
+          "M68040DirectRealFastReads": 652116416,
+          "M68040DirectRealFastWrites": 204039794,
+          "M68040DirectRamWriteCompletionFlushes": 118090333,
+          "V2ZeroWaitReadSlow": 6886959,
+          "V2ZeroWaitWriteSlow": 1038711
+        }
+      ],
+      "profiles": {
+        "First": {
+          "overlapPct": {
+            "generatedLeaf": 46.38,
+            "Movem": 11.65,
+            "Write": 10.16,
+            "Read": 5.09,
+            "Memory": 3.61,
+            "Handoff": 2.11,
+            "JitZeroWait": 1.91,
+            "DirectRam": 1.79,
+            "Frame": 0.5,
+            "Divide": 0.43,
+            "Flag": 0.43,
+            "InvalidateCode": 0.29
+          },
+          "leafPct": {
+            "ExecuteV2BusAccessTraceBatchChain": 9.21,
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 7.11,
+            "ExecuteMovemTransfersForV2Batch": 6.13,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 3.72,
+            "BulkMoveWithWriteBarrier": 3.53,
+            "Until": 3.42,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 2.62,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 2.2,
+            "M68kV2BusAccessTrace_Tier1_00FF7E": 2.15,
+            "M68kV2BusAccessTrace_Tier3_02FED0": 2.1,
+            "M68kV2BusAccessTrace_Tier3_010FE2": 2.08,
+            "TryWriteBankedRamByte": 1.85,
+            "PushInstructionStackLong": 1.63,
+            "MemmoveNative": 1.52,
+            "M68kV2BusAccessTrace_Tier0_02A16C": 1.43,
+            "TryWriteJitZeroWaitMemory": 1.36
+          },
+          "helperPct": {
+            "ExecuteMovemTransfersForV2Batch": 6.13,
+            "TryWriteBankedRamByte": 1.85,
+            "PushInstructionStackLong": 1.55,
+            "TryWriteJitZeroWaitMemory": 1.36,
+            "ExecuteMovem": 1.19,
+            "TryTransferZeroWaitMovemLong": 1.18,
+            "TransferMisalignedLongword": 0.87,
+            "TryWriteBankedRamLong": 0.74,
+            "RecordM68040DirectRamWrite": 0.53,
+            "TranslateM68040MemoryAddress": 0.41,
+            "PullLong": 0.41,
+            "TryResolveM68040DirectRam": 0.36,
+            "ExecuteCompiledMovemForV2Batch": 0.29,
+            "TryReadJitZeroWaitMemory": 0.29,
+            "TryReadBankedRamByte": 0.29,
+            "InvalidateCode": 0.29
+          },
+          "rootPct": {
+            "00FDC8 R_DrawColumn": 10.16,
+            "010FE2 R_MakeSpans": 5.17,
+            "0108A4 R_DrawSpan": 4.04,
+            "0106FC R_DrawSpan": 3.22,
+            "02FED0 __divdf3": 2.85,
+            "00FF7E R_DrawColumn": 2.72,
+            "02FDE2 __muldf3": 2.45,
+            "02A16C R_RenderSegLoop": 1.43,
+            "009FA6 V_DrawPatch": 1.42,
+            "02A1D6 R_RenderSegLoop": 1.21,
+            "001A60 doom_strncasecmp": 1.12,
+            "0304FA __floatsidf": 1.1,
+            "030116 __divdf3": 1.08,
+            "029ABA R_GetColumn": 1.0,
+            "01F084 W_CacheLumpNum": 0.97,
+            "02B90C R_DrawPlanes": 0.96
+          },
+          "phase": "First",
+          "spans": 1355,
+          "stackMs": 23095.8,
+          "mainThreadPct": {
+            "generated": 66.83,
+            "otherBatch": 12.74,
+            "fallbackInterpreter": 10.05,
+            "rest": 5.68,
+            "fallbackObserve": 2.53,
+            "fallbackOther": 1.85,
+            "sideExit": 0.31
+          },
+          "fallbackPct": 14.44,
+          "fallbackByElapsedQuarterPct": [
+            45.6,
+            6.3,
+            3.2,
+            2.6
+          ],
+          "workerPrepareDelegatePct": 93.8,
+          "traceRootPct": {
+            "R_DrawColumn": 13.47,
+            "R_DrawSpan": 7.65,
+            "R_MakeSpans": 5.54,
+            "R_RenderSegLoop": 5.02,
+            "__divdf3": 4.5,
+            "__muldf3": 2.88,
+            "V_DrawPatch": 2.21,
+            "W_CacheLumpNum": 1.46,
+            "R_DrawPlanes": 1.44,
+            "R_StoreWallRange": 1.33,
+            "doom_strncasecmp": 1.12,
+            "R_MapPlane": 1.11
+          },
+          "movemTransferPct": 8.46
+        },
+        "Warmup": {
+          "overlapPct": {
+            "generatedLeaf": 62.47,
+            "Movem": 11.75,
+            "Write": 6.99,
+            "Memory": 2.51,
+            "JitZeroWait": 1.7,
+            "Read": 1.05,
+            "Frame": 0.41,
+            "Handoff": 0.36,
+            "Divide": 0.3,
+            "DirectRam": 0.29,
+            "InvalidateCode": 0.04
+          },
+          "leafPct": {
+            "ExecuteV2BusAccessTraceBatchChain": 9.54,
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 9.28,
+            "ExecuteMovemTransfersForV2Batch": 7.05,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 4.57,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 4.25,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 3.98,
+            "M68kV2BusAccessTrace_Tier3_02FED0": 3.56,
+            "TryWriteBankedRamByte": 3.04,
+            "M68kV2BusAccessTrace_Tier1_00FF7E": 2.53,
+            "M68kV2BusAccessTrace_Tier3_010FE2": 2.12,
+            "Until": 2.02,
+            "PushInstructionStackLong": 1.86,
+            "TryWriteJitZeroWaitMemory": 1.61,
+            "ExecuteMovem": 1.53,
+            "TryWriteBankedRamLong": 1.41,
+            "TryExecuteV2TraceBatch": 1.29
+          },
+          "helperPct": {
+            "ExecuteMovemTransfersForV2Batch": 7.05,
+            "TryWriteBankedRamByte": 3.04,
+            "PushInstructionStackLong": 1.86,
+            "TryWriteJitZeroWaitMemory": 1.61,
+            "ExecuteMovem": 1.53,
+            "TryWriteBankedRamLong": 1.41,
+            "TryTransferZeroWaitMovemLong": 1.13,
+            "TransferMisalignedLongword": 0.73,
+            "PullLong": 0.41,
+            "ExecuteCompiledMovemForV2Batch": 0.34,
+            "FlushM68040DirectRamWrite": 0.29,
+            "ExecuteV2Frame": 0.23,
+            "PushLinkFrame": 0.17,
+            "TryWriteBankedRamWord": 0.13,
+            "TryReadJitZeroWaitMemory": 0.09,
+            "ExecuteCompiledPea": 0.05
+          },
+          "rootPct": {
+            "00FDC8 R_DrawColumn": 12.72,
+            "010FE2 R_MakeSpans": 5.2,
+            "0106FC R_DrawSpan": 4.84,
+            "0108A4 R_DrawSpan": 4.6,
+            "02FDE2 __muldf3": 4.04,
+            "02FED0 __divdf3": 4.0,
+            "00FF7E R_DrawColumn": 3.18,
+            "0301A2 __cmpdf2_internal": 1.84,
+            "0304FA __floatsidf": 1.46,
+            "02B90C R_DrawPlanes": 1.46,
+            "029ABA R_GetColumn": 1.27,
+            "008A04 R_DrawMaskedColumn": 1.26,
+            "02A1D6 R_RenderSegLoop": 1.16,
+            "02A16C R_RenderSegLoop": 1.15,
+            "009FA6 V_DrawPatch": 0.98,
+            "02FD22 __muldf3": 0.95
+          },
+          "phase": "Warmup",
+          "spans": 6861,
+          "stackMs": 16576.9,
+          "mainThreadPct": {
+            "generated": 82.74,
+            "otherBatch": 11.49,
+            "rest": 2.85,
+            "fallbackInterpreter": 1.69,
+            "sideExit": 0.69,
+            "fallbackOther": 0.33,
+            "fallbackObserve": 0.21
+          },
+          "fallbackPct": 2.23,
+          "fallbackByElapsedQuarterPct": [
+            2.6,
+            2.8,
+            2.3,
+            1.3
+          ],
+          "workerPrepareDelegatePct": 99.5,
+          "traceRootPct": {
+            "R_DrawColumn": 16.17,
+            "R_DrawSpan": 9.53,
+            "R_RenderSegLoop": 6.03,
+            "__divdf3": 5.69,
+            "R_MakeSpans": 5.46,
+            "__muldf3": 5.16,
+            "R_DrawPlanes": 2.07,
+            "__cmpdf2_internal": 1.86,
+            "R_DrawMaskedColumn": 1.77,
+            "FixedDiv.part.0": 1.67,
+            "__floatsidf": 1.49,
+            "R_GetColumn": 1.46
+          },
+          "movemTransferPct": 8.75
+        },
+        "Measured": {
+          "overlapPct": {
+            "generatedLeaf": 63.07,
+            "Movem": 11.23,
+            "Write": 7.42,
+            "Memory": 2.83,
+            "JitZeroWait": 2.16,
+            "Read": 0.85,
+            "Frame": 0.43,
+            "DirectRam": 0.42,
+            "Handoff": 0.41,
+            "Divide": 0.4,
+            "InvalidateCode": 0.05,
+            "Flag": 0.01
+          },
+          "leafPct": {
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 9.55,
+            "ExecuteV2BusAccessTraceBatchChain": 9.07,
+            "ExecuteMovemTransfersForV2Batch": 5.81,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 4.63,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 4.58,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 3.63,
+            "TryWriteBankedRamByte": 3.16,
+            "M68kV2BusAccessTrace_Tier3_02FED0": 2.8,
+            "PushInstructionStackLong": 2.51,
+            "M68kV2BusAccessTrace_Tier3_010FE2": 2.42,
+            "M68kV2BusAccessTrace_Tier1_00FF7E": 2.4,
+            "TryWriteJitZeroWaitMemory": 2.11,
+            "Until": 2.01,
+            "ExecuteMovem": 1.71,
+            "TryTransferZeroWaitMovemLong": 1.34,
+            "M68kV2BusAccessTrace_Tier1_02B90C": 1.24
+          },
+          "helperPct": {
+            "ExecuteMovemTransfersForV2Batch": 5.81,
+            "TryWriteBankedRamByte": 3.16,
+            "PushInstructionStackLong": 2.51,
+            "TryWriteJitZeroWaitMemory": 2.11,
+            "ExecuteMovem": 1.71,
+            "TryTransferZeroWaitMovemLong": 1.34,
+            "TryWriteBankedRamLong": 1.24,
+            "TransferMisalignedLongword": 0.43,
+            "FlushM68040DirectRamWrite": 0.42,
+            "PullLong": 0.37,
+            "ExecuteV2Frame": 0.28,
+            "ExecuteCompiledMovemForV2Batch": 0.2,
+            "WriteMemoryValueForV2BatchSlowRef": 0.15,
+            "PushLinkFrame": 0.15,
+            "PushBranchReturnAddress": 0.13,
+            "InvalidateCode": 0.05
+          },
+          "rootPct": {
+            "00FDC8 R_DrawColumn": 13.61,
+            "010FE2 R_MakeSpans": 5.31,
+            "0108A4 R_DrawSpan": 5.08,
+            "0106FC R_DrawSpan": 5.02,
+            "02FDE2 __muldf3": 3.64,
+            "02FED0 __divdf3": 3.0,
+            "00FF7E R_DrawColumn": 2.83,
+            "02B90C R_DrawPlanes": 2.02,
+            "0301A2 __cmpdf2_internal": 1.66,
+            "008A04 R_DrawMaskedColumn": 1.34,
+            "02A1D6 R_RenderSegLoop": 1.25,
+            "0304FA __floatsidf": 1.22,
+            "029ABA R_GetColumn": 1.13,
+            "030116 __divdf3": 0.93,
+            "02FD22 __muldf3": 0.92,
+            "02A16C R_RenderSegLoop": 0.89
+          },
+          "phase": "Measured",
+          "spans": 7351,
+          "stackMs": 17640.8,
+          "mainThreadPct": {
+            "generated": 83.36,
+            "otherBatch": 11.06,
+            "rest": 2.77,
+            "fallbackInterpreter": 1.64,
+            "sideExit": 0.68,
+            "fallbackObserve": 0.28,
+            "fallbackOther": 0.21
+          },
+          "fallbackPct": 2.13,
+          "fallbackByElapsedQuarterPct": [
+            1.8,
+            1.6,
+            2.3,
+            2.8
+          ],
+          "workerPrepareDelegatePct": 89.7,
+          "traceRootPct": {
+            "R_DrawColumn": 16.63,
+            "R_DrawSpan": 10.19,
+            "R_MakeSpans": 5.59,
+            "R_RenderSegLoop": 5.55,
+            "__divdf3": 4.98,
+            "__muldf3": 4.81,
+            "R_DrawPlanes": 2.73,
+            "R_DrawMaskedColumn": 2.05,
+            "FixedDiv.part.0": 1.84,
+            "R_StoreWallRange": 1.74,
+            "__cmpdf2_internal": 1.73,
+            "R_MapPlane": 1.48
+          },
+          "movemTransferPct": 7.97
+        }
+      },
+      "pass2Traces": {
+        "010FE2 R_MakeSpans": {
+          "tier": "Tier3",
+          "length": 68,
+          "hits": 7997929,
+          "bytes": 196,
+          "previousHits": 5325980
+        },
+        "02B932 R_DrawPlanes": {
+          "tier": "Tier1",
+          "length": 28,
+          "hits": 7950945,
+          "bytes": 154,
+          "previousHits": 5300438
+        },
+        "02B90C R_DrawPlanes": {
+          "tier": "Tier1",
+          "length": 14,
+          "hits": 7886751,
+          "bytes": 38,
+          "previousHits": 5257646
+        },
+        "02A16C R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 32,
+          "hits": 4675227,
+          "bytes": 106,
+          "previousHits": 3116874
+        },
+        "00FDC8 R_DrawColumn": {
+          "tier": "Tier3",
+          "length": 51,
+          "hits": 4470551,
+          "bytes": 490,
+          "previousHits": 2974825
+        },
+        "029ABA R_GetColumn": {
+          "tier": "Tier1",
+          "length": 30,
+          "hits": 3202412,
+          "bytes": 112,
+          "previousHits": 2134806
+        },
+        "02A2F2 R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 21,
+          "hits": 2689827,
+          "bytes": 102,
+          "previousHits": 1793517
+        },
+        "02A1D6 R_RenderSegLoop": {
+          "tier": "Tier1",
+          "length": 64,
+          "hits": 2676108,
+          "bytes": 228,
+          "previousHits": 1784483
+        },
+        "02A2B4 R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 29,
+          "hits": 2606593,
+          "bytes": 124,
+          "previousHits": 1737972
+        },
+        "02A3A8 R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 6,
+          "hits": 2186379,
+          "bytes": 22,
+          "previousHits": 1457586
+        },
+        "0076E8 P_DivlineSide": {
+          "tier": "Tier1",
+          "length": 54,
+          "hits": 2172529,
+          "bytes": 128,
+          "previousHits": 1447922
+        },
+        "00B96C Z_ChangeTag2": {
+          "tier": "Tier0",
+          "length": 19,
+          "hits": 1866654,
+          "bytes": 76,
+          "previousHits": 1244355
+        },
+        "02FDE2 __muldf3": {
+          "tier": "Tier1",
+          "length": 46,
+          "hits": 1117567,
+          "bytes": 106,
+          "previousHits": 745472
+        },
+        "00FF7E R_DrawColumn": {
+          "tier": "Tier1",
+          "length": 14,
+          "hits": 911575,
+          "bytes": 52,
+          "previousHits": 608345
+        },
+        "02FED0 __divdf3": {
+          "tier": "Tier3",
+          "length": 128,
+          "hits": 884675,
+          "bytes": 490,
+          "previousHits": 584050
+        },
+        "0106FC R_DrawSpan": {
+          "tier": "Tier3",
+          "length": 56,
+          "hits": 819786,
+          "bytes": 512,
+          "previousHits": 540559
+        },
+        "0108A4 R_DrawSpan": {
+          "tier": "Tier1",
+          "length": 17,
+          "hits": 610630,
+          "bytes": 66,
+          "previousHits": 407715
+        }
+      }
+    },
+    "a2": {
+      "window": {
+        "pre": 4.22,
+        "avg": 21.14,
+        "peak": 93.7,
+        "pin": "",
+        "driver": "profile",
+        "trace": true
+      },
+      "passes": [
+        {
+          "pass": 0,
+          "seconds": 25.4386374,
+          "threadCpu": 23.5,
+          "threadCycles": 86718865070,
+          "processor": 47.65625,
+          "elapsedJit": 26.966785,
+          "currentJit": 0.0218115,
+          "gcPause": 0.100555,
+          "allocated": 212523272,
+          "instructions": 2222798848,
+          "fallback": 5288529,
+          "compiled": 3357,
+          "TraceHits": 54075057,
+          "V2TraceHandoffAttempts": 48483154,
+          "V2TraceHandoffExecutions": 48366334,
+          "V2TraceHandoffFailures": 16879,
+          "V2BusAccessBatchExecutions": 5642740,
+          "AsyncRequestsQueued": 3420,
+          "AsyncRequestsDeduped": 66646,
+          "AsyncWorkerCompilesCompleted": 3491,
+          "AsyncWorkerCompilesFailed": 13,
+          "AsyncWorkerCompileMilliseconds": 22218,
+          "V2SideExitGraphHole": 321,
+          "V2FlagMaterializations": 163498160,
+          "V2BranchPendingFlagChecks": 268129667,
+          "M68040DirectRealFastReads": 651193136,
+          "M68040DirectRealFastWrites": 203528554,
+          "M68040DirectRamWriteCompletionFlushes": 117827232,
+          "V2ZeroWaitReadSlow": 6793600,
+          "V2ZeroWaitWriteSlow": 1008740
+        },
+        {
+          "pass": 1,
+          "seconds": 16.8213389,
+          "threadCpu": 16.453125,
+          "threadCycles": 60917254360,
+          "processor": 20.734375,
+          "elapsedJit": 3.6888893,
+          "currentJit": 7.02e-05,
+          "gcPause": 0.016225,
+          "allocated": 33949880,
+          "instructions": 2222798848,
+          "fallback": 949835,
+          "compiled": 645,
+          "TraceHits": 53856152,
+          "V2TraceHandoffAttempts": 48309948,
+          "V2TraceHandoffExecutions": 48220199,
+          "V2TraceHandoffFailures": 171,
+          "V2BusAccessBatchExecutions": 5595598,
+          "AsyncRequestsQueued": 527,
+          "AsyncRequestsDeduped": 844,
+          "AsyncWorkerCompilesCompleted": 677,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 3215,
+          "V2SideExitGraphHole": 23,
+          "V2FlagMaterializations": 163430671,
+          "V2BranchPendingFlagChecks": 268789160,
+          "M68040DirectRealFastReads": 652101039,
+          "M68040DirectRealFastWrites": 204029316,
+          "M68040DirectRamWriteCompletionFlushes": 118030859,
+          "V2ZeroWaitReadSlow": 6883624,
+          "V2ZeroWaitWriteSlow": 1038126
+        },
+        {
+          "pass": 2,
+          "seconds": 17.1909803,
+          "threadCpu": 16.765625,
+          "threadCycles": 62256937410,
+          "processor": 20.234375,
+          "elapsedJit": 2.9129141,
+          "currentJit": 0.0007785,
+          "gcPause": 0.01281,
+          "allocated": 26678888,
+          "instructions": 2222798848,
+          "fallback": 862532,
+          "compiled": 377,
+          "TraceHits": 53672879,
+          "V2TraceHandoffAttempts": 48114099,
+          "V2TraceHandoffExecutions": 48027836,
+          "V2TraceHandoffFailures": 85,
+          "V2BusAccessBatchExecutions": 5604570,
+          "AsyncRequestsQueued": 383,
+          "AsyncRequestsDeduped": 358,
+          "AsyncWorkerCompilesCompleted": 400,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 2650,
+          "V2SideExitGraphHole": 2,
+          "V2FlagMaterializations": 163252140,
+          "V2BranchPendingFlagChecks": 268788974,
+          "M68040DirectRealFastReads": 652116566,
+          "M68040DirectRealFastWrites": 204040044,
+          "M68040DirectRamWriteCompletionFlushes": 118054439,
+          "V2ZeroWaitReadSlow": 6886754,
+          "V2ZeroWaitWriteSlow": 1038769
+        }
+      ],
+      "profiles": {
+        "First": {
+          "overlapPct": {
+            "generatedLeaf": 48.33,
+            "Movem": 12.01,
+            "Write": 9.43,
+            "Read": 5.01,
+            "Memory": 3.5,
+            "JitZeroWait": 2.04,
+            "Handoff": 1.86,
+            "InvalidateCode": 1.04,
+            "DirectRam": 1.01,
+            "Divide": 0.67,
+            "Frame": 0.49,
+            "Flag": 0.08
+          },
+          "leafPct": {
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 7.52,
+            "ExecuteV2BusAccessTraceBatchChain": 6.69,
+            "ExecuteMovemTransfersForV2Batch": 6.0,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 4.01,
+            "Until": 3.36,
+            "BulkMoveWithWriteBarrier": 3.06,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 2.63,
+            "M68kV2BusAccessTrace_Tier3_010FE2": 2.24,
+            "M68kV2BusAccessTrace_Tier3_02FF36": 2.21,
+            "FindValue": 2.09,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 2.05,
+            "ExecuteMovem": 1.99,
+            "TryWriteJitZeroWaitMemory": 1.83,
+            "MemmoveNative": 1.51,
+            "PushInstructionStackLong": 1.45,
+            "M68kV2BusAccessTrace_Tier1_00FF7E": 1.43
+          },
+          "helperPct": {
+            "ExecuteMovemTransfersForV2Batch": 6.0,
+            "ExecuteMovem": 1.99,
+            "TryWriteJitZeroWaitMemory": 1.83,
+            "PushInstructionStackLong": 1.45,
+            "TryTransferZeroWaitMovemLong": 0.99,
+            "TryWriteBankedRamByte": 0.76,
+            "InvalidateCode": 0.73,
+            "TryWriteBankedRamLong": 0.65,
+            "TransferMisalignedLongword": 0.61,
+            "ExecuteCompiledMovemForV2Batch": 0.32,
+            "RecordM68040DirectRamWrite": 0.31,
+            "PushLinkFrame": 0.26,
+            "ExecuteV2Frame": 0.22,
+            "FlushM68040DirectRamWrite": 0.18,
+            "PullLong": 0.16,
+            "RecordM68040DirectRamRead": 0.15
+          },
+          "rootPct": {
+            "00FDC8 R_DrawColumn": 9.77,
+            "010FE2 R_MakeSpans": 4.78,
+            "0108A4 R_DrawSpan": 4.15,
+            "0106FC R_DrawSpan": 2.79,
+            "02FF36 __divdf3": 2.47,
+            "0301A2 __cmpdf2_internal": 2.12,
+            "02FDE2 __muldf3": 2.06,
+            "00FF7E R_DrawColumn": 1.77,
+            "02B90C R_DrawPlanes": 1.36,
+            "008A04 R_DrawMaskedColumn": 1.32,
+            "01F084 W_CacheLumpNum": 1.24,
+            "009FA6 V_DrawPatch": 0.93,
+            "02A16C R_RenderSegLoop": 0.91,
+            "0304FA __floatsidf": 0.83,
+            "02A1D6 R_RenderSegLoop": 0.82,
+            "02FED0 __divdf3": 0.7
+          },
+          "phase": "First",
+          "spans": 2076,
+          "stackMs": 25405.6,
+          "mainThreadPct": {
+            "generated": 66.12,
+            "fallbackInterpreter": 11.23,
+            "otherBatch": 10.62,
+            "rest": 6.46,
+            "fallbackObserve": 3.02,
+            "fallbackOther": 1.59,
+            "sideExit": 0.97
+          },
+          "fallbackPct": 15.83,
+          "fallbackByElapsedQuarterPct": [
+            49.3,
+            7.7,
+            3.3,
+            3.0
+          ],
+          "workerPrepareDelegatePct": 88.6,
+          "traceRootPct": {
+            "R_DrawColumn": 12.23,
+            "R_DrawSpan": 7.36,
+            "R_MakeSpans": 4.88,
+            "R_RenderSegLoop": 4.82,
+            "__divdf3": 4.2,
+            "__muldf3": 2.87,
+            "__cmpdf2_internal": 2.12,
+            "R_DrawPlanes": 1.79,
+            "R_DrawMaskedColumn": 1.56,
+            "R_MapPlane": 1.5,
+            "W_CacheLumpNum": 1.48,
+            "R_StoreWallRange": 1.21
+          },
+          "movemTransferPct": 8.28
+        },
+        "Warmup": {
+          "overlapPct": {
+            "generatedLeaf": 63.91,
+            "Movem": 12.47,
+            "Write": 5.75,
+            "Memory": 3.49,
+            "JitZeroWait": 2.67,
+            "InvalidateCode": 1.19,
+            "Read": 1.04,
+            "Frame": 0.57,
+            "Handoff": 0.34,
+            "DirectRam": 0.3,
+            "Divide": 0.29
+          },
+          "leafPct": {
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 9.61,
+            "ExecuteV2BusAccessTraceBatchChain": 8.66,
+            "ExecuteMovemTransfersForV2Batch": 6.8,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 5.05,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 4.04,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 3.2,
+            "M68kV2BusAccessTrace_Tier1_00FF7E": 2.81,
+            "M68kV2BusAccessTrace_Tier3_02FF36": 2.75,
+            "M68kV2BusAccessTrace_Tier3_010FE2": 2.61,
+            "Until": 2.48,
+            "TryWriteJitZeroWaitMemory": 2.46,
+            "PushInstructionStackLong": 2.15,
+            "ExecuteMovem": 1.43,
+            "TryTransferZeroWaitMovemLong": 1.21,
+            "InvalidateCode": 1.19,
+            "M68kV2BusAccessTrace_Tier0_02A16C": 1.17
+          },
+          "helperPct": {
+            "ExecuteMovemTransfersForV2Batch": 6.8,
+            "TryWriteJitZeroWaitMemory": 2.46,
+            "PushInstructionStackLong": 2.15,
+            "ExecuteMovem": 1.43,
+            "TryTransferZeroWaitMovemLong": 1.21,
+            "InvalidateCode": 1.19,
+            "TryWriteBankedRamLong": 0.8,
+            "TransferMisalignedLongword": 0.68,
+            "PullLong": 0.46,
+            "ExecuteV2Frame": 0.4,
+            "ExecuteCompiledMovemForV2Batch": 0.35,
+            "TryWriteBankedRamByte": 0.35,
+            "FlushM68040DirectRamWrite": 0.3,
+            "TryReadJitZeroWaitMemory": 0.22,
+            "PushLinkFrame": 0.17,
+            "ExecuteDivideLong": 0.07
+          },
+          "rootPct": {
+            "00FDC8 R_DrawColumn": 12.1,
+            "010FE2 R_MakeSpans": 6.36,
+            "0108A4 R_DrawSpan": 5.17,
+            "0106FC R_DrawSpan": 4.37,
+            "00FF7E R_DrawColumn": 3.3,
+            "02FDE2 __muldf3": 3.2,
+            "02FF36 __divdf3": 2.75,
+            "0301A2 __cmpdf2_internal": 1.64,
+            "02B90C R_DrawPlanes": 1.54,
+            "008A04 R_DrawMaskedColumn": 1.42,
+            "0304FA __floatsidf": 1.4,
+            "02A16C R_RenderSegLoop": 1.17,
+            "029ABA R_GetColumn": 1.12,
+            "007C08 R_PointOnSide": 1.09,
+            "030116 __divdf3": 1.04,
+            "009FA6 V_DrawPatch": 0.93
+          },
+          "phase": "Warmup",
+          "spans": 7211,
+          "stackMs": 16820.7,
+          "mainThreadPct": {
+            "generated": 83.22,
+            "otherBatch": 10.47,
+            "rest": 3.32,
+            "fallbackInterpreter": 1.84,
+            "sideExit": 0.7,
+            "fallbackObserve": 0.38,
+            "fallbackOther": 0.08
+          },
+          "fallbackPct": 2.29,
+          "fallbackByElapsedQuarterPct": [
+            2.7,
+            2.4,
+            1.8,
+            2.3
+          ],
+          "workerPrepareDelegatePct": 94.4,
+          "traceRootPct": {
+            "R_DrawColumn": 15.61,
+            "R_DrawSpan": 9.66,
+            "R_RenderSegLoop": 6.55,
+            "R_MakeSpans": 6.5,
+            "__divdf3": 4.79,
+            "__muldf3": 4.14,
+            "R_DrawMaskedColumn": 2.33,
+            "R_DrawPlanes": 2.31,
+            "R_StoreWallRange": 2.04,
+            "__cmpdf2_internal": 1.67,
+            "R_MapPlane": 1.67,
+            "FixedDiv.part.0": 1.44
+          },
+          "movemTransferPct": 9.48
+        },
+        "Measured": {
+          "overlapPct": {
+            "generatedLeaf": 62.55,
+            "Movem": 13.24,
+            "Write": 5.44,
+            "Memory": 2.86,
+            "JitZeroWait": 2.14,
+            "InvalidateCode": 1.24,
+            "Read": 0.91,
+            "Frame": 0.5,
+            "Divide": 0.49,
+            "Handoff": 0.4,
+            "DirectRam": 0.33,
+            "Flag": 0.01
+          },
+          "leafPct": {
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 10.15,
+            "ExecuteV2BusAccessTraceBatchChain": 9.57,
+            "ExecuteMovemTransfersForV2Batch": 7.64,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 5.02,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 4.06,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 3.28,
+            "M68kV2BusAccessTrace_Tier3_02FF36": 3.16,
+            "PushInstructionStackLong": 2.38,
+            "M68kV2BusAccessTrace_Tier3_010FE2": 2.32,
+            "M68kV2BusAccessTrace_Tier1_00FF7E": 2.16,
+            "Until": 2.04,
+            "TryWriteJitZeroWaitMemory": 2.03,
+            "ExecuteMovem": 1.6,
+            "TryTransferZeroWaitMovemLong": 1.57,
+            "M68kV2BusAccessTrace_Tier1_02B90C": 1.31,
+            "TryExecuteV2TraceBatch": 1.26
+          },
+          "helperPct": {
+            "ExecuteMovemTransfersForV2Batch": 7.64,
+            "PushInstructionStackLong": 2.38,
+            "TryWriteJitZeroWaitMemory": 2.03,
+            "ExecuteMovem": 1.6,
+            "TryTransferZeroWaitMovemLong": 1.57,
+            "InvalidateCode": 1.24,
+            "TryWriteBankedRamLong": 0.87,
+            "TryWriteBankedRamByte": 0.52,
+            "TransferMisalignedLongword": 0.51,
+            "PullLong": 0.36,
+            "FlushM68040DirectRamWrite": 0.33,
+            "ExecuteCompiledMovemForV2Batch": 0.3,
+            "ExecuteV2Frame": 0.28,
+            "PushLinkFrame": 0.22,
+            "TryReadJitZeroWaitMemory": 0.11,
+            "ExecuteCompiledJumpTo": 0.06
+          },
+          "rootPct": {
+            "00FDC8 R_DrawColumn": 13.4,
+            "010FE2 R_MakeSpans": 5.8,
+            "0108A4 R_DrawSpan": 5.14,
+            "0106FC R_DrawSpan": 4.28,
+            "02FDE2 __muldf3": 3.35,
+            "02FF36 __divdf3": 3.16,
+            "00FF7E R_DrawColumn": 2.87,
+            "02B90C R_DrawPlanes": 1.89,
+            "0301A2 __cmpdf2_internal": 1.7,
+            "0304FA __floatsidf": 1.58,
+            "008A04 R_DrawMaskedColumn": 1.34,
+            "029ABA R_GetColumn": 1.22,
+            "01F084 W_CacheLumpNum": 1.12,
+            "030116 __divdf3": 1.04,
+            "02A1D6 R_RenderSegLoop": 0.96,
+            "009FA6 V_DrawPatch": 0.9
+          },
+          "phase": "Measured",
+          "spans": 7555,
+          "stackMs": 17167.1,
+          "mainThreadPct": {
+            "generated": 82.84,
+            "otherBatch": 11.51,
+            "rest": 2.95,
+            "fallbackInterpreter": 1.58,
+            "sideExit": 0.62,
+            "fallbackObserve": 0.26,
+            "fallbackOther": 0.25
+          },
+          "fallbackPct": 2.09,
+          "fallbackByElapsedQuarterPct": [
+            1.6,
+            1.6,
+            2.5,
+            2.7
+          ],
+          "workerPrepareDelegatePct": 80.0,
+          "traceRootPct": {
+            "R_DrawColumn": 16.54,
+            "R_DrawSpan": 9.72,
+            "R_MakeSpans": 6.03,
+            "__divdf3": 5.51,
+            "R_RenderSegLoop": 5.35,
+            "__muldf3": 4.28,
+            "R_DrawPlanes": 2.38,
+            "R_DrawMaskedColumn": 1.84,
+            "__cmpdf2_internal": 1.75,
+            "R_StoreWallRange": 1.63,
+            "__floatsidf": 1.62,
+            "FixedDiv.part.0": 1.52
+          },
+          "movemTransferPct": 9.78
+        }
+      },
+      "pass2Traces": {
+        "010FE2 R_MakeSpans": {
+          "tier": "Tier3",
+          "length": 68,
+          "hits": 7997929,
+          "bytes": 196,
+          "previousHits": 5325980
+        },
+        "02B932 R_DrawPlanes": {
+          "tier": "Tier1",
+          "length": 28,
+          "hits": 7950945,
+          "bytes": 154,
+          "previousHits": 5300438
+        },
+        "02B90C R_DrawPlanes": {
+          "tier": "Tier1",
+          "length": 14,
+          "hits": 7886751,
+          "bytes": 38,
+          "previousHits": 5257646
+        },
+        "02A16C R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 32,
+          "hits": 4675268,
+          "bytes": 106,
+          "previousHits": 3116915
+        },
+        "00FDC8 R_DrawColumn": {
+          "tier": "Tier3",
+          "length": 51,
+          "hits": 4470338,
+          "bytes": 490,
+          "previousHits": 2974612
+        },
+        "029ABA R_GetColumn": {
+          "tier": "Tier1",
+          "length": 30,
+          "hits": 3202418,
+          "bytes": 112,
+          "previousHits": 2134812
+        },
+        "02A2F2 R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 21,
+          "hits": 2689871,
+          "bytes": 102,
+          "previousHits": 1793561
+        },
+        "02A1D6 R_RenderSegLoop": {
+          "tier": "Tier1",
+          "length": 64,
+          "hits": 2676010,
+          "bytes": 228,
+          "previousHits": 1784385
+        },
+        "02A2B4 R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 29,
+          "hits": 2606884,
+          "bytes": 124,
+          "previousHits": 1738263
+        },
+        "02A3A8 R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 6,
+          "hits": 2186379,
+          "bytes": 22,
+          "previousHits": 1457586
+        },
+        "0076E8 P_DivlineSide": {
+          "tier": "Tier1",
+          "length": 54,
+          "hits": 2172529,
+          "bytes": 128,
+          "previousHits": 1447922
+        },
+        "00B96C Z_ChangeTag2": {
+          "tier": "Tier0",
+          "length": 19,
+          "hits": 1866707,
+          "bytes": 76,
+          "previousHits": 1244408
+        },
+        "02FDE2 __muldf3": {
+          "tier": "Tier1",
+          "length": 46,
+          "hits": 1117302,
+          "bytes": 106,
+          "previousHits": 745207
+        },
+        "00FF7E R_DrawColumn": {
+          "tier": "Tier1",
+          "length": 14,
+          "hits": 911659,
+          "bytes": 52,
+          "previousHits": 608429
+        },
+        "02FED0 __divdf3": {
+          "tier": "Tier0",
+          "length": 32,
+          "hits": 901738,
+          "bytes": 102,
+          "previousHits": 601113
+        },
+        "0106FC R_DrawSpan": {
+          "tier": "Tier3",
+          "length": 56,
+          "hits": 819786,
+          "bytes": 512,
+          "previousHits": 540559
+        },
+        "0108A4 R_DrawSpan": {
+          "tier": "Tier1",
+          "length": 17,
+          "hits": 610706,
+          "bytes": 66,
+          "previousHits": 407791
+        }
+      }
+    },
+    "a3": {
+      "window": {
+        "pre": 1.69,
+        "avg": 21.44,
+        "peak": 41.54,
+        "pin": "",
+        "driver": "profile",
+        "trace": true
+      },
+      "passes": [
+        {
+          "pass": 0,
+          "seconds": 22.5481332,
+          "threadCpu": 20.859375,
+          "threadCycles": 77953825920,
+          "processor": 44.40625,
+          "elapsedJit": 24.093835,
+          "currentJit": 0.0163229,
+          "gcPause": 0.095057,
+          "allocated": 215001232,
+          "instructions": 2222798848,
+          "fallback": 5724495,
+          "compiled": 3378,
+          "TraceHits": 53886590,
+          "V2TraceHandoffAttempts": 48394420,
+          "V2TraceHandoffExecutions": 48270136,
+          "V2TraceHandoffFailures": 19287,
+          "V2BusAccessBatchExecutions": 5558682,
+          "AsyncRequestsQueued": 3445,
+          "AsyncRequestsDeduped": 78988,
+          "AsyncWorkerCompilesCompleted": 3513,
+          "AsyncWorkerCompilesFailed": 12,
+          "AsyncWorkerCompileMilliseconds": 20460,
+          "V2SideExitGraphHole": 434,
+          "V2FlagMaterializations": 163326033,
+          "V2BranchPendingFlagChecks": 268052036,
+          "M68040DirectRealFastReads": 651095316,
+          "M68040DirectRealFastWrites": 203478830,
+          "M68040DirectRamWriteCompletionFlushes": 117788148,
+          "V2ZeroWaitReadSlow": 6784997,
+          "V2ZeroWaitWriteSlow": 1003645
+        },
+        {
+          "pass": 1,
+          "seconds": 20.1515235,
+          "threadCpu": 19.734375,
+          "threadCycles": 72583970040,
+          "processor": 24.109375,
+          "elapsedJit": 3.8134486,
+          "currentJit": 7.06e-05,
+          "gcPause": 0.014992,
+          "allocated": 34850176,
+          "instructions": 2222798848,
+          "fallback": 937029,
+          "compiled": 653,
+          "TraceHits": 53733928,
+          "V2TraceHandoffAttempts": 48268670,
+          "V2TraceHandoffExecutions": 48181590,
+          "V2TraceHandoffFailures": 169,
+          "V2BusAccessBatchExecutions": 5513013,
+          "AsyncRequestsQueued": 539,
+          "AsyncRequestsDeduped": 787,
+          "AsyncWorkerCompilesCompleted": 685,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 3375,
+          "V2SideExitGraphHole": 20,
+          "V2FlagMaterializations": 163330890,
+          "V2BranchPendingFlagChecks": 268792347,
+          "M68040DirectRealFastReads": 652102873,
+          "M68040DirectRealFastWrites": 204029712,
+          "M68040DirectRamWriteCompletionFlushes": 118027328,
+          "V2ZeroWaitReadSlow": 6883924,
+          "V2ZeroWaitWriteSlow": 1038960
+        },
+        {
+          "pass": 2,
+          "seconds": 17.2895364,
+          "threadCpu": 16.84375,
+          "threadCycles": 62419157990,
+          "processor": 20.328125,
+          "elapsedJit": 2.9623511,
+          "currentJit": 0.0008966,
+          "gcPause": 0.010904,
+          "allocated": 26369112,
+          "instructions": 2222798848,
+          "fallback": 854067,
+          "compiled": 373,
+          "TraceHits": 53512177,
+          "V2TraceHandoffAttempts": 48031626,
+          "V2TraceHandoffExecutions": 47951038,
+          "V2TraceHandoffFailures": 89,
+          "V2BusAccessBatchExecutions": 5521764,
+          "AsyncRequestsQueued": 373,
+          "AsyncRequestsDeduped": 477,
+          "AsyncWorkerCompilesCompleted": 396,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 2724,
+          "V2SideExitGraphHole": 2,
+          "V2FlagMaterializations": 163113461,
+          "V2BranchPendingFlagChecks": 268791158,
+          "M68040DirectRealFastReads": 652117365,
+          "M68040DirectRealFastWrites": 204040396,
+          "M68040DirectRamWriteCompletionFlushes": 118032703,
+          "V2ZeroWaitReadSlow": 6886941,
+          "V2ZeroWaitWriteSlow": 1039556
+        }
+      ],
+      "profiles": {
+        "First": {
+          "overlapPct": {
+            "generatedLeaf": 53.63,
+            "Movem": 8.09,
+            "Write": 5.18,
+            "Read": 2.46,
+            "Handoff": 2.24,
+            "Memory": 1.37,
+            "DirectRam": 1.25,
+            "JitZeroWait": 0.68,
+            "InvalidateCode": 0.65,
+            "Frame": 0.55,
+            "Divide": 0.41,
+            "Flag": 0.21
+          },
+          "leafPct": {
+            "ExecuteV2BusAccessTraceBatchChain": 8.15,
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 7.96,
+            "ExecuteMovemTransfersForV2Batch": 4.34,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 3.04,
+            "PushInstructionStackLong": 3.02,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 2.91,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 2.83,
+            "M68kV2BusAccessTrace_Tier3_010FE2": 2.77,
+            "M68kV2BusAccessTrace_Tier1_00FF7E": 2.75,
+            "Until": 2.7,
+            "FindValue": 2.38,
+            "M68kV2BusAccessTrace_Tier3_02FED0": 2.17,
+            "MemmoveNative": 2.09,
+            "BulkMoveWithWriteBarrier": 1.62,
+            "ExecuteMovem": 1.53,
+            "M68kV2BusAccessTrace_Tier1_02B90C": 1.38
+          },
+          "helperPct": {
+            "ExecuteMovemTransfersForV2Batch": 4.34,
+            "PushInstructionStackLong": 3.02,
+            "ExecuteMovem": 1.53,
+            "TryWriteBankedRamByte": 1.29,
+            "TryTransferZeroWaitMovemLong": 1.15,
+            "InvalidateCode": 0.65,
+            "TryWriteJitZeroWaitMemory": 0.63,
+            "FlushM68040DirectRamWrite": 0.6,
+            "TransferMisalignedLongword": 0.54,
+            "PullLong": 0.46,
+            "PushLinkFrame": 0.32,
+            "ExecuteCompiledJumpTo": 0.3,
+            "RecordV2SlowRead": 0.18,
+            "PushLong": 0.15,
+            "ExecuteCompiledMovemForV2Batch": 0.14,
+            "WriteMemoryValueForV2BatchSlowRef": 0.14
+          },
+          "rootPct": {
+            "00FDC8 R_DrawColumn": 11.52,
+            "010FE2 R_MakeSpans": 4.94,
+            "02FDE2 __muldf3": 3.04,
+            "00FF7E R_DrawColumn": 3.02,
+            "0108A4 R_DrawSpan": 2.96,
+            "0106FC R_DrawSpan": 2.94,
+            "02FED0 __divdf3": 2.57,
+            "02B90C R_DrawPlanes": 1.63,
+            "008A04 R_DrawMaskedColumn": 1.13,
+            "02A1D6 R_RenderSegLoop": 1.09,
+            "0076E8 P_DivlineSide": 1.09,
+            "02048A R_DrawVisSprite": 1.08,
+            "0301A2 __cmpdf2_internal": 0.94,
+            "029ABA R_GetColumn": 0.93,
+            "0304FA __floatsidf": 0.92,
+            "02FD22 __muldf3": 0.76
+          },
+          "phase": "First",
+          "spans": 942,
+          "stackMs": 22462.4,
+          "mainThreadPct": {
+            "generated": 69.77,
+            "otherBatch": 12.1,
+            "fallbackInterpreter": 8.66,
+            "rest": 4.96,
+            "fallbackObserve": 2.06,
+            "fallbackOther": 1.24,
+            "sideExit": 1.22
+          },
+          "fallbackPct": 11.96,
+          "fallbackByElapsedQuarterPct": [
+            39.9,
+            4.5,
+            2.6,
+            1.0
+          ],
+          "workerPrepareDelegatePct": 94.3,
+          "traceRootPct": {
+            "R_DrawColumn": 14.92,
+            "R_DrawSpan": 6.2,
+            "R_RenderSegLoop": 5.62,
+            "R_MakeSpans": 5.03,
+            "__muldf3": 3.92,
+            "__divdf3": 3.6,
+            "R_DrawPlanes": 2.06,
+            "R_DrawMaskedColumn": 1.67,
+            "R_DrawVisSprite": 1.52,
+            "FixedDiv.part.0": 1.23,
+            "R_PointToAngle": 1.16,
+            "R_GetColumn": 1.09
+          },
+          "movemTransferPct": 5.14
+        },
+        "Warmup": {
+          "overlapPct": {
+            "generatedLeaf": 62.59,
+            "Movem": 12.36,
+            "Write": 5.86,
+            "Memory": 3.5,
+            "JitZeroWait": 2.66,
+            "DirectRam": 1.97,
+            "InvalidateCode": 1.61,
+            "Read": 0.93,
+            "Handoff": 0.8,
+            "Divide": 0.57,
+            "Frame": 0.35
+          },
+          "leafPct": {
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 10.48,
+            "ExecuteV2BusAccessTraceBatchChain": 9.68,
+            "ExecuteMovemTransfersForV2Batch": 6.35,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 4.05,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 3.64,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 3.19,
+            "M68kV2BusAccessTrace_Tier1_00FF7E": 3.01,
+            "M68kV2BusAccessTrace_Tier3_02FED0": 2.8,
+            "TryWriteJitZeroWaitMemory": 2.6,
+            "Until": 2.58,
+            "M68kV2BusAccessTrace_Tier3_010FE2": 2.57,
+            "PushInstructionStackLong": 2.28,
+            "ExecuteMovem": 1.79,
+            "InvalidateCode": 1.61,
+            "TryTransferZeroWaitMovemLong": 1.22,
+            "TryExecuteV2TraceBatch": 1.17
+          },
+          "helperPct": {
+            "ExecuteMovemTransfersForV2Batch": 6.35,
+            "TryWriteJitZeroWaitMemory": 2.6,
+            "PushInstructionStackLong": 2.27,
+            "ExecuteMovem": 1.79,
+            "InvalidateCode": 1.6,
+            "TryTransferZeroWaitMovemLong": 1.22,
+            "TransferMisalignedLongword": 0.71,
+            "TryWriteBankedRamByte": 0.53,
+            "PullLong": 0.46,
+            "FlushM68040DirectRamWrite": 0.44,
+            "ExecuteCompiledMovemForV2Batch": 0.3,
+            "PushLinkFrame": 0.27,
+            "TryWriteBankedRamLong": 0.08,
+            "ReadMemoryValueForV2BatchSlowRef": 0.07,
+            "ExecuteDivideLong": 0.06,
+            "TryReadJitZeroWaitMemory": 0.05
+          },
+          "rootPct": {
+            "00FDC8 R_DrawColumn": 13.48,
+            "010FE2 R_MakeSpans": 6.12,
+            "0108A4 R_DrawSpan": 4.13,
+            "0106FC R_DrawSpan": 3.91,
+            "00FF7E R_DrawColumn": 3.52,
+            "02FDE2 __muldf3": 3.26,
+            "02FED0 __divdf3": 3.01,
+            "0301A2 __cmpdf2_internal": 2.04,
+            "01F084 W_CacheLumpNum": 1.52,
+            "02B90C R_DrawPlanes": 1.48,
+            "029ABA R_GetColumn": 1.14,
+            "008A04 R_DrawMaskedColumn": 1.05,
+            "02A16C R_RenderSegLoop": 1.03,
+            "02A1D6 R_RenderSegLoop": 1.0,
+            "007C08 R_PointOnSide": 1.0,
+            "0304FA __floatsidf": 1.0
+          },
+          "phase": "Warmup",
+          "spans": 8057,
+          "stackMs": 20144.2,
+          "mainThreadPct": {
+            "generated": 81.68,
+            "otherBatch": 11.75,
+            "rest": 3.38,
+            "fallbackInterpreter": 1.95,
+            "sideExit": 0.68,
+            "fallbackObserve": 0.49,
+            "fallbackOther": 0.08
+          },
+          "fallbackPct": 2.52,
+          "fallbackByElapsedQuarterPct": [
+            3.1,
+            2.8,
+            2.4,
+            1.7
+          ],
+          "workerPrepareDelegatePct": 94.7,
+          "traceRootPct": {
+            "R_DrawColumn": 17.41,
+            "R_DrawSpan": 8.2,
+            "R_MakeSpans": 6.52,
+            "R_RenderSegLoop": 6.14,
+            "__divdf3": 5.02,
+            "__muldf3": 4.2,
+            "__cmpdf2_internal": 2.07,
+            "R_DrawPlanes": 1.94,
+            "W_CacheLumpNum": 1.73,
+            "R_DrawMaskedColumn": 1.56,
+            "R_StoreWallRange": 1.51,
+            "R_GetColumn": 1.37
+          },
+          "movemTransferPct": 9.0
+        },
+        "Measured": {
+          "overlapPct": {
+            "generatedLeaf": 65.04,
+            "Movem": 11.66,
+            "Write": 5.06,
+            "Memory": 2.94,
+            "JitZeroWait": 2.05,
+            "DirectRam": 2.05,
+            "InvalidateCode": 1.51,
+            "Read": 0.83,
+            "Handoff": 0.65,
+            "Divide": 0.4,
+            "Frame": 0.26
+          },
+          "leafPct": {
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 10.77,
+            "ExecuteV2BusAccessTraceBatchChain": 9.52,
+            "ExecuteMovemTransfersForV2Batch": 6.12,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 5.23,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 4.42,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 3.68,
+            "M68kV2BusAccessTrace_Tier3_02FED0": 2.87,
+            "M68kV2BusAccessTrace_Tier1_00FF7E": 2.53,
+            "M68kV2BusAccessTrace_Tier3_010FE2": 2.39,
+            "Until": 2.09,
+            "PushInstructionStackLong": 1.99,
+            "TryWriteJitZeroWaitMemory": 1.89,
+            "ExecuteMovem": 1.58,
+            "TryTransferZeroWaitMovemLong": 1.51,
+            "InvalidateCode": 1.51,
+            "M68kV2BusAccessTrace_Tier1_02B90C": 1.36
+          },
+          "helperPct": {
+            "ExecuteMovemTransfersForV2Batch": 6.12,
+            "PushInstructionStackLong": 1.99,
+            "TryWriteJitZeroWaitMemory": 1.89,
+            "ExecuteMovem": 1.58,
+            "TryTransferZeroWaitMovemLong": 1.51,
+            "InvalidateCode": 1.49,
+            "TransferMisalignedLongword": 0.74,
+            "FlushM68040DirectRamWrite": 0.64,
+            "PullLong": 0.49,
+            "TryWriteBankedRamByte": 0.46,
+            "ExecuteCompiledMovemForV2Batch": 0.37,
+            "PushLinkFrame": 0.21,
+            "TryReadJitZeroWaitMemory": 0.16,
+            "ExecuteDivideLong": 0.06,
+            "ExecuteV2Frame": 0.03,
+            "WriteMemoryValueForV2BatchSlowRef": 0.03
+          },
+          "rootPct": {
+            "00FDC8 R_DrawColumn": 13.79,
+            "010FE2 R_MakeSpans": 5.48,
+            "0108A4 R_DrawSpan": 5.37,
+            "0106FC R_DrawSpan": 4.69,
+            "02FDE2 __muldf3": 3.72,
+            "02FED0 __divdf3": 3.13,
+            "00FF7E R_DrawColumn": 3.12,
+            "02B90C R_DrawPlanes": 1.66,
+            "0301A2 __cmpdf2_internal": 1.49,
+            "02A1D6 R_RenderSegLoop": 1.29,
+            "008A04 R_DrawMaskedColumn": 1.24,
+            "0304FA __floatsidf": 1.22,
+            "02A16C R_RenderSegLoop": 1.1,
+            "029ABA R_GetColumn": 1.03,
+            "007C08 R_PointOnSide": 1.02,
+            "01F084 W_CacheLumpNum": 0.99
+          },
+          "phase": "Measured",
+          "spans": 7354,
+          "stackMs": 17272.4,
+          "mainThreadPct": {
+            "generated": 83.0,
+            "otherBatch": 11.66,
+            "rest": 2.8,
+            "fallbackInterpreter": 1.44,
+            "sideExit": 0.72,
+            "fallbackObserve": 0.31,
+            "fallbackOther": 0.07
+          },
+          "fallbackPct": 1.82,
+          "fallbackByElapsedQuarterPct": [
+            1.8,
+            1.9,
+            1.8,
+            1.7
+          ],
+          "workerPrepareDelegatePct": 97.1,
+          "traceRootPct": {
+            "R_DrawColumn": 17.55,
+            "R_DrawSpan": 10.22,
+            "R_RenderSegLoop": 5.97,
+            "R_MakeSpans": 5.73,
+            "__muldf3": 4.82,
+            "__divdf3": 4.74,
+            "R_DrawPlanes": 2.15,
+            "R_DrawMaskedColumn": 2.03,
+            "R_MapPlane": 1.56,
+            "__cmpdf2_internal": 1.55,
+            "FixedDiv.part.0": 1.48,
+            "R_StoreWallRange": 1.38
+          },
+          "movemTransferPct": 8.18
+        }
+      },
+      "pass2Traces": {
+        "010FE2 R_MakeSpans": {
+          "tier": "Tier3",
+          "length": 68,
+          "hits": 7997815,
+          "bytes": 196,
+          "previousHits": 5325866
+        },
+        "02B932 R_DrawPlanes": {
+          "tier": "Tier1",
+          "length": 28,
+          "hits": 7950945,
+          "bytes": 154,
+          "previousHits": 5300438
+        },
+        "02B90C R_DrawPlanes": {
+          "tier": "Tier1",
+          "length": 14,
+          "hits": 7886763,
+          "bytes": 38,
+          "previousHits": 5257658
+        },
+        "02A16C R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 32,
+          "hits": 4675353,
+          "bytes": 106,
+          "previousHits": 3117000
+        },
+        "00FDC8 R_DrawColumn": {
+          "tier": "Tier3",
+          "length": 51,
+          "hits": 4469942,
+          "bytes": 490,
+          "previousHits": 2974216
+        },
+        "029ABA R_GetColumn": {
+          "tier": "Tier1",
+          "length": 30,
+          "hits": 3202297,
+          "bytes": 112,
+          "previousHits": 2134691
+        },
+        "02A2F2 R_RenderSegLoop": {
+          "tier": "Tier1",
+          "length": 21,
+          "hits": 2689728,
+          "bytes": 102,
+          "previousHits": 1793418
+        },
+        "02A1D6 R_RenderSegLoop": {
+          "tier": "Tier1",
+          "length": 64,
+          "hits": 2676301,
+          "bytes": 228,
+          "previousHits": 1784676
+        },
+        "02A2B4 R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 29,
+          "hits": 2606842,
+          "bytes": 124,
+          "previousHits": 1738221
+        },
+        "02A3A8 R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 6,
+          "hits": 2186379,
+          "bytes": 22,
+          "previousHits": 1457586
+        },
+        "0076E8 P_DivlineSide": {
+          "tier": "Tier1",
+          "length": 54,
+          "hits": 2172529,
+          "bytes": 128,
+          "previousHits": 1447922
+        },
+        "00B96C Z_ChangeTag2": {
+          "tier": "Tier1",
+          "length": 19,
+          "hits": 1866640,
+          "bytes": 76,
+          "previousHits": 1244341
+        },
+        "02FDE2 __muldf3": {
+          "tier": "Tier1",
+          "length": 46,
+          "hits": 1117362,
+          "bytes": 106,
+          "previousHits": 745267
+        },
+        "00FF7E R_DrawColumn": {
+          "tier": "Tier1",
+          "length": 14,
+          "hits": 911657,
+          "bytes": 52,
+          "previousHits": 608427
+        },
+        "02FED0 __divdf3": {
+          "tier": "Tier3",
+          "length": 128,
+          "hits": 884960,
+          "bytes": 490,
+          "previousHits": 584335
+        },
+        "0106FC R_DrawSpan": {
+          "tier": "Tier3",
+          "length": 56,
+          "hits": 819601,
+          "bytes": 512,
+          "previousHits": 540374
+        },
+        "0108A4 R_DrawSpan": {
+          "tier": "Tier1",
+          "length": 17,
+          "hits": 610898,
+          "bytes": 66,
+          "previousHits": 407983
+        }
+      }
+    },
+    "a4": {
+      "window": {
+        "pre": 32.52,
+        "avg": 33.61,
+        "peak": 100.0,
+        "pin": "",
+        "driver": "profile",
+        "trace": true
+      },
+      "passes": [
+        {
+          "pass": 0,
+          "seconds": 23.1210827,
+          "threadCpu": 21.90625,
+          "threadCycles": 80611929600,
+          "processor": 44.9375,
+          "elapsedJit": 24.7731985,
+          "currentJit": 0.016245,
+          "gcPause": 0.107539,
+          "allocated": 210130328,
+          "instructions": 2222798848,
+          "fallback": 4795814,
+          "compiled": 3347,
+          "TraceHits": 54077466,
+          "V2TraceHandoffAttempts": 48522908,
+          "V2TraceHandoffExecutions": 48404461,
+          "V2TraceHandoffFailures": 13994,
+          "V2BusAccessBatchExecutions": 5612914,
+          "AsyncRequestsQueued": 3427,
+          "AsyncRequestsDeduped": 55916,
+          "AsyncWorkerCompilesCompleted": 3484,
+          "AsyncWorkerCompilesFailed": 14,
+          "AsyncWorkerCompileMilliseconds": 20188,
+          "V2SideExitGraphHole": 278,
+          "V2FlagMaterializations": 163486023,
+          "V2BranchPendingFlagChecks": 268200121,
+          "M68040DirectRealFastReads": 651275024,
+          "M68040DirectRealFastWrites": 203581836,
+          "M68040DirectRamWriteCompletionFlushes": 117891878,
+          "V2ZeroWaitReadSlow": 6806632,
+          "V2ZeroWaitWriteSlow": 1012183
+        },
+        {
+          "pass": 1,
+          "seconds": 17.3805543,
+          "threadCpu": 16.984375,
+          "threadCycles": 63060929280,
+          "processor": 21.234375,
+          "elapsedJit": 3.6687379,
+          "currentJit": 7.07e-05,
+          "gcPause": 0.014806,
+          "allocated": 32564832,
+          "instructions": 2222798848,
+          "fallback": 958328,
+          "compiled": 571,
+          "TraceHits": 53877699,
+          "V2TraceHandoffAttempts": 48355889,
+          "V2TraceHandoffExecutions": 48270204,
+          "V2TraceHandoffFailures": 149,
+          "V2BusAccessBatchExecutions": 5568320,
+          "AsyncRequestsQueued": 507,
+          "AsyncRequestsDeduped": 858,
+          "AsyncWorkerCompilesCompleted": 608,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 3272,
+          "V2SideExitGraphHole": 3,
+          "V2FlagMaterializations": 163424627,
+          "V2BranchPendingFlagChecks": 268789670,
+          "M68040DirectRealFastReads": 652099689,
+          "M68040DirectRealFastWrites": 204028004,
+          "M68040DirectRamWriteCompletionFlushes": 118069360,
+          "V2ZeroWaitReadSlow": 6883364,
+          "V2ZeroWaitWriteSlow": 1038181
+        },
+        {
+          "pass": 2,
+          "seconds": 22.9272153,
+          "threadCpu": 21.46875,
+          "threadCycles": 79575701310,
+          "processor": 25.703125,
+          "elapsedJit": 3.6727923,
+          "currentJit": 0.0012436,
+          "gcPause": 0.015487,
+          "allocated": 26905328,
+          "instructions": 2222798848,
+          "fallback": 869398,
+          "compiled": 374,
+          "TraceHits": 53687978,
+          "V2TraceHandoffAttempts": 48150447,
+          "V2TraceHandoffExecutions": 48071366,
+          "V2TraceHandoffFailures": 86,
+          "V2BusAccessBatchExecutions": 5577353,
+          "AsyncRequestsQueued": 391,
+          "AsyncRequestsDeduped": 386,
+          "AsyncWorkerCompilesCompleted": 397,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 3412,
+          "V2SideExitGraphHole": 3,
+          "V2FlagMaterializations": 163239482,
+          "V2BranchPendingFlagChecks": 268789578,
+          "M68040DirectRealFastReads": 652115918,
+          "M68040DirectRealFastWrites": 204039370,
+          "M68040DirectRamWriteCompletionFlushes": 118090528,
+          "V2ZeroWaitReadSlow": 6886452,
+          "V2ZeroWaitWriteSlow": 1038683
+        }
+      ],
+      "profiles": {
+        "First": {
+          "overlapPct": {
+            "generatedLeaf": 49.2,
+            "Movem": 11.83,
+            "Write": 8.82,
+            "Read": 5.28,
+            "Memory": 4.44,
+            "JitZeroWait": 2.49,
+            "Handoff": 1.76,
+            "DirectRam": 1.66,
+            "InvalidateCode": 0.77,
+            "Divide": 0.49,
+            "Frame": 0.44,
+            "Flag": 0.39
+          },
+          "leafPct": {
+            "ExecuteV2BusAccessTraceBatchChain": 7.29,
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 6.81,
+            "ExecuteMovemTransfersForV2Batch": 5.69,
+            "Until": 3.6,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 3.44,
+            "BulkMoveWithWriteBarrier": 2.49,
+            "M68kV2BusAccessTrace_Tier1_00FF7E": 2.44,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 2.33,
+            "M68kV2BusAccessTrace_Tier3_02FED0": 2.18,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 2.14,
+            "M68kV2BusAccessTrace_Tier3_010FE2": 1.79,
+            "TryWriteJitZeroWaitMemory": 1.77,
+            "ExecuteMovem": 1.61,
+            "M68kV2BusAccessTrace_Tier1_02B90C": 1.5,
+            "PushInstructionStackLong": 1.34,
+            "ExecuteInstructionBody": 1.29
+          },
+          "helperPct": {
+            "ExecuteMovemTransfersForV2Batch": 5.69,
+            "TryWriteJitZeroWaitMemory": 1.77,
+            "ExecuteMovem": 1.61,
+            "PushInstructionStackLong": 1.34,
+            "FlushM68040DirectRamWrite": 1.06,
+            "TryTransferZeroWaitMovemLong": 0.97,
+            "TryWriteBankedRamByte": 0.59,
+            "InvalidateCode": 0.55,
+            "TransferMisalignedLongword": 0.5,
+            "PullLong": 0.37,
+            "TryReadJitZeroWaitMemory": 0.31,
+            "ExecuteV2Frame": 0.3,
+            "WriteMemoryValueForV2Batch": 0.25,
+            "WriteLong": 0.25,
+            "SetStatusRegister": 0.21,
+            "ExecuteDivideLong": 0.21
+          },
+          "rootPct": {
+            "00FDC8 R_DrawColumn": 9.3,
+            "010FE2 R_MakeSpans": 4.83,
+            "0108A4 R_DrawSpan": 3.63,
+            "00FF7E R_DrawColumn": 3.17,
+            "0106FC R_DrawSpan": 2.54,
+            "02FED0 __divdf3": 2.4,
+            "02FDE2 __muldf3": 2.29,
+            "02B90C R_DrawPlanes": 1.58,
+            "0301A2 __cmpdf2_internal": 1.47,
+            "030116 __divdf3": 1.35,
+            "0304FA __floatsidf": 1.26,
+            "02A1D6 R_RenderSegLoop": 1.25,
+            "001A60 doom_strncasecmp": 1.06,
+            "029ABA R_GetColumn": 1.05,
+            "008A04 R_DrawMaskedColumn": 1.03,
+            "01F084 W_CacheLumpNum": 0.84
+          },
+          "phase": "First",
+          "spans": 1840,
+          "stackMs": 23062.3,
+          "mainThreadPct": {
+            "generated": 68.39,
+            "fallbackInterpreter": 12.62,
+            "otherBatch": 10.81,
+            "rest": 4.96,
+            "fallbackObserve": 1.75,
+            "fallbackOther": 0.8,
+            "sideExit": 0.67
+          },
+          "fallbackPct": 15.17,
+          "fallbackByElapsedQuarterPct": [
+            44.0,
+            11.3,
+            3.8,
+            1.4
+          ],
+          "workerPrepareDelegatePct": 90.3,
+          "traceRootPct": {
+            "R_DrawColumn": 13.14,
+            "R_DrawSpan": 6.65,
+            "R_MakeSpans": 5.02,
+            "__divdf3": 4.81,
+            "R_RenderSegLoop": 4.61,
+            "__muldf3": 3.13,
+            "R_DrawPlanes": 2.3,
+            "R_DrawMaskedColumn": 1.6,
+            "__cmpdf2_internal": 1.47,
+            "__floatsidf": 1.43,
+            "W_CacheLumpNum": 1.37,
+            "FixedDiv.part.0": 1.18
+          },
+          "movemTransferPct": 8.87
+        },
+        "Warmup": {
+          "overlapPct": {
+            "generatedLeaf": 64.12,
+            "Movem": 11.86,
+            "Write": 5.37,
+            "Memory": 2.76,
+            "DirectRam": 2.41,
+            "JitZeroWait": 2.1,
+            "Read": 0.78,
+            "Handoff": 0.51,
+            "Frame": 0.41,
+            "Divide": 0.4,
+            "InvalidateCode": 0.07
+          },
+          "leafPct": {
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 10.73,
+            "ExecuteV2BusAccessTraceBatchChain": 9.14,
+            "ExecuteMovemTransfersForV2Batch": 6.15,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 5.2,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 4.46,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 4.08,
+            "Until": 2.85,
+            "M68kV2BusAccessTrace_Tier3_02FED0": 2.61,
+            "M68kV2BusAccessTrace_Tier1_00FF7E": 2.53,
+            "FlushM68040DirectRamWrite": 2.41,
+            "M68kV2BusAccessTrace_Tier3_010FE2": 2.38,
+            "PushInstructionStackLong": 1.99,
+            "TryWriteJitZeroWaitMemory": 1.97,
+            "TryTransferZeroWaitMovemLong": 1.66,
+            "ExecuteMovem": 1.65,
+            "M68kV2BusAccessTrace_Tier1_02B90C": 1.21
+          },
+          "helperPct": {
+            "ExecuteMovemTransfersForV2Batch": 6.15,
+            "FlushM68040DirectRamWrite": 2.41,
+            "PushInstructionStackLong": 1.98,
+            "TryWriteJitZeroWaitMemory": 1.97,
+            "TryTransferZeroWaitMovemLong": 1.66,
+            "ExecuteMovem": 1.65,
+            "PullLong": 0.6,
+            "TransferMisalignedLongword": 0.52,
+            "ExecuteCompiledMovemForV2Batch": 0.3,
+            "ExecuteV2Frame": 0.29,
+            "TryWriteBankedRamByte": 0.27,
+            "ExecuteDivideLong": 0.14,
+            "TryReadJitZeroWaitMemory": 0.13,
+            "PushLinkFrame": 0.13,
+            "InvalidateCode": 0.07,
+            "ExecuteCompiledJumpTo": 0.05
+          },
+          "rootPct": {
+            "00FDC8 R_DrawColumn": 13.7,
+            "010FE2 R_MakeSpans": 5.7,
+            "0108A4 R_DrawSpan": 5.37,
+            "0106FC R_DrawSpan": 4.73,
+            "02FDE2 __muldf3": 4.09,
+            "00FF7E R_DrawColumn": 3.13,
+            "02FED0 __divdf3": 2.95,
+            "02B90C R_DrawPlanes": 1.78,
+            "0301A2 __cmpdf2_internal": 1.54,
+            "02A16C R_RenderSegLoop": 1.2,
+            "0304FA __floatsidf": 1.17,
+            "029ABA R_GetColumn": 0.98,
+            "030116 __divdf3": 0.98,
+            "008A04 R_DrawMaskedColumn": 0.97,
+            "02FD22 __muldf3": 0.92,
+            "02A1D6 R_RenderSegLoop": 0.9
+          },
+          "phase": "Warmup",
+          "spans": 7083,
+          "stackMs": 17372.3,
+          "mainThreadPct": {
+            "generated": 82.59,
+            "otherBatch": 11.14,
+            "rest": 3.34,
+            "fallbackInterpreter": 1.68,
+            "sideExit": 0.81,
+            "fallbackObserve": 0.34,
+            "fallbackOther": 0.1
+          },
+          "fallbackPct": 2.12,
+          "fallbackByElapsedQuarterPct": [
+            1.4,
+            2.8,
+            2.0,
+            2.3
+          ],
+          "workerPrepareDelegatePct": 96.2,
+          "traceRootPct": {
+            "R_DrawColumn": 16.99,
+            "R_DrawSpan": 10.21,
+            "R_MakeSpans": 6.19,
+            "R_RenderSegLoop": 5.71,
+            "__muldf3": 5.19,
+            "__divdf3": 5.02,
+            "R_DrawPlanes": 2.19,
+            "R_MapPlane": 1.59,
+            "__cmpdf2_internal": 1.56,
+            "R_StoreWallRange": 1.47,
+            "R_DrawMaskedColumn": 1.45,
+            "V_DrawPatch": 1.35
+          },
+          "movemTransferPct": 8.25
+        },
+        "Measured": {
+          "overlapPct": {
+            "generatedLeaf": 63.58,
+            "Movem": 11.64,
+            "Write": 5.52,
+            "Memory": 3.38,
+            "JitZeroWait": 2.76,
+            "DirectRam": 1.92,
+            "Read": 1.0,
+            "Handoff": 0.58,
+            "Frame": 0.55,
+            "Divide": 0.24,
+            "InvalidateCode": 0.01
+          },
+          "leafPct": {
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 10.25,
+            "ExecuteV2BusAccessTraceBatchChain": 10.08,
+            "ExecuteMovemTransfersForV2Batch": 5.81,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 4.55,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 3.72,
+            "Until": 3.57,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 3.03,
+            "M68kV2BusAccessTrace_Tier3_02FED0": 2.8,
+            "M68kV2BusAccessTrace_Tier1_00FF7E": 2.67,
+            "TryWriteJitZeroWaitMemory": 2.54,
+            "M68kV2BusAccessTrace_Tier3_010FE2": 2.1,
+            "FlushM68040DirectRamWrite": 1.92,
+            "PushInstructionStackLong": 1.84,
+            "ExecuteMovem": 1.57,
+            "M68kV2BusAccessTrace_Tier0_02A16C": 1.33,
+            "M68kV2BusAccessTrace_Tier1_02B90C": 1.27
+          },
+          "helperPct": {
+            "ExecuteMovemTransfersForV2Batch": 5.81,
+            "TryWriteJitZeroWaitMemory": 2.54,
+            "FlushM68040DirectRamWrite": 1.92,
+            "PushInstructionStackLong": 1.84,
+            "ExecuteMovem": 1.57,
+            "TryTransferZeroWaitMovemLong": 1.18,
+            "PullLong": 0.61,
+            "TransferMisalignedLongword": 0.58,
+            "TryWriteBankedRamByte": 0.43,
+            "ExecuteCompiledMovemForV2Batch": 0.33,
+            "PushLinkFrame": 0.31,
+            "ExecuteV2Frame": 0.24,
+            "TryReadJitZeroWaitMemory": 0.21,
+            "TryWriteBankedRamLong": 0.11,
+            "PushBranchReturnAddress": 0.05,
+            "ExecuteCompiledJumpTo": 0.05
+          },
+          "rootPct": {
+            "00FDC8 R_DrawColumn": 13.52,
+            "010FE2 R_MakeSpans": 5.24,
+            "0108A4 R_DrawSpan": 4.59,
+            "0106FC R_DrawSpan": 4.09,
+            "02FDE2 __muldf3": 3.09,
+            "00FF7E R_DrawColumn": 3.02,
+            "02FED0 __divdf3": 2.99,
+            "0301A2 __cmpdf2_internal": 1.68,
+            "02B90C R_DrawPlanes": 1.62,
+            "0304FA __floatsidf": 1.57,
+            "008A04 R_DrawMaskedColumn": 1.49,
+            "02A16C R_RenderSegLoop": 1.33,
+            "029ABA R_GetColumn": 1.27,
+            "02A1D6 R_RenderSegLoop": 0.98,
+            "009FA6 V_DrawPatch": 0.92,
+            "02FD22 __muldf3": 0.92
+          },
+          "phase": "Measured",
+          "spans": 8661,
+          "stackMs": 22923.4,
+          "mainThreadPct": {
+            "generated": 81.51,
+            "otherBatch": 12.15,
+            "rest": 3.8,
+            "fallbackInterpreter": 1.3,
+            "sideExit": 0.68,
+            "fallbackObserve": 0.39,
+            "fallbackOther": 0.16
+          },
+          "fallbackPct": 1.86,
+          "fallbackByElapsedQuarterPct": [
+            1.8,
+            2.0,
+            1.8,
+            1.8
+          ],
+          "workerPrepareDelegatePct": 87.6,
+          "traceRootPct": {
+            "R_DrawColumn": 16.94,
+            "R_DrawSpan": 8.81,
+            "R_RenderSegLoop": 6.28,
+            "R_MakeSpans": 5.59,
+            "__divdf3": 4.76,
+            "__muldf3": 4.13,
+            "R_DrawPlanes": 2.18,
+            "R_DrawMaskedColumn": 1.99,
+            "__cmpdf2_internal": 1.7,
+            "V_DrawPatch": 1.64,
+            "__floatsidf": 1.63,
+            "FixedDiv.part.0": 1.53
+          },
+          "movemTransferPct": 8.56
+        }
+      },
+      "pass2Traces": {
+        "010FE2 R_MakeSpans": {
+          "tier": "Tier3",
+          "length": 68,
+          "hits": 7997929,
+          "bytes": 196,
+          "previousHits": 5325980
+        },
+        "02B932 R_DrawPlanes": {
+          "tier": "Tier1",
+          "length": 28,
+          "hits": 7951065,
+          "bytes": 154,
+          "previousHits": 5300558
+        },
+        "02B90C R_DrawPlanes": {
+          "tier": "Tier1",
+          "length": 14,
+          "hits": 7886749,
+          "bytes": 38,
+          "previousHits": 5257644
+        },
+        "02A16C R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 32,
+          "hits": 4675187,
+          "bytes": 106,
+          "previousHits": 3116834
+        },
+        "00FDC8 R_DrawColumn": {
+          "tier": "Tier3",
+          "length": 51,
+          "hits": 4470551,
+          "bytes": 490,
+          "previousHits": 2974825
+        },
+        "029ABA R_GetColumn": {
+          "tier": "Tier1",
+          "length": 30,
+          "hits": 3202324,
+          "bytes": 112,
+          "previousHits": 2134718
+        },
+        "02A2F2 R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 21,
+          "hits": 2689880,
+          "bytes": 102,
+          "previousHits": 1793570
+        },
+        "02A1D6 R_RenderSegLoop": {
+          "tier": "Tier1",
+          "length": 64,
+          "hits": 2675675,
+          "bytes": 228,
+          "previousHits": 1784050
+        },
+        "02A2B4 R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 29,
+          "hits": 2606537,
+          "bytes": 124,
+          "previousHits": 1737916
+        },
+        "02A3A8 R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 6,
+          "hits": 2186379,
+          "bytes": 22,
+          "previousHits": 1457586
+        },
+        "0076E8 P_DivlineSide": {
+          "tier": "Tier1",
+          "length": 54,
+          "hits": 2172529,
+          "bytes": 128,
+          "previousHits": 1447922
+        },
+        "00B96C Z_ChangeTag2": {
+          "tier": "Tier1",
+          "length": 19,
+          "hits": 1866542,
+          "bytes": 76,
+          "previousHits": 1244243
+        },
+        "02FDE2 __muldf3": {
+          "tier": "Tier1",
+          "length": 46,
+          "hits": 1117269,
+          "bytes": 106,
+          "previousHits": 745174
+        },
+        "00FF7E R_DrawColumn": {
+          "tier": "Tier1",
+          "length": 14,
+          "hits": 911488,
+          "bytes": 52,
+          "previousHits": 608258
+        },
+        "02FED0 __divdf3": {
+          "tier": "Tier3",
+          "length": 128,
+          "hits": 884598,
+          "bytes": 490,
+          "previousHits": 583973
+        },
+        "0106FC R_DrawSpan": {
+          "tier": "Tier3",
+          "length": 56,
+          "hits": 819750,
+          "bytes": 512,
+          "previousHits": 540523
+        },
+        "0108A4 R_DrawSpan": {
+          "tier": "Tier1",
+          "length": 17,
+          "hits": 610657,
+          "bytes": 66,
+          "previousHits": 407742
+        }
+      }
+    },
+    "fullram": {
+      "window": {
+        "pre": 0.46,
+        "avg": 14.32,
+        "peak": 34.08,
+        "pin": "",
+        "driver": "window",
+        "trace": true
+      },
+      "passes": [
+        {
+          "pass": 0,
+          "seconds": 18.506255,
+          "threadCpu": 17.203125,
+          "threadCycles": 63688254290,
+          "processor": 36.8125,
+          "elapsedJit": 20.2853245,
+          "currentJit": 0.0162632,
+          "gcPause": 0.082676,
+          "allocated": 182984832,
+          "instructions": 2222798848,
+          "fallback": 6054331,
+          "compiled": 2895,
+          "TraceHits": 53941660,
+          "V2TraceHandoffAttempts": 48426454,
+          "V2TraceHandoffExecutions": 48301855,
+          "V2TraceHandoffFailures": 21225,
+          "V2BusAccessBatchExecutions": 5582272,
+          "AsyncRequestsQueued": 3441,
+          "AsyncRequestsDeduped": 91284,
+          "AsyncWorkerCompilesCompleted": 3035,
+          "AsyncWorkerCompilesFailed": 9,
+          "AsyncWorkerCompileMilliseconds": 16954,
+          "V2SideExitGraphHole": 580,
+          "V2FlagMaterializations": 163352670,
+          "V2BranchPendingFlagChecks": 268006738,
+          "M68040DirectRealFastReads": 727351206,
+          "M68040DirectRealFastWrites": 279919077,
+          "M68040DirectRamWriteCompletionFlushes": 129577393,
+          "V2ZeroWaitReadSlow": 6784099,
+          "V2ZeroWaitWriteSlow": 1001792,
+          "limitMiB": 16
+        },
+        {
+          "pass": 1,
+          "seconds": 13.2173124,
+          "threadCpu": 12.65625,
+          "threadCycles": 47195526120,
+          "processor": 19.984375,
+          "elapsedJit": 6.9734471,
+          "currentJit": 6.08e-05,
+          "gcPause": 0.027087,
+          "allocated": 67975664,
+          "instructions": 2222798848,
+          "fallback": 1002455,
+          "compiled": 1155,
+          "TraceHits": 53777924,
+          "V2TraceHandoffAttempts": 48288498,
+          "V2TraceHandoffExecutions": 48201453,
+          "V2TraceHandoffFailures": 154,
+          "V2BusAccessBatchExecutions": 5536827,
+          "AsyncRequestsQueued": 558,
+          "AsyncRequestsDeduped": 1830,
+          "AsyncWorkerCompilesCompleted": 1185,
+          "AsyncWorkerCompilesFailed": 20,
+          "AsyncWorkerCompileMilliseconds": 6341,
+          "V2SideExitGraphHole": 5,
+          "V2FlagMaterializations": 163351155,
+          "V2BranchPendingFlagChecks": 268785447,
+          "M68040DirectRealFastReads": 728720106,
+          "M68040DirectRealFastWrites": 280774170,
+          "M68040DirectRamWriteCompletionFlushes": 129788562,
+          "V2ZeroWaitReadSlow": 6883006,
+          "V2ZeroWaitWriteSlow": 1038906,
+          "limitMiB": 16
+        },
+        {
+          "pass": 2,
+          "seconds": 13.1956889,
+          "threadCpu": 12.875,
+          "threadCycles": 47544174160,
+          "processor": 16.1875,
+          "elapsedJit": 2.8897911,
+          "currentJit": 0.0007298,
+          "gcPause": 0.012485,
+          "allocated": 26699888,
+          "instructions": 2222798848,
+          "fallback": 853653,
+          "compiled": 388,
+          "TraceHits": 53599706,
+          "V2TraceHandoffAttempts": 48094446,
+          "V2TraceHandoffExecutions": 48014418,
+          "V2TraceHandoffFailures": 87,
+          "V2BusAccessBatchExecutions": 5545907,
+          "AsyncRequestsQueued": 387,
+          "AsyncRequestsDeduped": 504,
+          "AsyncWorkerCompilesCompleted": 411,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 2634,
+          "V2SideExitGraphHole": 1,
+          "V2FlagMaterializations": 163179167,
+          "V2BranchPendingFlagChecks": 268791064,
+          "M68040DirectRealFastReads": 728754890,
+          "M68040DirectRealFastWrites": 280798747,
+          "M68040DirectRamWriteCompletionFlushes": 129817269,
+          "V2ZeroWaitReadSlow": 6886801,
+          "V2ZeroWaitWriteSlow": 1039563,
+          "limitMiB": 16,
+          "rendererDeltas": {
+            "00FDC8": [
+              "Tier3",
+              51,
+              1495726
+            ],
+            "0106FC": [
+              "Tier3",
+              56,
+              279227
+            ],
+            "0108A4": [
+              "Tier1",
+              17,
+              202915
+            ],
+            "00FF7E": [
+              "Tier1",
+              14,
+              303230
+            ],
+            "010FE2": [
+              "Tier3",
+              68,
+              2671949
+            ]
+          }
+        },
+        {
+          "pass": 3,
+          "seconds": 16.1640109,
+          "threadCpu": 15.90625,
+          "threadCycles": 58532292450,
+          "processor": 18.546875,
+          "elapsedJit": 2.2224121,
+          "currentJit": 0.0001343,
+          "gcPause": 0.003816,
+          "allocated": 20207072,
+          "instructions": 2222798848,
+          "fallback": 807714,
+          "compiled": 279,
+          "TraceHits": 53426262,
+          "V2TraceHandoffAttempts": 47909833,
+          "V2TraceHandoffExecutions": 47839295,
+          "V2TraceHandoffFailures": 61,
+          "V2BusAccessBatchExecutions": 5547594,
+          "AsyncRequestsQueued": 310,
+          "AsyncRequestsDeduped": 888,
+          "AsyncWorkerCompilesCompleted": 298,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 2019,
+          "V2SideExitGraphHole": 1,
+          "V2FlagMaterializations": 163007232,
+          "V2BranchPendingFlagChecks": 268795457,
+          "M68040DirectRealFastReads": 652124867,
+          "M68040DirectRealFastWrites": 204044658,
+          "M68040DirectRamWriteCompletionFlushes": 118049341,
+          "V2ZeroWaitReadSlow": 6888687,
+          "V2ZeroWaitWriteSlow": 1039657,
+          "limitMiB": 1,
+          "rendererDeltas": {
+            "00FDC8": [
+              "Tier3",
+              51,
+              1495726
+            ],
+            "0106FC": [
+              "Tier3",
+              56,
+              279227
+            ],
+            "0108A4": [
+              "Tier1",
+              17,
+              202915
+            ],
+            "00FF7E": [
+              "Tier1",
+              14,
+              303230
+            ],
+            "010FE2": [
+              "Tier3",
+              68,
+              2671949
+            ]
+          }
+        },
+        {
+          "pass": 4,
+          "seconds": 16.4698939,
+          "threadCpu": 16.25,
+          "threadCycles": 59649092310,
+          "processor": 18.796875,
+          "elapsedJit": 2.0028761,
+          "currentJit": 0,
+          "gcPause": 0.009334,
+          "allocated": 18718704,
+          "instructions": 2222798848,
+          "fallback": 783993,
+          "compiled": 304,
+          "TraceHits": 53391910,
+          "V2TraceHandoffAttempts": 47867630,
+          "V2TraceHandoffExecutions": 47805102,
+          "V2TraceHandoffFailures": 59,
+          "V2BusAccessBatchExecutions": 5547664,
+          "AsyncRequestsQueued": 304,
+          "AsyncRequestsDeduped": 297,
+          "AsyncWorkerCompilesCompleted": 316,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 1840,
+          "V2SideExitGraphHole": 0,
+          "V2FlagMaterializations": 162973683,
+          "V2BranchPendingFlagChecks": 268798142,
+          "M68040DirectRealFastReads": 652129236,
+          "M68040DirectRealFastWrites": 204046825,
+          "M68040DirectRamWriteCompletionFlushes": 118036312,
+          "V2ZeroWaitReadSlow": 6889425,
+          "V2ZeroWaitWriteSlow": 1039826,
+          "limitMiB": 1,
+          "rendererDeltas": {
+            "00FDC8": [
+              "Tier3",
+              51,
+              1495726
+            ],
+            "0106FC": [
+              "Tier3",
+              56,
+              279227
+            ],
+            "0108A4": [
+              "Tier1",
+              17,
+              202915
+            ],
+            "00FF7E": [
+              "Tier1",
+              14,
+              303230
+            ],
+            "010FE2": [
+              "Tier3",
+              68,
+              2671949
+            ]
+          }
+        },
+        {
+          "pass": 5,
+          "seconds": 13.6189427,
+          "threadCpu": 13.265625,
+          "threadCycles": 49229888240,
+          "processor": 15.78125,
+          "elapsedJit": 1.8390927,
+          "currentJit": 0,
+          "gcPause": 0.007009,
+          "allocated": 16556496,
+          "instructions": 2222798848,
+          "fallback": 764076,
+          "compiled": 211,
+          "TraceHits": 53390786,
+          "V2TraceHandoffAttempts": 47860169,
+          "V2TraceHandoffExecutions": 47805134,
+          "V2TraceHandoffFailures": 59,
+          "V2BusAccessBatchExecutions": 5546678,
+          "AsyncRequestsQueued": 239,
+          "AsyncRequestsDeduped": 818,
+          "AsyncWorkerCompilesCompleted": 223,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 1722,
+          "V2SideExitGraphHole": 1,
+          "V2FlagMaterializations": 162973178,
+          "V2BranchPendingFlagChecks": 268800544,
+          "M68040DirectRealFastReads": 728776259,
+          "M68040DirectRealFastWrites": 280810923,
+          "M68040DirectRamWriteCompletionFlushes": 129801981,
+          "V2ZeroWaitReadSlow": 6889858,
+          "V2ZeroWaitWriteSlow": 1039940,
+          "limitMiB": 16,
+          "rendererDeltas": {
+            "00FDC8": [
+              "Tier3",
+              51,
+              1495726
+            ],
+            "0106FC": [
+              "Tier3",
+              56,
+              279227
+            ],
+            "0108A4": [
+              "Tier1",
+              17,
+              202915
+            ],
+            "00FF7E": [
+              "Tier1",
+              14,
+              303230
+            ],
+            "010FE2": [
+              "Tier3",
+              68,
+              2671949
+            ]
+          }
+        }
+      ],
+      "profiles": {
+        "First": {
+          "overlapPct": {
+            "generatedLeaf": 54.3,
+            "Write": 6.89,
+            "Movem": 4.7,
+            "Read": 3.56,
+            "DirectRam": 3.03,
+            "Handoff": 2.98,
+            "Memory": 1.15,
+            "Divide": 0.42,
+            "Flag": 0.29,
+            "JitZeroWait": 0.28,
+            "InvalidateCode": 0.12,
+            "Frame": 0.11
+          },
+          "leafPct": {
+            "ExecuteV2BusAccessTraceBatchChain": 8.78,
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 7.1,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 5.26,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 4.36,
+            "Until": 3.15,
+            "BulkMoveWithWriteBarrier": 3.07,
+            "M68kV2BusAccessTrace_Tier3_02FED0": 2.76,
+            "FlushM68040DirectRamWrite": 2.73,
+            "M68kV2BusAccessTrace_Tier3_010FE2": 2.62,
+            "ExecuteMovem": 2.42,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 2.26,
+            "M68kV2BusAccessTrace_Tier0_02A16C": 1.97,
+            "M68kV2BusAccessTrace_Tier1_00FF7E": 1.78,
+            "MemmoveNative": 1.47,
+            "M68kV2BusAccessTrace_Tier1_02B90C": 1.24,
+            "FindValue": 1.18
+          },
+          "helperPct": {
+            "FlushM68040DirectRamWrite": 2.73,
+            "ExecuteMovem": 2.42,
+            "ExecuteMovemTransfersForV2Batch": 0.94,
+            "TryWriteM68040MaxSpeedCiaAPortA": 0.31,
+            "ExecuteCompiledMovemForV2Batch": 0.27,
+            "WriteWordValue": 0.24,
+            "PushLong": 0.19,
+            "ReadMemoryValueForV2BatchSlowRef": 0.18,
+            "ResolveEaAddress": 0.17,
+            "AddCycles": 0.16,
+            "TransferMisalignedLongword": 0.15,
+            "TryWriteJitZeroWaitMemory": 0.15,
+            "PushInstructionStackLong": 0.14,
+            "ExecuteDivideLong": 0.14,
+            "TransferByteAndWordFragments": 0.13,
+            "InvalidateCode": 0.12
+          },
+          "rootPct": {
+            "00FDC8 R_DrawColumn": 9.31,
+            "0108A4 R_DrawSpan": 5.26,
+            "0106FC R_DrawSpan": 4.36,
+            "010FE2 R_MakeSpans": 3.25,
+            "00FF7E R_DrawColumn": 2.96,
+            "02FED0 __divdf3": 2.79,
+            "02FDE2 __muldf3": 2.26,
+            "02A16C R_RenderSegLoop": 1.97,
+            "0301A2 __cmpdf2_internal": 1.9,
+            "02B90C R_DrawPlanes": 1.24,
+            "0304FA __floatsidf": 1.0,
+            "02048A R_DrawVisSprite": 0.91,
+            "009FA6 V_DrawPatch": 0.75,
+            "02FF8C __divdf3": 0.75,
+            "029ABA R_GetColumn": 0.71,
+            "00FF58 R_DrawColumn": 0.65
+          },
+          "phase": "First",
+          "spans": 669,
+          "stackMs": 18477.1,
+          "mainThreadPct": {
+            "generated": 63.25,
+            "otherBatch": 14.36,
+            "fallbackInterpreter": 13.1,
+            "rest": 4.8,
+            "fallbackObserve": 2.82,
+            "fallbackOther": 1.22,
+            "sideExit": 0.45
+          },
+          "fallbackPct": 17.14,
+          "fallbackByElapsedQuarterPct": [
+            46.8,
+            10.4,
+            6.8,
+            4.5
+          ],
+          "workerPrepareDelegatePct": 94.4,
+          "traceRootPct": {
+            "R_DrawColumn": 13.29,
+            "R_DrawSpan": 9.89,
+            "R_RenderSegLoop": 5.19,
+            "__divdf3": 3.98,
+            "R_MakeSpans": 3.25,
+            "__muldf3": 2.84,
+            "__cmpdf2_internal": 1.9,
+            "P_CrossSubsector": 1.69,
+            "R_DrawPlanes": 1.44,
+            "R_DrawVisSprite": 1.27,
+            "R_StoreWallRange": 1.17,
+            "__floatsidf": 1.0
+          },
+          "movemTransferPct": 1.52
+        },
+        "Warmup": {
+          "overlapPct": {
+            "generatedLeaf": 69.87,
+            "Movem": 5.24,
+            "Write": 2.68,
+            "DirectRam": 2.42,
+            "Read": 0.64,
+            "Memory": 0.64,
+            "Handoff": 0.51,
+            "Divide": 0.33,
+            "InvalidateCode": 0.05,
+            "JitZeroWait": 0.05
+          },
+          "leafPct": {
+            "ExecuteV2BusAccessTraceBatchChain": 10.7,
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 9.38,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 6.46,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 4.51,
+            "Until": 4.02,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 4.0,
+            "M68kV2BusAccessTrace_Tier3_010FE2": 3.91,
+            "ExecuteMovem": 3.88,
+            "M68kV2BusAccessTrace_Tier3_02FED0": 3.74,
+            "FlushM68040DirectRamWrite": 2.42,
+            "M68kV2BusAccessTrace_Tier1_00FF7E": 2.06,
+            "M68kV2BusAccessTrace_Tier1_02A1D6": 1.92,
+            "FindValue": 1.73,
+            "TryExecuteV2BusAccessTraceBatch": 1.47,
+            "M68kV2BusAccessTrace_Tier1_02B90C": 1.42,
+            "M68kV2BusAccessTrace_Tier1_008A04": 1.32
+          },
+          "helperPct": {
+            "ExecuteMovem": 3.88,
+            "FlushM68040DirectRamWrite": 2.42,
+            "ExecuteCompiledMovemForV2Batch": 0.58,
+            "ExecuteMovemTransfersForV2Batch": 0.58,
+            "TransferMisalignedLongword": 0.51,
+            "PushInstructionStackLong": 0.37,
+            "TryTransferZeroWaitMovemLong": 0.15,
+            "ExecuteCompiledPea": 0.09,
+            "ExecuteDivideLong": 0.07,
+            "InvalidateCode": 0.05,
+            "TryWriteJitZeroWaitMemory": 0.05,
+            "ResolveEaAddress": 0.04,
+            "WriteMemoryValueForV2BatchSlowRef": 0.03,
+            "ReadMemoryValueForV2BatchSlowRef": 0.01,
+            "ExecuteV2LongDivide": 0.01
+          },
+          "rootPct": {
+            "00FDC8 R_DrawColumn": 11.67,
+            "0108A4 R_DrawSpan": 6.48,
+            "010FE2 R_MakeSpans": 4.94,
+            "02FDE2 __muldf3": 4.53,
+            "0106FC R_DrawSpan": 4.11,
+            "02FED0 __divdf3": 3.76,
+            "00FF7E R_DrawColumn": 2.79,
+            "02A1D6 R_RenderSegLoop": 2.02,
+            "0304FA __floatsidf": 1.59,
+            "0301A2 __cmpdf2_internal": 1.45,
+            "02B90C R_DrawPlanes": 1.42,
+            "008A04 R_DrawMaskedColumn": 1.37,
+            "0076E8 P_DivlineSide": 1.32,
+            "009FA6 V_DrawPatch": 1.13,
+            "029ABA R_GetColumn": 1.03,
+            "02A16C R_RenderSegLoop": 0.87
+          },
+          "phase": "Warmup",
+          "spans": 3479,
+          "stackMs": 13197.2,
+          "mainThreadPct": {
+            "generated": 78.71,
+            "otherBatch": 13.26,
+            "rest": 5.69,
+            "fallbackInterpreter": 1.43,
+            "sideExit": 0.63,
+            "fallbackObserve": 0.25,
+            "fallbackOther": 0.03
+          },
+          "fallbackPct": 1.71,
+          "fallbackByElapsedQuarterPct": [
+            0.4,
+            0.6,
+            2.7,
+            3.1
+          ],
+          "workerPrepareDelegatePct": 95.0,
+          "traceRootPct": {
+            "R_DrawColumn": 14.73,
+            "R_DrawSpan": 10.68,
+            "R_RenderSegLoop": 7.02,
+            "__muldf3": 5.37,
+            "R_MakeSpans": 5.34,
+            "__divdf3": 4.74,
+            "V_DrawPatch": 1.98,
+            "R_DrawMaskedColumn": 1.73,
+            "R_DrawPlanes": 1.72,
+            "__floatsidf": 1.59,
+            "__cmpdf2_internal": 1.45,
+            "P_DivlineSide": 1.32
+          },
+          "movemTransferPct": 0.62
+        },
+        "Measured": {
+          "overlapPct": {
+            "generatedLeaf": 69.44,
+            "Movem": 4.95,
+            "Write": 3.29,
+            "DirectRam": 2.38,
+            "Memory": 1.35,
+            "Read": 0.93,
+            "Handoff": 0.72,
+            "Divide": 0.64,
+            "JitZeroWait": 0.41,
+            "InvalidateCode": 0.06,
+            "Frame": 0.04
+          },
+          "leafPct": {
+            "ExecuteV2BusAccessTraceBatchChain": 11.58,
+            "M68kV2BusAccessTrace_Tier3_00FDC8": 10.87,
+            "M68kV2BusAccessTrace_Tier3_0106FC": 5.37,
+            "M68kV2BusAccessTrace_Tier1_0108A4": 4.99,
+            "M68kV2BusAccessTrace_Tier1_02FDE2": 4.58,
+            "M68kV2BusAccessTrace_Tier3_02FED0": 3.59,
+            "M68kV2BusAccessTrace_Tier1_00FF7E": 3.14,
+            "ExecuteMovem": 2.94,
+            "Until": 2.75,
+            "FlushM68040DirectRamWrite": 2.38,
+            "M68kV2BusAccessTrace_Tier3_010FE2": 2.12,
+            "M68kV2BusAccessTrace_Tier0_02A16C": 1.58,
+            "TryExecuteV2BusAccessTraceBatch": 1.53,
+            "M68kV2BusAccessTrace_Tier1_02A1D6": 1.34,
+            "M68kV2BusAccessTrace_Tier3_0304FA": 1.3,
+            "ExecuteCompiledMovemForV2Batch": 1.18
+          },
+          "helperPct": {
+            "ExecuteMovem": 2.94,
+            "FlushM68040DirectRamWrite": 2.38,
+            "ExecuteCompiledMovemForV2Batch": 1.18,
+            "TransferMisalignedLongword": 0.82,
+            "PushInstructionStackLong": 0.48,
+            "TryWriteJitZeroWaitMemory": 0.38,
+            "ExecuteDivideLong": 0.36,
+            "ExecuteMovemTransfersForV2Batch": 0.35,
+            "InvalidateCode": 0.06,
+            "ExecuteCompiledPea": 0.04,
+            "ExecuteV2Frame": 0.04,
+            "TryTransferZeroWaitMovemLong": 0.04,
+            "TryReadJitZeroWaitMemory": 0.04,
+            "ResolveEaAddress": 0.03,
+            "ReadMemoryValueForV2BatchSlowRef": 0.03,
+            "WriteMemoryValueForV2BatchSlowRef": 0.02
+          },
+          "rootPct": {
+            "00FDC8 R_DrawColumn": 13.45,
+            "0106FC R_DrawSpan": 5.5,
+            "0108A4 R_DrawSpan": 5.02,
+            "02FDE2 __muldf3": 4.65,
+            "02FED0 __divdf3": 3.62,
+            "00FF7E R_DrawColumn": 3.46,
+            "010FE2 R_MakeSpans": 3.34,
+            "02A1D6 R_RenderSegLoop": 1.61,
+            "02A16C R_RenderSegLoop": 1.58,
+            "0304FA __floatsidf": 1.38,
+            "008A04 R_DrawMaskedColumn": 1.06,
+            "0301A2 __cmpdf2_internal": 1.05,
+            "02B90C R_DrawPlanes": 1.01,
+            "009FA6 V_DrawPatch": 0.99,
+            "030116 __divdf3": 0.98,
+            "029ABA R_GetColumn": 0.91
+          },
+          "phase": "Measured",
+          "spans": 5426,
+          "stackMs": 13190.2,
+          "mainThreadPct": {
+            "generated": 78.63,
+            "otherBatch": 14.5,
+            "rest": 3.69,
+            "fallbackInterpreter": 1.71,
+            "sideExit": 1.03,
+            "fallbackObserve": 0.28,
+            "fallbackOther": 0.15
+          },
+          "fallbackPct": 2.15,
+          "fallbackByElapsedQuarterPct": [
+            1.7,
+            2.0,
+            1.8,
+            3.0
+          ],
+          "workerPrepareDelegatePct": 88.1,
+          "traceRootPct": {
+            "R_DrawColumn": 17.16,
+            "R_DrawSpan": 10.73,
+            "R_RenderSegLoop": 6.71,
+            "__muldf3": 5.6,
+            "__divdf3": 5.59,
+            "R_MakeSpans": 3.58,
+            "R_StoreWallRange": 1.54,
+            "__floatsidf": 1.5,
+            "R_DrawMaskedColumn": 1.45,
+            "R_DrawPlanes": 1.41,
+            "V_DrawPatch": 1.4,
+            "FixedDiv.part.0": 1.16
+          },
+          "movemTransferPct": 0.77
+        }
+      },
+      "pass2Traces": {
+        "010FE2 R_MakeSpans": {
+          "tier": "Tier3",
+          "length": 68,
+          "hits": 7997929,
+          "bytes": 196,
+          "previousHits": 5325980
+        },
+        "02B932 R_DrawPlanes": {
+          "tier": "Tier1",
+          "length": 28,
+          "hits": 7951042,
+          "bytes": 154,
+          "previousHits": 5300535
+        },
+        "02B90C R_DrawPlanes": {
+          "tier": "Tier1",
+          "length": 14,
+          "hits": 7886757,
+          "bytes": 38,
+          "previousHits": 5257652
+        },
+        "02A16C R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 32,
+          "hits": 4675337,
+          "bytes": 106,
+          "previousHits": 3116984
+        },
+        "00FDC8 R_DrawColumn": {
+          "tier": "Tier3",
+          "length": 51,
+          "hits": 4470551,
+          "bytes": 490,
+          "previousHits": 2974825
+        },
+        "029ABA R_GetColumn": {
+          "tier": "Tier1",
+          "length": 30,
+          "hits": 3202347,
+          "bytes": 112,
+          "previousHits": 2134741
+        },
+        "02A2F2 R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 21,
+          "hits": 2689781,
+          "bytes": 102,
+          "previousHits": 1793471
+        },
+        "02A1D6 R_RenderSegLoop": {
+          "tier": "Tier1",
+          "length": 64,
+          "hits": 2676909,
+          "bytes": 228,
+          "previousHits": 1785284
+        },
+        "02A2B4 R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 29,
+          "hits": 2607195,
+          "bytes": 124,
+          "previousHits": 1738574
+        },
+        "02A3A8 R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 6,
+          "hits": 2186379,
+          "bytes": 22,
+          "previousHits": 1457586
+        },
+        "0076E8 P_DivlineSide": {
+          "tier": "Tier1",
+          "length": 54,
+          "hits": 2172529,
+          "bytes": 128,
+          "previousHits": 1447922
+        },
+        "00B96C Z_ChangeTag2": {
+          "tier": "Tier0",
+          "length": 19,
+          "hits": 1866769,
+          "bytes": 76,
+          "previousHits": 1244470
+        },
+        "02FDE2 __muldf3": {
+          "tier": "Tier1",
+          "length": 46,
+          "hits": 1119716,
+          "bytes": 106,
+          "previousHits": 747621
+        },
+        "00FF7E R_DrawColumn": {
+          "tier": "Tier1",
+          "length": 14,
+          "hits": 911898,
+          "bytes": 52,
+          "previousHits": 608668
+        },
+        "02FED0 __divdf3": {
+          "tier": "Tier3",
+          "length": 128,
+          "hits": 884782,
+          "bytes": 490,
+          "previousHits": 584157
+        },
+        "0106FC R_DrawSpan": {
+          "tier": "Tier3",
+          "length": 56,
+          "hits": 819601,
+          "bytes": 512,
+          "previousHits": 540374
+        },
+        "0108A4 R_DrawSpan": {
+          "tier": "Tier1",
+          "length": 17,
+          "hits": 610996,
+          "bytes": 66,
+          "previousHits": 408081
+        }
+      }
+    },
+    "sharing": {
+      "window": {
+        "pre": 1.58,
+        "avg": 14.73,
+        "peak": 38.09,
+        "pin": "100",
+        "driver": "profile",
+        "trace": false
+      },
+      "passes": [
+        {
+          "pass": 0,
+          "seconds": 22.9270612,
+          "threadCpu": 21.8125,
+          "threadCycles": 80600993510,
+          "processor": 44.3125,
+          "elapsedJit": 23.0883156,
+          "currentJit": 0.0156889,
+          "gcPause": 0.105322,
+          "allocated": 210022904,
+          "instructions": 2222798848,
+          "fallback": 4649566,
+          "compiled": 3366,
+          "TraceHits": 54139566,
+          "V2TraceHandoffAttempts": 48583633,
+          "V2TraceHandoffExecutions": 48465913,
+          "V2TraceHandoffFailures": 13315,
+          "V2BusAccessBatchExecutions": 5614349,
+          "AsyncRequestsQueued": 3422,
+          "AsyncRequestsDeduped": 60878,
+          "AsyncWorkerCompilesCompleted": 3503,
+          "AsyncWorkerCompilesFailed": 14,
+          "AsyncWorkerCompileMilliseconds": 19931,
+          "V2SideExitGraphHole": 254,
+          "V2FlagMaterializations": 163547856,
+          "V2BranchPendingFlagChecks": 268223836,
+          "M68040DirectRealFastReads": 651329241,
+          "M68040DirectRealFastWrites": 203600397,
+          "M68040DirectRamWriteCompletionFlushes": 117898192,
+          "V2ZeroWaitReadSlow": 6811057,
+          "V2ZeroWaitWriteSlow": 1014368,
+          "busyCpu": null
+        },
+        {
+          "pass": 1,
+          "seconds": 15.7732603,
+          "threadCpu": 15.765625,
+          "threadCycles": 58154034050,
+          "processor": 19.71875,
+          "elapsedJit": 4.1424573,
+          "currentJit": 0.0002429,
+          "gcPause": 0.017582,
+          "allocated": 33292872,
+          "instructions": 2222798848,
+          "fallback": 959439,
+          "compiled": 609,
+          "TraceHits": 53878029,
+          "V2TraceHandoffAttempts": 48355429,
+          "V2TraceHandoffExecutions": 48268537,
+          "V2TraceHandoffFailures": 149,
+          "V2BusAccessBatchExecutions": 5570160,
+          "AsyncRequestsQueued": 505,
+          "AsyncRequestsDeduped": 1641,
+          "AsyncWorkerCompilesCompleted": 648,
+          "AsyncWorkerCompilesFailed": 21,
+          "AsyncWorkerCompileMilliseconds": 3739,
+          "V2SideExitGraphHole": 2,
+          "V2FlagMaterializations": 163421056,
+          "V2BranchPendingFlagChecks": 268789341,
+          "M68040DirectRealFastReads": 652099558,
+          "M68040DirectRealFastWrites": 204028233,
+          "M68040DirectRamWriteCompletionFlushes": 118064849,
+          "V2ZeroWaitReadSlow": 6883335,
+          "V2ZeroWaitWriteSlow": 1038158,
+          "busyCpu": null
+        },
+        {
+          "pass": 2,
+          "seconds": 15.9128065,
+          "threadCpu": 15.84375,
+          "threadCycles": 58698657770,
+          "processor": 18.84375,
+          "elapsedJit": 3.0182086,
+          "currentJit": 0.0007572,
+          "gcPause": 0.011657,
+          "allocated": 27585040,
+          "instructions": 2222798848,
+          "fallback": 869020,
+          "compiled": 395,
+          "TraceHits": 53685506,
+          "V2TraceHandoffAttempts": 48148087,
+          "V2TraceHandoffExecutions": 48066981,
+          "V2TraceHandoffFailures": 85,
+          "V2BusAccessBatchExecutions": 5579080,
+          "AsyncRequestsQueued": 397,
+          "AsyncRequestsDeduped": 442,
+          "AsyncWorkerCompilesCompleted": 417,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 2792,
+          "V2SideExitGraphHole": 2,
+          "V2FlagMaterializations": 163235210,
+          "V2BranchPendingFlagChecks": 268789481,
+          "M68040DirectRealFastReads": 652115978,
+          "M68040DirectRealFastWrites": 204039739,
+          "M68040DirectRamWriteCompletionFlushes": 118086412,
+          "V2ZeroWaitReadSlow": 6886613,
+          "V2ZeroWaitWriteSlow": 1038708,
+          "busyCpu": null,
+          "rendererDeltas": {
+            "00FDC8": [
+              "Tier3",
+              51,
+              1495726
+            ],
+            "0106FC": [
+              "Tier3",
+              56,
+              279227
+            ],
+            "0108A4": [
+              "Tier1",
+              17,
+              202915
+            ],
+            "00FF7E": [
+              "Tier1",
+              14,
+              303230
+            ],
+            "010FE2": [
+              "Tier3",
+              68,
+              2671949
+            ]
+          }
+        },
+        {
+          "pass": 3,
+          "seconds": 27.1455822,
+          "threadCpu": 27.046875,
+          "threadCycles": 100030322140,
+          "processor": 29.421875,
+          "elapsedJit": 2.6047586,
+          "currentJit": 0.0001079,
+          "gcPause": 0.012329,
+          "allocated": 21129096,
+          "instructions": 2222798848,
+          "fallback": 816121,
+          "compiled": 293,
+          "TraceHits": 53511187,
+          "V2TraceHandoffAttempts": 47963899,
+          "V2TraceHandoffExecutions": 47891204,
+          "V2TraceHandoffFailures": 60,
+          "V2BusAccessBatchExecutions": 5580541,
+          "AsyncRequestsQueued": 318,
+          "AsyncRequestsDeduped": 712,
+          "AsyncWorkerCompilesCompleted": 311,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 2451,
+          "V2SideExitGraphHole": 1,
+          "V2FlagMaterializations": 163062993,
+          "V2BranchPendingFlagChecks": 268794572,
+          "M68040DirectRealFastReads": 652123818,
+          "M68040DirectRealFastWrites": 204044471,
+          "M68040DirectRamWriteCompletionFlushes": 118083161,
+          "V2ZeroWaitReadSlow": 6888604,
+          "V2ZeroWaitWriteSlow": 1039297,
+          "busyCpu": 9,
+          "rendererDeltas": {
+            "00FDC8": [
+              "Tier3",
+              51,
+              1495726
+            ],
+            "0106FC": [
+              "Tier3",
+              56,
+              279227
+            ],
+            "0108A4": [
+              "Tier1",
+              17,
+              202915
+            ],
+            "00FF7E": [
+              "Tier1",
+              14,
+              303230
+            ],
+            "010FE2": [
+              "Tier3",
+              68,
+              2671949
+            ]
+          }
+        },
+        {
+          "pass": 4,
+          "seconds": 15.8056889,
+          "threadCpu": 15.765625,
+          "threadCycles": 58139252180,
+          "processor": 17.796875,
+          "elapsedJit": 2.0501018,
+          "currentJit": 0,
+          "gcPause": 0.004665,
+          "allocated": 18926544,
+          "instructions": 2222798848,
+          "fallback": 787972,
+          "compiled": 323,
+          "TraceHits": 53477436,
+          "V2TraceHandoffAttempts": 47920490,
+          "V2TraceHandoffExecutions": 47857644,
+          "V2TraceHandoffFailures": 60,
+          "V2BusAccessBatchExecutions": 5580626,
+          "AsyncRequestsQueued": 323,
+          "AsyncRequestsDeduped": 385,
+          "AsyncWorkerCompilesCompleted": 335,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 1873,
+          "V2SideExitGraphHole": 0,
+          "V2FlagMaterializations": 163030008,
+          "V2BranchPendingFlagChecks": 268797731,
+          "M68040DirectRealFastReads": 652128933,
+          "M68040DirectRealFastWrites": 204046932,
+          "M68040DirectRamWriteCompletionFlushes": 118070482,
+          "V2ZeroWaitReadSlow": 6889296,
+          "V2ZeroWaitWriteSlow": 1039819,
+          "busyCpu": null,
+          "rendererDeltas": {
+            "00FDC8": [
+              "Tier3",
+              51,
+              1495726
+            ],
+            "0106FC": [
+              "Tier3",
+              56,
+              279227
+            ],
+            "0108A4": [
+              "Tier1",
+              17,
+              202915
+            ],
+            "00FF7E": [
+              "Tier1",
+              14,
+              303230
+            ],
+            "010FE2": [
+              "Tier3",
+              68,
+              2671949
+            ]
+          }
+        },
+        {
+          "pass": 5,
+          "seconds": 33.931679,
+          "threadCpu": 16.625,
+          "threadCycles": 61235877270,
+          "processor": 18.625,
+          "elapsedJit": 2.0209693,
+          "currentJit": 0,
+          "gcPause": 0.027489,
+          "allocated": 17522816,
+          "instructions": 2222798848,
+          "fallback": 767481,
+          "compiled": 221,
+          "TraceHits": 53476412,
+          "V2TraceHandoffAttempts": 47912035,
+          "V2TraceHandoffExecutions": 47857775,
+          "V2TraceHandoffFailures": 59,
+          "V2BusAccessBatchExecutions": 5579682,
+          "AsyncRequestsQueued": 249,
+          "AsyncRequestsDeduped": 342,
+          "AsyncWorkerCompilesCompleted": 234,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 1923,
+          "V2SideExitGraphHole": 1,
+          "V2FlagMaterializations": 163029544,
+          "V2BranchPendingFlagChecks": 268800250,
+          "M68040DirectRealFastReads": 652132874,
+          "M68040DirectRealFastWrites": 204049117,
+          "M68040DirectRamWriteCompletionFlushes": 118071148,
+          "V2ZeroWaitReadSlow": 6889798,
+          "V2ZeroWaitWriteSlow": 1039952,
+          "busyCpu": 8,
+          "rendererDeltas": {
+            "00FDC8": [
+              "Tier3",
+              51,
+              1495726
+            ],
+            "0106FC": [
+              "Tier3",
+              56,
+              279227
+            ],
+            "0108A4": [
+              "Tier1",
+              17,
+              202915
+            ],
+            "00FF7E": [
+              "Tier1",
+              14,
+              303230
+            ],
+            "010FE2": [
+              "Tier3",
+              68,
+              2671949
+            ]
+          }
+        },
+        {
+          "pass": 6,
+          "seconds": 15.8129989,
+          "threadCpu": 15.765625,
+          "threadCycles": 58355438000,
+          "processor": 17.3125,
+          "elapsedJit": 1.4921686,
+          "currentJit": 0,
+          "gcPause": 0.0037,
+          "allocated": 13667952,
+          "instructions": 2222798848,
+          "fallback": 752716,
+          "compiled": 181,
+          "TraceHits": 53465285,
+          "V2TraceHandoffAttempts": 47907616,
+          "V2TraceHandoffExecutions": 47857582,
+          "V2TraceHandoffFailures": 55,
+          "V2BusAccessBatchExecutions": 5568858,
+          "AsyncRequestsQueued": 216,
+          "AsyncRequestsDeduped": 63,
+          "AsyncWorkerCompilesCompleted": 193,
+          "AsyncWorkerCompilesFailed": 23,
+          "AsyncWorkerCompileMilliseconds": 1407,
+          "V2SideExitGraphHole": 0,
+          "V2FlagMaterializations": 163018536,
+          "V2BranchPendingFlagChecks": 268802101,
+          "M68040DirectRealFastReads": 652135653,
+          "M68040DirectRealFastWrites": 204050829,
+          "M68040DirectRamWriteCompletionFlushes": 118071889,
+          "V2ZeroWaitReadSlow": 6890223,
+          "V2ZeroWaitWriteSlow": 1040195,
+          "busyCpu": null,
+          "rendererDeltas": {
+            "00FDC8": [
+              "Tier3",
+              51,
+              1495726
+            ],
+            "0106FC": [
+              "Tier3",
+              56,
+              279227
+            ],
+            "0108A4": [
+              "Tier1",
+              17,
+              202915
+            ],
+            "00FF7E": [
+              "Tier1",
+              14,
+              303230
+            ],
+            "010FE2": [
+              "Tier3",
+              68,
+              2671949
+            ]
+          }
+        }
+      ],
+      "pass2Traces": {
+        "010FE2 R_MakeSpans": {
+          "tier": "Tier3",
+          "length": 68,
+          "hits": 7998423,
+          "bytes": 196,
+          "previousHits": 5326474
+        },
+        "02B932 R_DrawPlanes": {
+          "tier": "Tier1",
+          "length": 28,
+          "hits": 7951135,
+          "bytes": 154,
+          "previousHits": 5300628
+        },
+        "02B90C R_DrawPlanes": {
+          "tier": "Tier1",
+          "length": 14,
+          "hits": 7886801,
+          "bytes": 38,
+          "previousHits": 5257696
+        },
+        "02A16C R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 32,
+          "hits": 4675222,
+          "bytes": 106,
+          "previousHits": 3116869
+        },
+        "00FDC8 R_DrawColumn": {
+          "tier": "Tier3",
+          "length": 51,
+          "hits": 4470551,
+          "bytes": 490,
+          "previousHits": 2974825
+        },
+        "029ABA R_GetColumn": {
+          "tier": "Tier1",
+          "length": 30,
+          "hits": 3202542,
+          "bytes": 112,
+          "previousHits": 2134936
+        },
+        "02A2F2 R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 21,
+          "hits": 2689898,
+          "bytes": 102,
+          "previousHits": 1793588
+        },
+        "02A1D6 R_RenderSegLoop": {
+          "tier": "Tier1",
+          "length": 64,
+          "hits": 2675787,
+          "bytes": 228,
+          "previousHits": 1784162
+        },
+        "02A2B4 R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 29,
+          "hits": 2606516,
+          "bytes": 124,
+          "previousHits": 1737895
+        },
+        "02A3A8 R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 6,
+          "hits": 2186379,
+          "bytes": 22,
+          "previousHits": 1457586
+        },
+        "0076E8 P_DivlineSide": {
+          "tier": "Tier1",
+          "length": 54,
+          "hits": 2172529,
+          "bytes": 128,
+          "previousHits": 1447922
+        },
+        "00B96C Z_ChangeTag2": {
+          "tier": "Tier1",
+          "length": 19,
+          "hits": 1866636,
+          "bytes": 76,
+          "previousHits": 1244337
+        },
+        "02FDE2 __muldf3": {
+          "tier": "Tier1",
+          "length": 46,
+          "hits": 1117304,
+          "bytes": 106,
+          "previousHits": 745209
+        },
+        "00FF7E R_DrawColumn": {
+          "tier": "Tier1",
+          "length": 14,
+          "hits": 911379,
+          "bytes": 52,
+          "previousHits": 608149
+        },
+        "02FED0 __divdf3": {
+          "tier": "Tier3",
+          "length": 128,
+          "hits": 884468,
+          "bytes": 490,
+          "previousHits": 583843
+        },
+        "0106FC R_DrawSpan": {
+          "tier": "Tier3",
+          "length": 56,
+          "hits": 819786,
+          "bytes": 512,
+          "previousHits": 540559
+        },
+        "0108A4 R_DrawSpan": {
+          "tier": "Tier1",
+          "length": 17,
+          "hits": 610630,
+          "bytes": 66,
+          "previousHits": 407715
+        }
+      }
+    },
+    "window1": {
+      "window": {
+        "pre": 99.32,
+        "avg": 54.61,
+        "peak": 100.0,
+        "pin": "",
+        "driver": "window",
+        "trace": false
+      },
+      "passes": [
+        {
+          "pass": 0,
+          "seconds": 47.2641613,
+          "threadCpu": 32.015625,
+          "threadCycles": 118711735360,
+          "processor": 66.28125,
+          "elapsedJit": 51.6833348,
+          "currentJit": 0.0200101,
+          "gcPause": 0.178457,
+          "allocated": 217773144,
+          "instructions": 2222798848,
+          "fallback": 6974314,
+          "compiled": 3343,
+          "TraceHits": 52631805,
+          "V2TraceHandoffAttempts": 47342132,
+          "V2TraceHandoffExecutions": 47213648,
+          "V2TraceHandoffFailures": 27628,
+          "V2BusAccessBatchExecutions": 5351080,
+          "AsyncRequestsQueued": 3499,
+          "AsyncRequestsDeduped": 109906,
+          "AsyncWorkerCompilesCompleted": 3475,
+          "AsyncWorkerCompilesFailed": 11,
+          "AsyncWorkerCompileMilliseconds": 45472,
+          "V2SideExitGraphHole": 1251,
+          "V2FlagMaterializations": 162236102,
+          "V2BranchPendingFlagChecks": 267870792,
+          "M68040DirectRealFastReads": 650781020,
+          "M68040DirectRealFastWrites": 203302928,
+          "M68040DirectRamWriteCompletionFlushes": 117612242,
+          "V2ZeroWaitReadSlow": 6743970,
+          "V2ZeroWaitWriteSlow": 998372,
+          "limitMiB": 1
+        },
+        {
+          "pass": 1,
+          "seconds": 34.2805977,
+          "threadCpu": 26.234375,
+          "threadCycles": 97462629810,
+          "processor": 31.359375,
+          "elapsedJit": 7.5704364,
+          "currentJit": 0.0001647,
+          "gcPause": 0.019095,
+          "allocated": 34093160,
+          "instructions": 2222798848,
+          "fallback": 916347,
+          "compiled": 651,
+          "TraceHits": 52640281,
+          "V2TraceHandoffAttempts": 47368540,
+          "V2TraceHandoffExecutions": 47281111,
+          "V2TraceHandoffFailures": 150,
+          "V2BusAccessBatchExecutions": 5318876,
+          "AsyncRequestsQueued": 475,
+          "AsyncRequestsDeduped": 1528,
+          "AsyncWorkerCompilesCompleted": 687,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 7097,
+          "V2SideExitGraphHole": 4,
+          "V2FlagMaterializations": 162425903,
+          "V2BranchPendingFlagChecks": 268846423,
+          "M68040DirectRealFastReads": 652106289,
+          "M68040DirectRealFastWrites": 204032559,
+          "M68040DirectRamWriteCompletionFlushes": 117920647,
+          "V2ZeroWaitReadSlow": 6884821,
+          "V2ZeroWaitWriteSlow": 1039068,
+          "limitMiB": 1
+        },
+        {
+          "pass": 2,
+          "seconds": 36.2965775,
+          "threadCpu": 27.109375,
+          "threadCycles": 99469001800,
+          "processor": 31.484375,
+          "elapsedJit": 6.6455132,
+          "currentJit": 0.0008124,
+          "gcPause": 0.03764,
+          "allocated": 25622456,
+          "instructions": 2222798848,
+          "fallback": 844351,
+          "compiled": 383,
+          "TraceHits": 52575971,
+          "V2TraceHandoffAttempts": 47288545,
+          "V2TraceHandoffExecutions": 47203202,
+          "V2TraceHandoffFailures": 90,
+          "V2BusAccessBatchExecutions": 5332390,
+          "AsyncRequestsQueued": 381,
+          "AsyncRequestsDeduped": 324,
+          "AsyncWorkerCompilesCompleted": 406,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 6503,
+          "V2SideExitGraphHole": 2,
+          "V2FlagMaterializations": 162364096,
+          "V2BranchPendingFlagChecks": 268839281,
+          "M68040DirectRealFastReads": 652118339,
+          "M68040DirectRealFastWrites": 204041150,
+          "M68040DirectRamWriteCompletionFlushes": 117923474,
+          "V2ZeroWaitReadSlow": 6887982,
+          "V2ZeroWaitWriteSlow": 1039575,
+          "limitMiB": 1,
+          "rendererDeltas": {
+            "00FDC8": [
+              "Tier3",
+              51,
+              1495726
+            ],
+            "0106FC": [
+              "Tier3",
+              56,
+              279227
+            ],
+            "0108A4": [
+              "Tier1",
+              17,
+              202915
+            ],
+            "00FF7E": [
+              "Tier1",
+              14,
+              303230
+            ],
+            "010FE2": [
+              "Tier3",
+              68,
+              2671949
+            ]
+          }
+        },
+        {
+          "pass": 3,
+          "seconds": 24.6071418,
+          "threadCpu": 20.296875,
+          "threadCycles": 74904327730,
+          "processor": 22.921875,
+          "elapsedJit": 3.256176,
+          "currentJit": 9.18e-05,
+          "gcPause": 0.008163,
+          "allocated": 19612864,
+          "instructions": 2222798848,
+          "fallback": 804501,
+          "compiled": 263,
+          "TraceHits": 52517216,
+          "V2TraceHandoffAttempts": 47216425,
+          "V2TraceHandoffExecutions": 47142081,
+          "V2TraceHandoffFailures": 61,
+          "V2BusAccessBatchExecutions": 5335185,
+          "AsyncRequestsQueued": 304,
+          "AsyncRequestsDeduped": 774,
+          "AsyncWorkerCompilesCompleted": 286,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 3105,
+          "V2SideExitGraphHole": 1,
+          "V2FlagMaterializations": 162306686,
+          "V2BranchPendingFlagChecks": 268841774,
+          "M68040DirectRealFastReads": 652125406,
+          "M68040DirectRealFastWrites": 204044963,
+          "M68040DirectRamWriteCompletionFlushes": 117908653,
+          "V2ZeroWaitReadSlow": 6888766,
+          "V2ZeroWaitWriteSlow": 1039696,
+          "limitMiB": 8,
+          "rendererDeltas": {
+            "00FDC8": [
+              "Tier3",
+              51,
+              1495726
+            ],
+            "0106FC": [
+              "Tier3",
+              56,
+              279227
+            ],
+            "0108A4": [
+              "Tier1",
+              17,
+              202915
+            ],
+            "00FF7E": [
+              "Tier1",
+              14,
+              303230
+            ],
+            "010FE2": [
+              "Tier3",
+              68,
+              2671949
+            ]
+          }
+        },
+        {
+          "pass": 4,
+          "seconds": 12.5813569,
+          "threadCpu": 12.515625,
+          "threadCycles": 46256725860,
+          "processor": 14.390625,
+          "elapsedJit": 2.0369945,
+          "currentJit": 0,
+          "gcPause": 0.006654,
+          "allocated": 19401600,
+          "instructions": 2222798848,
+          "fallback": 781717,
+          "compiled": 318,
+          "TraceHits": 52479838,
+          "V2TraceHandoffAttempts": 47168015,
+          "V2TraceHandoffExecutions": 47105671,
+          "V2TraceHandoffFailures": 59,
+          "V2BusAccessBatchExecutions": 5335246,
+          "AsyncRequestsQueued": 318,
+          "AsyncRequestsDeduped": 504,
+          "AsyncWorkerCompilesCompleted": 330,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 1879,
+          "V2SideExitGraphHole": 0,
+          "V2FlagMaterializations": 162269573,
+          "V2BranchPendingFlagChecks": 268845076,
+          "M68040DirectRealFastReads": 728771469,
+          "M68040DirectRealFastWrites": 280808540,
+          "M68040DirectRamWriteCompletionFlushes": 129637167,
+          "V2ZeroWaitReadSlow": 6889298,
+          "V2ZeroWaitWriteSlow": 1039852,
+          "limitMiB": 16,
+          "rendererDeltas": {
+            "00FDC8": [
+              "Tier3",
+              51,
+              1495726
+            ],
+            "0106FC": [
+              "Tier3",
+              56,
+              279227
+            ],
+            "0108A4": [
+              "Tier1",
+              17,
+              202915
+            ],
+            "00FF7E": [
+              "Tier1",
+              14,
+              303230
+            ],
+            "010FE2": [
+              "Tier3",
+              68,
+              2671949
+            ]
+          }
+        },
+        {
+          "pass": 5,
+          "seconds": 12.7923724,
+          "threadCpu": 12.75,
+          "threadCycles": 47004600200,
+          "processor": 14.890625,
+          "elapsedJit": 1.9907076,
+          "currentJit": 0,
+          "gcPause": 0.013468,
+          "allocated": 17797144,
+          "instructions": 2222798848,
+          "fallback": 761787,
+          "compiled": 215,
+          "TraceHits": 52479895,
+          "V2TraceHandoffAttempts": 47161433,
+          "V2TraceHandoffExecutions": 47106512,
+          "V2TraceHandoffFailures": 59,
+          "V2BusAccessBatchExecutions": 5334630,
+          "AsyncRequestsQueued": 245,
+          "AsyncRequestsDeduped": 332,
+          "AsyncWorkerCompilesCompleted": 228,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 1891,
+          "V2SideExitGraphHole": 1,
+          "V2FlagMaterializations": 162269933,
+          "V2BranchPendingFlagChecks": 268847595,
+          "M68040DirectRealFastReads": 728776876,
+          "M68040DirectRealFastWrites": 280811822,
+          "M68040DirectRamWriteCompletionFlushes": 129638165,
+          "V2ZeroWaitReadSlow": 6889911,
+          "V2ZeroWaitWriteSlow": 1039973,
+          "limitMiB": 16,
+          "rendererDeltas": {
+            "00FDC8": [
+              "Tier3",
+              51,
+              1495726
+            ],
+            "0106FC": [
+              "Tier3",
+              56,
+              279227
+            ],
+            "0108A4": [
+              "Tier1",
+              17,
+              202915
+            ],
+            "00FF7E": [
+              "Tier1",
+              14,
+              303230
+            ],
+            "010FE2": [
+              "Tier3",
+              68,
+              2671949
+            ]
+          }
+        },
+        {
+          "pass": 6,
+          "seconds": 14.8801403,
+          "threadCpu": 14.828125,
+          "threadCycles": 54881576080,
+          "processor": 16.34375,
+          "elapsedJit": 1.5222348,
+          "currentJit": 0,
+          "gcPause": 0,
+          "allocated": 13978096,
+          "instructions": 2222798848,
+          "fallback": 748857,
+          "compiled": 185,
+          "TraceHits": 52469458,
+          "V2TraceHandoffAttempts": 47159015,
+          "V2TraceHandoffExecutions": 47106957,
+          "V2TraceHandoffFailures": 55,
+          "V2BusAccessBatchExecutions": 5323770,
+          "AsyncRequestsQueued": 218,
+          "AsyncRequestsDeduped": 115,
+          "AsyncWorkerCompilesCompleted": 196,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 1440,
+          "V2SideExitGraphHole": 0,
+          "V2FlagMaterializations": 162259752,
+          "V2BranchPendingFlagChecks": 268849375,
+          "M68040DirectRealFastReads": 652136266,
+          "M68040DirectRealFastWrites": 204051543,
+          "M68040DirectRamWriteCompletionFlushes": 117896837,
+          "V2ZeroWaitReadSlow": 6890244,
+          "V2ZeroWaitWriteSlow": 1040187,
+          "limitMiB": 8,
+          "rendererDeltas": {
+            "00FDC8": [
+              "Tier3",
+              51,
+              1495726
+            ],
+            "0106FC": [
+              "Tier3",
+              56,
+              279227
+            ],
+            "0108A4": [
+              "Tier1",
+              17,
+              202915
+            ],
+            "00FF7E": [
+              "Tier1",
+              14,
+              303230
+            ],
+            "010FE2": [
+              "Tier3",
+              68,
+              2671949
+            ]
+          }
+        },
+        {
+          "pass": 7,
+          "seconds": 16.3735768,
+          "threadCpu": 16.34375,
+          "threadCycles": 60234302070,
+          "processor": 18.1875,
+          "elapsedJit": 1.8578469,
+          "currentJit": 0,
+          "gcPause": 0.013153,
+          "allocated": 16732272,
+          "instructions": 2222798848,
+          "fallback": 740430,
+          "compiled": 198,
+          "TraceHits": 52467038,
+          "V2TraceHandoffAttempts": 47150816,
+          "V2TraceHandoffExecutions": 47104522,
+          "V2TraceHandoffFailures": 57,
+          "V2BusAccessBatchExecutions": 5323963,
+          "AsyncRequestsQueued": 257,
+          "AsyncRequestsDeduped": 330,
+          "AsyncWorkerCompilesCompleted": 235,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 1766,
+          "V2SideExitGraphHole": 0,
+          "V2FlagMaterializations": 162258369,
+          "V2BranchPendingFlagChecks": 268850786,
+          "M68040DirectRealFastReads": 652137204,
+          "M68040DirectRealFastWrites": 204053018,
+          "M68040DirectRamWriteCompletionFlushes": 117897519,
+          "V2ZeroWaitReadSlow": 6890555,
+          "V2ZeroWaitWriteSlow": 1040565,
+          "limitMiB": 1,
+          "rendererDeltas": {
+            "00FDC8": [
+              "Tier3",
+              51,
+              1495726
+            ],
+            "0106FC": [
+              "Tier3",
+              56,
+              279227
+            ],
+            "0108A4": [
+              "Tier1",
+              17,
+              202915
+            ],
+            "00FF7E": [
+              "Tier1",
+              14,
+              303230
+            ],
+            "010FE2": [
+              "Tier3",
+              68,
+              2671949
+            ]
+          }
+        }
+      ],
+      "pass2Traces": {
+        "010FE2 R_MakeSpans": {
+          "tier": "Tier3",
+          "length": 68,
+          "hits": 7996773,
+          "bytes": 196,
+          "previousHits": 5324824
+        },
+        "02B932 R_DrawPlanes": {
+          "tier": "Tier1",
+          "length": 28,
+          "hits": 7950369,
+          "bytes": 154,
+          "previousHits": 5299862
+        },
+        "02B90C R_DrawPlanes": {
+          "tier": "Tier1",
+          "length": 14,
+          "hits": 7885923,
+          "bytes": 38,
+          "previousHits": 5256818
+        },
+        "02A16C R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 32,
+          "hits": 4675329,
+          "bytes": 106,
+          "previousHits": 3116976
+        },
+        "00FDC8 R_DrawColumn": {
+          "tier": "Tier3",
+          "length": 51,
+          "hits": 4469927,
+          "bytes": 490,
+          "previousHits": 2974201
+        },
+        "029ABA R_GetColumn": {
+          "tier": "Tier1",
+          "length": 30,
+          "hits": 3200479,
+          "bytes": 112,
+          "previousHits": 2132873
+        },
+        "02A2F2 R_RenderSegLoop": {
+          "tier": "Tier1",
+          "length": 21,
+          "hits": 2689848,
+          "bytes": 102,
+          "previousHits": 1793538
+        },
+        "02A1D6 R_RenderSegLoop": {
+          "tier": "Tier1",
+          "length": 64,
+          "hits": 2675403,
+          "bytes": 228,
+          "previousHits": 1783778
+        },
+        "02A2B4 R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 29,
+          "hits": 2606837,
+          "bytes": 124,
+          "previousHits": 1738216
+        },
+        "02A3A8 R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 6,
+          "hits": 2186379,
+          "bytes": 22,
+          "previousHits": 1457586
+        },
+        "0076E8 P_DivlineSide": {
+          "tier": "Tier1",
+          "length": 54,
+          "hits": 2171235,
+          "bytes": 128,
+          "previousHits": 1446628
+        },
+        "00B96C Z_ChangeTag2": {
+          "tier": "Tier0",
+          "length": 19,
+          "hits": 1866828,
+          "bytes": 76,
+          "previousHits": 1244529
+        },
+        "02FDE2 __muldf3": {
+          "tier": "Tier1",
+          "length": 46,
+          "hits": 1117398,
+          "bytes": 106,
+          "previousHits": 745303
+        },
+        "00FF7E R_DrawColumn": {
+          "tier": "Tier1",
+          "length": 14,
+          "hits": 911932,
+          "bytes": 52,
+          "previousHits": 608702
+        },
+        "02FED0 __divdf3": {
+          "tier": "Tier0",
+          "length": 32,
+          "hits": 901734,
+          "bytes": 102,
+          "previousHits": 601109
+        },
+        "0106FC R_DrawSpan": {
+          "tier": "Tier3",
+          "length": 56,
+          "hits": 819188,
+          "bytes": 512,
+          "previousHits": 539961
+        },
+        "0108A4 R_DrawSpan": {
+          "tier": "Tier1",
+          "length": 17,
+          "hits": 611219,
+          "bytes": 66,
+          "previousHits": 408304
+        }
+      }
+    },
+    "window2": {
+      "window": {
+        "pre": 4.36,
+        "avg": 13.24,
+        "peak": 29.91,
+        "pin": "",
+        "driver": "window",
+        "trace": false
+      },
+      "passes": [
+        {
+          "pass": 0,
+          "seconds": 22.2346443,
+          "threadCpu": 21.375,
+          "threadCycles": 78978965680,
+          "processor": 43.15625,
+          "elapsedJit": 22.502982,
+          "currentJit": 0.0149066,
+          "gcPause": 0.106703,
+          "allocated": 208600384,
+          "instructions": 2222798848,
+          "fallback": 4697818,
+          "compiled": 3339,
+          "TraceHits": 54230777,
+          "V2TraceHandoffAttempts": 48570713,
+          "V2TraceHandoffExecutions": 48463874,
+          "V2TraceHandoffFailures": 12644,
+          "V2BusAccessBatchExecutions": 5698575,
+          "AsyncRequestsQueued": 3421,
+          "AsyncRequestsDeduped": 56835,
+          "AsyncWorkerCompilesCompleted": 3475,
+          "AsyncWorkerCompilesFailed": 14,
+          "AsyncWorkerCompileMilliseconds": 19375,
+          "V2SideExitGraphHole": 253,
+          "V2FlagMaterializations": 163640778,
+          "V2BranchPendingFlagChecks": 268217732,
+          "M68040DirectRealFastReads": 651310386,
+          "M68040DirectRealFastWrites": 203588512,
+          "M68040DirectRamWriteCompletionFlushes": 117895514,
+          "V2ZeroWaitReadSlow": 6808452,
+          "V2ZeroWaitWriteSlow": 1014490,
+          "limitMiB": 1
+        },
+        {
+          "pass": 1,
+          "seconds": 15.6912178,
+          "threadCpu": 15.640625,
+          "threadCycles": 57803601870,
+          "processor": 19.203125,
+          "elapsedJit": 3.5137405,
+          "currentJit": 5.43e-05,
+          "gcPause": 0.011928,
+          "allocated": 33167360,
+          "instructions": 2222798848,
+          "fallback": 968489,
+          "compiled": 598,
+          "TraceHits": 53956044,
+          "V2TraceHandoffAttempts": 48343288,
+          "V2TraceHandoffExecutions": 48264353,
+          "V2TraceHandoffFailures": 145,
+          "V2BusAccessBatchExecutions": 5651388,
+          "AsyncRequestsQueued": 500,
+          "AsyncRequestsDeduped": 828,
+          "AsyncWorkerCompilesCompleted": 637,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 3127,
+          "V2SideExitGraphHole": 3,
+          "V2FlagMaterializations": 163509005,
+          "V2BranchPendingFlagChecks": 268788248,
+          "M68040DirectRealFastReads": 652099921,
+          "M68040DirectRealFastWrites": 204028444,
+          "M68040DirectRamWriteCompletionFlushes": 118064392,
+          "V2ZeroWaitReadSlow": 6883218,
+          "V2ZeroWaitWriteSlow": 1038197,
+          "limitMiB": 1
+        },
+        {
+          "pass": 2,
+          "seconds": 18.6988836,
+          "threadCpu": 18.53125,
+          "threadCycles": 68700579170,
+          "processor": 21.40625,
+          "elapsedJit": 2.9819638,
+          "currentJit": 0.0008406,
+          "gcPause": 0.009215,
+          "allocated": 27425680,
+          "instructions": 2222798848,
+          "fallback": 879339,
+          "compiled": 393,
+          "TraceHits": 53763335,
+          "V2TraceHandoffAttempts": 48140392,
+          "V2TraceHandoffExecutions": 48062650,
+          "V2TraceHandoffFailures": 85,
+          "V2BusAccessBatchExecutions": 5660213,
+          "AsyncRequestsQueued": 397,
+          "AsyncRequestsDeduped": 368,
+          "AsyncWorkerCompilesCompleted": 415,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 2750,
+          "V2SideExitGraphHole": 2,
+          "V2FlagMaterializations": 163322910,
+          "V2BranchPendingFlagChecks": 268788186,
+          "M68040DirectRealFastReads": 652115901,
+          "M68040DirectRealFastWrites": 204039751,
+          "M68040DirectRamWriteCompletionFlushes": 118085835,
+          "V2ZeroWaitReadSlow": 6886582,
+          "V2ZeroWaitWriteSlow": 1038714,
+          "limitMiB": 1,
+          "rendererDeltas": {
+            "00FDC8": [
+              "Tier3",
+              51,
+              1495726
+            ],
+            "0106FC": [
+              "Tier3",
+              56,
+              279227
+            ],
+            "0108A4": [
+              "Tier1",
+              17,
+              202915
+            ],
+            "00FF7E": [
+              "Tier1",
+              14,
+              303230
+            ],
+            "010FE2": [
+              "Tier3",
+              68,
+              2671949
+            ]
+          }
+        },
+        {
+          "pass": 3,
+          "seconds": 15.2751651,
+          "threadCpu": 15.203125,
+          "threadCycles": 56265105240,
+          "processor": 17.4375,
+          "elapsedJit": 2.2589397,
+          "currentJit": 8.31e-05,
+          "gcPause": 0.01449,
+          "allocated": 21182312,
+          "instructions": 2222798848,
+          "fallback": 825613,
+          "compiled": 287,
+          "TraceHits": 53587937,
+          "V2TraceHandoffAttempts": 47953350,
+          "V2TraceHandoffExecutions": 47886313,
+          "V2TraceHandoffFailures": 62,
+          "V2BusAccessBatchExecutions": 5661702,
+          "AsyncRequestsQueued": 326,
+          "AsyncRequestsDeduped": 877,
+          "AsyncWorkerCompilesCompleted": 307,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 2119,
+          "V2SideExitGraphHole": 1,
+          "V2FlagMaterializations": 163148906,
+          "V2BranchPendingFlagChecks": 268794075,
+          "M68040DirectRealFastReads": 652124061,
+          "M68040DirectRealFastWrites": 204044519,
+          "M68040DirectRamWriteCompletionFlushes": 118082570,
+          "V2ZeroWaitReadSlow": 6888782,
+          "V2ZeroWaitWriteSlow": 1039297,
+          "limitMiB": 8,
+          "rendererDeltas": {
+            "00FDC8": [
+              "Tier3",
+              51,
+              1495726
+            ],
+            "0106FC": [
+              "Tier3",
+              56,
+              279227
+            ],
+            "0108A4": [
+              "Tier1",
+              17,
+              202915
+            ],
+            "00FF7E": [
+              "Tier1",
+              14,
+              303230
+            ],
+            "010FE2": [
+              "Tier3",
+              68,
+              2671949
+            ]
+          }
+        },
+        {
+          "pass": 4,
+          "seconds": 12.8824884,
+          "threadCpu": 12.84375,
+          "threadCycles": 47495027800,
+          "processor": 14.796875,
+          "elapsedJit": 1.9726142,
+          "currentJit": 0,
+          "gcPause": 0.004437,
+          "allocated": 18184880,
+          "instructions": 2222798848,
+          "fallback": 798063,
+          "compiled": 303,
+          "TraceHits": 53552620,
+          "V2TraceHandoffAttempts": 47906131,
+          "V2TraceHandoffExecutions": 47851868,
+          "V2TraceHandoffFailures": 58,
+          "V2BusAccessBatchExecutions": 5661812,
+          "AsyncRequestsQueued": 303,
+          "AsyncRequestsDeduped": 391,
+          "AsyncWorkerCompilesCompleted": 315,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 1802,
+          "V2SideExitGraphHole": 0,
+          "V2FlagMaterializations": 163113658,
+          "V2BranchPendingFlagChecks": 268797881,
+          "M68040DirectRealFastReads": 728769191,
+          "M68040DirectRealFastWrites": 280807511,
+          "M68040DirectRamWriteCompletionFlushes": 129834378,
+          "V2ZeroWaitReadSlow": 6889421,
+          "V2ZeroWaitWriteSlow": 1039819,
+          "limitMiB": 16,
+          "rendererDeltas": {
+            "00FDC8": [
+              "Tier3",
+              51,
+              1495726
+            ],
+            "0106FC": [
+              "Tier3",
+              56,
+              279227
+            ],
+            "0108A4": [
+              "Tier1",
+              17,
+              202915
+            ],
+            "00FF7E": [
+              "Tier1",
+              14,
+              303230
+            ],
+            "010FE2": [
+              "Tier3",
+              68,
+              2671949
+            ]
+          }
+        },
+        {
+          "pass": 5,
+          "seconds": 12.6017125,
+          "threadCpu": 12.578125,
+          "threadCycles": 46428966780,
+          "processor": 14.578125,
+          "elapsedJit": 1.8446212,
+          "currentJit": 0,
+          "gcPause": 0.010727,
+          "allocated": 17038824,
+          "instructions": 2222798848,
+          "fallback": 777663,
+          "compiled": 214,
+          "TraceHits": 53551610,
+          "V2TraceHandoffAttempts": 47897610,
+          "V2TraceHandoffExecutions": 47851942,
+          "V2TraceHandoffFailures": 59,
+          "V2BusAccessBatchExecutions": 5660938,
+          "AsyncRequestsQueued": 242,
+          "AsyncRequestsDeduped": 375,
+          "AsyncWorkerCompilesCompleted": 227,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 1742,
+          "V2SideExitGraphHole": 1,
+          "V2FlagMaterializations": 163113253,
+          "V2BranchPendingFlagChecks": 268800342,
+          "M68040DirectRealFastReads": 728774837,
+          "M68040DirectRealFastWrites": 280810714,
+          "M68040DirectRamWriteCompletionFlushes": 129835148,
+          "V2ZeroWaitReadSlow": 6889799,
+          "V2ZeroWaitWriteSlow": 1039949,
+          "limitMiB": 16,
+          "rendererDeltas": {
+            "00FDC8": [
+              "Tier3",
+              51,
+              1495726
+            ],
+            "0106FC": [
+              "Tier3",
+              56,
+              279227
+            ],
+            "0108A4": [
+              "Tier1",
+              17,
+              202915
+            ],
+            "00FF7E": [
+              "Tier1",
+              14,
+              303230
+            ],
+            "010FE2": [
+              "Tier3",
+              68,
+              2671949
+            ]
+          }
+        },
+        {
+          "pass": 6,
+          "seconds": 15.2141991,
+          "threadCpu": 15.109375,
+          "threadCycles": 56018956450,
+          "processor": 16.609375,
+          "elapsedJit": 1.4585506,
+          "currentJit": 0,
+          "gcPause": 0.004091,
+          "allocated": 13414744,
+          "instructions": 2222798848,
+          "fallback": 762981,
+          "compiled": 181,
+          "TraceHits": 53540550,
+          "V2TraceHandoffAttempts": 47894511,
+          "V2TraceHandoffExecutions": 47851805,
+          "V2TraceHandoffFailures": 55,
+          "V2BusAccessBatchExecutions": 5650105,
+          "AsyncRequestsQueued": 215,
+          "AsyncRequestsDeduped": 68,
+          "AsyncWorkerCompilesCompleted": 193,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 1379,
+          "V2SideExitGraphHole": 0,
+          "V2FlagMaterializations": 163102281,
+          "V2BranchPendingFlagChecks": 268802178,
+          "M68040DirectRealFastReads": 652135672,
+          "M68040DirectRealFastWrites": 204050836,
+          "M68040DirectRamWriteCompletionFlushes": 118071282,
+          "V2ZeroWaitReadSlow": 6890225,
+          "V2ZeroWaitWriteSlow": 1040195,
+          "limitMiB": 8,
+          "rendererDeltas": {
+            "00FDC8": [
+              "Tier3",
+              51,
+              1495726
+            ],
+            "0106FC": [
+              "Tier3",
+              56,
+              279227
+            ],
+            "0108A4": [
+              "Tier1",
+              17,
+              202915
+            ],
+            "00FF7E": [
+              "Tier1",
+              14,
+              303230
+            ],
+            "010FE2": [
+              "Tier3",
+              68,
+              2671949
+            ]
+          }
+        },
+        {
+          "pass": 7,
+          "seconds": 15.4069555,
+          "threadCpu": 15.390625,
+          "threadCycles": 56800635470,
+          "processor": 17.234375,
+          "elapsedJit": 1.7841735,
+          "currentJit": 0,
+          "gcPause": 0.009872,
+          "allocated": 16870648,
+          "instructions": 2222798848,
+          "fallback": 753291,
+          "compiled": 197,
+          "TraceHits": 53537825,
+          "V2TraceHandoffAttempts": 47888148,
+          "V2TraceHandoffExecutions": 47850466,
+          "V2TraceHandoffFailures": 55,
+          "V2BusAccessBatchExecutions": 5648890,
+          "AsyncRequestsQueued": 253,
+          "AsyncRequestsDeduped": 524,
+          "AsyncWorkerCompilesCompleted": 231,
+          "AsyncWorkerCompilesFailed": 22,
+          "AsyncWorkerCompileMilliseconds": 1688,
+          "V2SideExitGraphHole": 0,
+          "V2FlagMaterializations": 163100295,
+          "V2BranchPendingFlagChecks": 268803637,
+          "M68040DirectRealFastReads": 652137105,
+          "M68040DirectRealFastWrites": 204052534,
+          "M68040DirectRamWriteCompletionFlushes": 118070688,
+          "V2ZeroWaitReadSlow": 6890546,
+          "V2ZeroWaitWriteSlow": 1040561,
+          "limitMiB": 1,
+          "rendererDeltas": {
+            "00FDC8": [
+              "Tier3",
+              51,
+              1495726
+            ],
+            "0106FC": [
+              "Tier3",
+              56,
+              279227
+            ],
+            "0108A4": [
+              "Tier1",
+              17,
+              202915
+            ],
+            "00FF7E": [
+              "Tier1",
+              14,
+              303230
+            ],
+            "010FE2": [
+              "Tier3",
+              68,
+              2671949
+            ]
+          }
+        }
+      ],
+      "pass2Traces": {
+        "010FE2 R_MakeSpans": {
+          "tier": "Tier3",
+          "length": 68,
+          "hits": 7997929,
+          "bytes": 196,
+          "previousHits": 5325980
+        },
+        "02B932 R_DrawPlanes": {
+          "tier": "Tier1",
+          "length": 28,
+          "hits": 7950945,
+          "bytes": 154,
+          "previousHits": 5300438
+        },
+        "02B90C R_DrawPlanes": {
+          "tier": "Tier1",
+          "length": 14,
+          "hits": 7886751,
+          "bytes": 38,
+          "previousHits": 5257646
+        },
+        "02A16C R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 32,
+          "hits": 4675195,
+          "bytes": 106,
+          "previousHits": 3116842
+        },
+        "00FDC8 R_DrawColumn": {
+          "tier": "Tier3",
+          "length": 51,
+          "hits": 4470599,
+          "bytes": 490,
+          "previousHits": 2974873
+        },
+        "029ABA R_GetColumn": {
+          "tier": "Tier1",
+          "length": 30,
+          "hits": 3202387,
+          "bytes": 112,
+          "previousHits": 2134781
+        },
+        "02A2F2 R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 21,
+          "hits": 2689912,
+          "bytes": 102,
+          "previousHits": 1793602
+        },
+        "02A1D6 R_RenderSegLoop": {
+          "tier": "Tier1",
+          "length": 64,
+          "hits": 2675532,
+          "bytes": 228,
+          "previousHits": 1783907
+        },
+        "02A2B4 R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 29,
+          "hits": 2606536,
+          "bytes": 124,
+          "previousHits": 1737915
+        },
+        "02A3A8 R_RenderSegLoop": {
+          "tier": "Tier0",
+          "length": 6,
+          "hits": 2186379,
+          "bytes": 22,
+          "previousHits": 1457586
+        },
+        "0076E8 P_DivlineSide": {
+          "tier": "Tier1",
+          "length": 54,
+          "hits": 2172529,
+          "bytes": 128,
+          "previousHits": 1447922
+        },
+        "00B96C Z_ChangeTag2": {
+          "tier": "Tier0",
+          "length": 19,
+          "hits": 1866684,
+          "bytes": 76,
+          "previousHits": 1244385
+        },
+        "02FDE2 __muldf3": {
+          "tier": "Tier1",
+          "length": 46,
+          "hits": 1118557,
+          "bytes": 106,
+          "previousHits": 746462
+        },
+        "00FF7E R_DrawColumn": {
+          "tier": "Tier1",
+          "length": 14,
+          "hits": 911459,
+          "bytes": 52,
+          "previousHits": 608229
+        },
+        "02FED0 __divdf3": {
+          "tier": "Tier0",
+          "length": 32,
+          "hits": 901732,
+          "bytes": 102,
+          "previousHits": 601107
+        },
+        "0106FC R_DrawSpan": {
+          "tier": "Tier3",
+          "length": 56,
+          "hits": 819786,
+          "bytes": 512,
+          "previousHits": 540559
+        },
+        "0108A4 R_DrawSpan": {
+          "tier": "Tier1",
+          "length": 17,
+          "hits": 610626,
+          "bytes": 66,
+          "previousHits": 407711
+        }
+      }
+    }
+  },
+  "routines": {
+    "math0": {
+      "qemu": {
+        "seconds": [
+          0.10958749998826534,
+          0.1103988999966532,
+          0.11299629998393357,
+          0.14397809997899458,
+          0.10910539998440072
+        ],
+        "medianLast3": 0.11299629998393357
+      },
+      "jit": {
+        "seconds": [
+          1.3285479,
+          0.6950542,
+          0.6995362,
+          0.7619193,
+          0.705884
+        ],
+        "medianLast3": 0.705884
+      },
+      "inputHash": "ebd6f6999497836b3fcbea67df9d269cd5390343c0d31826dd3b51b34d12fa6c",
+      "harness": [
+        ".text",
+        "move.l #0xfff000,%sp",
+        "move.l #-1,520752",
+        "move.l #-1,520788",
+        "move.l #69773,520784",
+        "move.l #71113,520736",
+        "move.l #91438,520732",
+        "move.l #21217,520780",
+        "move.l #3211264,520728",
+        "move.l #3211264,520776",
+        "move.l #3215360,520800",
+        "move.l #3215360,520748",
+        "move.l #5242880,525284",
+        "lea 0x310000,%a0",
+        "move.l #4351,%d0",
+        "init: move.b %d0,(%a0)+",
+        "dbra %d0,init",
+        "move.l #0x6a09e667,-(%sp)",
+        "move.l #0x40092653,-(%sp)",
+        "move.l #0x243f6a89,-(%sp)",
+        "move.l #0x3ff56a73,-(%sp)",
+        "move.l #0x500000,0x80c",
+        "move.l #64000,0x810",
+        "move.l #120000,%d7",
+        "move.l #1,0x804",
+        "ready: tst.l 0x808",
+        "beq.s ready",
+        "loop:",
+        "jsr 195874",
+        "move.l %d0,0x500000",
+        "move.l %d1,0x500004",
+        "jsr 196304",
+        "move.l %d0,0x500008",
+        "move.l %d1,0x50000c",
+        "subq.l #1,%d7",
+        "bne.s loop",
+        "move.l #2,0x804",
+        "done: bra.s done"
+      ],
+      "sha256": "4146fbf2bccc811e16a05cdc17647acff3c9e9b6b6d06550a6894f438e25bc6d",
+      "iterations": 120000,
+      "lowStack": false,
+      "pixels": 0,
+      "instructions": 159240192,
+      "fallback": 1,
+      "load": {
+        "qemu": 18.2,
+        "jit": 18.5
+      }
+    },
+    "math0lo": {
+      "qemu": {
+        "seconds": [
+          0.10928919998696074,
+          0.11023089999798685,
+          0.10943850001785904,
+          0.10900679999031126,
+          0.10907079995376989
+        ],
+        "medianLast3": 0.10907079995376989
+      },
+      "jit": {
+        "seconds": [
+          1.4564746,
+          0.6894836,
+          0.6783638,
+          0.6164518,
+          0.6038668
+        ],
+        "medianLast3": 0.6164518
+      },
+      "inputHash": "096b2d258b340d618693354fc7a1daa3299e5bd18e2b4cb5314393aaa5d09516",
+      "harness": [
+        ".text",
+        "move.l #0xef000,%sp",
+        "move.l #-1,520752",
+        "move.l #-1,520788",
+        "move.l #69773,520784",
+        "move.l #71113,520736",
+        "move.l #91438,520732",
+        "move.l #21217,520780",
+        "move.l #3211264,520728",
+        "move.l #3211264,520776",
+        "move.l #3215360,520800",
+        "move.l #3215360,520748",
+        "move.l #5242880,525284",
+        "lea 0x310000,%a0",
+        "move.l #4351,%d0",
+        "init: move.b %d0,(%a0)+",
+        "dbra %d0,init",
+        "move.l #0x6a09e667,-(%sp)",
+        "move.l #0x40092653,-(%sp)",
+        "move.l #0x243f6a89,-(%sp)",
+        "move.l #0x3ff56a73,-(%sp)",
+        "move.l #0x500000,0x80c",
+        "move.l #64000,0x810",
+        "move.l #120000,%d7",
+        "move.l #1,0x804",
+        "ready: tst.l 0x808",
+        "beq.s ready",
+        "loop:",
+        "jsr 195874",
+        "move.l %d0,0x500000",
+        "move.l %d1,0x500004",
+        "jsr 196304",
+        "move.l %d0,0x500008",
+        "move.l %d1,0x50000c",
+        "subq.l #1,%d7",
+        "bne.s loop",
+        "move.l #2,0x804",
+        "done: bra.s done"
+      ],
+      "sha256": "4146fbf2bccc811e16a05cdc17647acff3c9e9b6b6d06550a6894f438e25bc6d",
+      "iterations": 120000,
+      "lowStack": true,
+      "pixels": 0,
+      "instructions": 159240192,
+      "fallback": 1,
+      "load": {
+        "qemu": 14.11,
+        "jit": 16.1
+      }
+    },
+    "R_DrawColumn128": {
+      "qemu": {
+        "seconds": [
+          0.09864949999609962,
+          0.11083329998655245,
+          0.10648740001488477,
+          0.09781510004540905,
+          0.09814000001642853
+        ],
+        "medianLast3": 0.09814000001642853
+      },
+      "jit": {
+        "seconds": [
+          0.7825223,
+          0.4270174,
+          0.440044,
+          0.4356704,
+          0.4222145
+        ],
+        "medianLast3": 0.4356704
+      },
+      "inputHash": "2a5abdfa7c628cb80b694442ca733ed87c64ef630988aa0c276bdee61e4fdef3",
+      "harness": [
+        ".text",
+        "move.l #0xfff000,%sp",
+        "move.l #127,520752",
+        "move.l #127,520788",
+        "move.l #69773,520784",
+        "move.l #71113,520736",
+        "move.l #91438,520732",
+        "move.l #21217,520780",
+        "move.l #3211264,520728",
+        "move.l #3211264,520776",
+        "move.l #3215360,520800",
+        "move.l #3215360,520748",
+        "move.l #5242880,525284",
+        "lea 0x310000,%a0",
+        "move.l #4351,%d0",
+        "init: move.b %d0,(%a0)+",
+        "dbra %d0,init",
+        "move.l #0x500000,0x80c",
+        "move.l #64000,0x810",
+        "move.l #100000,%d7",
+        "move.l #1,0x804",
+        "ready: tst.l 0x808",
+        "beq.s ready",
+        "loop:",
+        "jsr 64968",
+        "subq.l #1,%d7",
+        "bne.s loop",
+        "move.l #2,0x804",
+        "done: bra.s done"
+      ],
+      "sha256": "cc7144fba6c25387f0ed866fdc1ce8ae252918f3eace49ae7e577c902dd2e439",
+      "iterations": 100000,
+      "lowStack": false,
+      "pixels": 128,
+      "instructions": 117901312,
+      "fallback": 1,
+      "load": {
+        "qemu": 20.5,
+        "jit": 11.27
+      }
+    },
+    "R_DrawColumn4": {
+      "qemu": {
+        "seconds": [
+          0.14153770002303645,
+          0.14302499999757856,
+          0.14126760000362992,
+          0.14164960000198334,
+          0.13982669997494668
+        ],
+        "medianLast3": 0.14126760000362992
+      },
+      "jit": {
+        "seconds": [
+          1.402716,
+          0.8653465,
+          0.7321324,
+          0.712116,
+          0.7113564
+        ],
+        "medianLast3": 0.712116
+      },
+      "inputHash": "f616ec4ee200c0ba7b103674018673c29e084240b55ee3d92a64c6da79340b6d",
+      "harness": [
+        ".text",
+        "move.l #0xfff000,%sp",
+        "move.l #3,520752",
+        "move.l #3,520788",
+        "move.l #69773,520784",
+        "move.l #71113,520736",
+        "move.l #91438,520732",
+        "move.l #21217,520780",
+        "move.l #3211264,520728",
+        "move.l #3211264,520776",
+        "move.l #3215360,520800",
+        "move.l #3215360,520748",
+        "move.l #5242880,525284",
+        "lea 0x310000,%a0",
+        "move.l #4351,%d0",
+        "init: move.b %d0,(%a0)+",
+        "dbra %d0,init",
+        "move.l #0x500000,0x80c",
+        "move.l #64000,0x810",
+        "move.l #1250000,%d7",
+        "move.l #1,0x804",
+        "ready: tst.l 0x808",
+        "beq.s ready",
+        "loop:",
+        "jsr 64968",
+        "subq.l #1,%d7",
+        "bne.s loop",
+        "move.l #2,0x804",
+        "done: bra.s done"
+      ],
+      "sha256": "68d39c1bc82a7f89e1a68e38ec54001692092f663ffcea4907a125a24c4ada46",
+      "iterations": 1250000,
+      "lowStack": false,
+      "pixels": 4,
+      "instructions": 78751744,
+      "fallback": 1,
+      "load": {
+        "qemu": 14.62,
+        "jit": 13.67
+      }
+    },
+    "R_DrawColumn4lo": {
+      "qemu": {
+        "seconds": [
+          0.15287859999807552,
+          0.15407210000557825,
+          0.17820129997562617,
+          0.15332889999262989,
+          0.15430469997227192
+        ],
+        "medianLast3": 0.15430469997227192
+      },
+      "jit": {
+        "seconds": [
+          0.827733,
+          0.44952,
+          0.4494521,
+          0.4480619,
+          0.4468406
+        ],
+        "medianLast3": 0.4480619
+      },
+      "inputHash": "244e30df89a6d94eb506c8413d6a759355379d851f7aaa76d8d438c471828f54",
+      "harness": [
+        ".text",
+        "move.l #0xef000,%sp",
+        "move.l #3,520752",
+        "move.l #3,520788",
+        "move.l #69773,520784",
+        "move.l #71113,520736",
+        "move.l #91438,520732",
+        "move.l #21217,520780",
+        "move.l #3211264,520728",
+        "move.l #3211264,520776",
+        "move.l #3215360,520800",
+        "move.l #3215360,520748",
+        "move.l #5242880,525284",
+        "lea 0x310000,%a0",
+        "move.l #4351,%d0",
+        "init: move.b %d0,(%a0)+",
+        "dbra %d0,init",
+        "move.l #0x500000,0x80c",
+        "move.l #64000,0x810",
+        "move.l #1250000,%d7",
+        "move.l #1,0x804",
+        "ready: tst.l 0x808",
+        "beq.s ready",
+        "loop:",
+        "jsr 64968",
+        "subq.l #1,%d7",
+        "bne.s loop",
+        "move.l #2,0x804",
+        "done: bra.s done"
+      ],
+      "sha256": "68d39c1bc82a7f89e1a68e38ec54001692092f663ffcea4907a125a24c4ada46",
+      "iterations": 1250000,
+      "lowStack": true,
+      "pixels": 4,
+      "instructions": 78751744,
+      "fallback": 1,
+      "load": {
+        "qemu": 16.29,
+        "jit": 10.81
+      }
+    },
+    "R_DrawSpan128": {
+      "qemu": {
+        "seconds": [
+          0.14248420001240447,
+          0.1420409000129439,
+          0.1410576999769546,
+          0.14400380000006407,
+          0.13750100001925603
+        ],
+        "medianLast3": 0.1410576999769546
+      },
+      "jit": {
+        "seconds": [
+          0.9726601,
+          0.6553273,
+          0.715727,
+          0.7373322,
+          0.6493197
+        ],
+        "medianLast3": 0.715727
+      },
+      "inputHash": "368b66ab596778cf1f0ff9447b434c50b53f9bee44bf56fc70cc64529274a1b1",
+      "harness": [
+        ".text",
+        "move.l #0xfff000,%sp",
+        "move.l #127,520752",
+        "move.l #127,520788",
+        "move.l #69773,520784",
+        "move.l #71113,520736",
+        "move.l #91438,520732",
+        "move.l #21217,520780",
+        "move.l #3211264,520728",
+        "move.l #3211264,520776",
+        "move.l #3215360,520800",
+        "move.l #3215360,520748",
+        "move.l #5242880,525284",
+        "lea 0x310000,%a0",
+        "move.l #4351,%d0",
+        "init: move.b %d0,(%a0)+",
+        "dbra %d0,init",
+        "move.l #0x500000,0x80c",
+        "move.l #64000,0x810",
+        "move.l #100000,%d7",
+        "move.l #1,0x804",
+        "ready: tst.l 0x808",
+        "beq.s ready",
+        "loop:",
+        "jsr 67324",
+        "subq.l #1,%d7",
+        "bne.s loop",
+        "move.l #2,0x804",
+        "done: bra.s done"
+      ],
+      "sha256": "5d3cd60bf9034c5c0f2f78f27a92bed7ae7109f76fbdf27cb4d473c8eb7a0f4c",
+      "iterations": 100000,
+      "lowStack": false,
+      "pixels": 128,
+      "instructions": 194301952,
+      "fallback": 1,
+      "load": {
+        "qemu": 24.19,
+        "jit": 14.35
+      }
+    },
+    "R_DrawSpan4": {
+      "qemu": {
+        "seconds": [
+          0.15833140001632273,
+          0.15717090002726763,
+          0.18272989999968559,
+          0.1569267000304535,
+          0.17810089996783063
+        ],
+        "medianLast3": 0.17810089996783063
+      },
+      "jit": {
+        "seconds": [
+          1.4336619,
+          0.8932354,
+          0.8924429,
+          1.0456142,
+          0.9232632
+        ],
+        "medianLast3": 0.9232632
+      },
+      "inputHash": "37c0c4126c0fcc6d42a72bdf0c463248e56fece6422693dfcc1cd40824e15642",
+      "harness": [
+        ".text",
+        "move.l #0xfff000,%sp",
+        "move.l #3,520752",
+        "move.l #3,520788",
+        "move.l #69773,520784",
+        "move.l #71113,520736",
+        "move.l #91438,520732",
+        "move.l #21217,520780",
+        "move.l #3211264,520728",
+        "move.l #3211264,520776",
+        "move.l #3215360,520800",
+        "move.l #3215360,520748",
+        "move.l #5242880,525284",
+        "lea 0x310000,%a0",
+        "move.l #4351,%d0",
+        "init: move.b %d0,(%a0)+",
+        "dbra %d0,init",
+        "move.l #0x500000,0x80c",
+        "move.l #64000,0x810",
+        "move.l #1250000,%d7",
+        "move.l #1,0x804",
+        "ready: tst.l 0x808",
+        "beq.s ready",
+        "loop:",
+        "jsr 67324",
+        "subq.l #1,%d7",
+        "bne.s loop",
+        "move.l #2,0x804",
+        "done: bra.s done"
+      ],
+      "sha256": "73ad24cd735b003f09d1d8bce9b28c2e514b331ee3ec830534f74a4dbefa4a01",
+      "iterations": 1250000,
+      "lowStack": false,
+      "pixels": 4,
+      "instructions": 103751680,
+      "fallback": 1,
+      "load": {
+        "qemu": 17.07,
+        "jit": 10.58
+      }
+    },
+    "R_DrawSpan4lo": {
+      "qemu": {
+        "seconds": [
+          0.16406590002588928,
+          0.16497920005349442,
+          0.1619166000164114,
+          0.16442330001154914,
+          0.16470010002376512
+        ],
+        "medianLast3": 0.16442330001154914
+      },
+      "jit": {
+        "seconds": [
+          0.8851523,
+          0.5444869,
+          0.5458296,
+          0.54402,
+          0.5463988
+        ],
+        "medianLast3": 0.5458296
+      },
+      "inputHash": "ee11993ea9c52698b2d11a0e418599f4239bd86f5c5424d59ddb0bee4d9f2329",
+      "harness": [
+        ".text",
+        "move.l #0xef000,%sp",
+        "move.l #3,520752",
+        "move.l #3,520788",
+        "move.l #69773,520784",
+        "move.l #71113,520736",
+        "move.l #91438,520732",
+        "move.l #21217,520780",
+        "move.l #3211264,520728",
+        "move.l #3211264,520776",
+        "move.l #3215360,520800",
+        "move.l #3215360,520748",
+        "move.l #5242880,525284",
+        "lea 0x310000,%a0",
+        "move.l #4351,%d0",
+        "init: move.b %d0,(%a0)+",
+        "dbra %d0,init",
+        "move.l #0x500000,0x80c",
+        "move.l #64000,0x810",
+        "move.l #1250000,%d7",
+        "move.l #1,0x804",
+        "ready: tst.l 0x808",
+        "beq.s ready",
+        "loop:",
+        "jsr 67324",
+        "subq.l #1,%d7",
+        "bne.s loop",
+        "move.l #2,0x804",
+        "done: bra.s done"
+      ],
+      "sha256": "73ad24cd735b003f09d1d8bce9b28c2e514b331ee3ec830534f74a4dbefa4a01",
+      "iterations": 1250000,
+      "lowStack": true,
+      "pixels": 4,
+      "instructions": 103751680,
+      "fallback": 1,
+      "load": {
+        "qemu": 15.46,
+        "jit": 10.2
+      }
+    }
+  }
+}

@@ -447,6 +447,43 @@ public sealed class M68040AcceleratedMovemTests
         Assert.Equal(2, jit.Counters.M68040DirectRealFastReads);
     }
 
+    [Theory]
+    [InlineData(false, 0x200u, 4)]
+    [InlineData(true, 0x200u, 4)]
+    // At 0xfc the MOVEM spans two code pages. Only LINK/UNLK can use the window.
+    [InlineData(true, 0x114u, 1)]
+    public void DirectStackMovemHonorsBaseAliasesAndPublishesTheWholeSave(bool linear, uint stack, int direct)
+    {
+        const uint code = MovemBus.Code;
+        var bus = new Move16Bus(directStack: true, linear: linear);
+        // LINK A6,#-8 / MOVEM.L D0/A6/A7,-(A7) / MOVEQ #0,D0 /
+        // MOVEM.L (A7)+,D0/A6/A7 / UNLK A6 / BRA.S back
+        ushort[] words = [0x4E56, 0xFFF8, 0x48E7, 0x8003, 0x7000, 0x4CDF, 0xC001, 0x4E5E, 0x60EE];
+        for (int i = 0; i < words.Length; i++)
+            bus.Initialize(code + 2u * (uint)i, words[i], 2);
+        using var jit = M68kJitCore.CreateM68040ForTesting(bus, enableV2: true);
+        var boundary = new Boundary();
+        jit.Reset(code, stack);
+        jit.State.CacheControlRegister = 0x8000;
+        Assert.Equal(3000, jit.ExecuteInstructions(3000, long.MaxValue, boundary));
+        jit.ResetForBenchmark(code, stack);
+        jit.State.CacheControlRegister = 0x8000;
+        jit.State.D[0] = 0xABCDEF12;
+        jit.State.A[6] = 0x12345678;
+        Assert.Equal(2, jit.ExecuteInstructions(2, long.MaxValue, boundary));
+        Assert.Equal(stack - 24, jit.State.A[7]);
+        Assert.Equal(0xABCDEF12u, bus.Peek(stack - 24, 4));
+        Assert.Equal(stack - 4, bus.Peek(stack - 20, 4));
+        Assert.Equal(stack - 16, bus.Peek(stack - 16, 4));
+        Assert.Equal(3, jit.ExecuteInstructions(3, long.MaxValue, boundary));
+        Assert.Equal(stack, jit.State.A[7]);
+        Assert.Equal(0x12345678u, jit.State.A[6]);
+        Assert.Equal(0xABCDEF12u, jit.State.D[0]);
+        Assert.Equal(0, jit.GetJitStatistics().FallbackInstructions);
+        Assert.Equal(direct, jit.Counters.M68040DirectRealFastWrites);
+        Assert.Equal(direct, jit.Counters.M68040DirectRealFastReads);
+    }
+
     private sealed class Boundary : IM68kBusAccessTraceBatchBoundary, IM68kPureCpuTraceBatchBoundary
     {
         public bool BeforeInstruction() => true;
@@ -584,7 +621,7 @@ public sealed class M68040AcceleratedMovemTests
         }
     }
 
-    private sealed class Move16Bus(bool directStack = false, bool mirrored = false)
+    private sealed class Move16Bus(bool directStack = false, bool mirrored = false, bool linear = false)
         : StableMovemBus, IM68kBus, IM68kJitDirectRamBus
     {
         internal const uint Destination = Source + 0x100;
@@ -602,6 +639,12 @@ public sealed class M68040AcceleratedMovemTests
 
         bool IM68kJitDirectRamBus.TryGetJitDirectRamMap(out M68kJitDirectRamMap map)
         {
+            if (linear)
+            {
+                const byte ram = (byte)M68kJitDirectRamBankKind.RealFast;
+                map = new([ram, ram], [0, 0x100], [], _ram, 8, realFastIsZeroWait: true);
+                return true;
+            }
             if (mirrored)
             {
                 const byte ram = (byte)M68kJitDirectRamBankKind.RealFast;

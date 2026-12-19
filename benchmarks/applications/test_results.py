@@ -78,6 +78,46 @@ class RecordedResults(unittest.TestCase):
         for k in ("preCpuPct", "meanCpuPct", "peakCpuPct"):
             self.rejected("cpu.csv", k, "55", "Host load")
 
+    def test_reject_contention_even_if_host_load_is_low(self):
+        idle = {"preCpuPct": 2, "meanCpuPct": 14.73, "peakCpuPct": 38.09}
+        self.assertTrue(run.acceptable(idle))  # archived format
+        limits = {"peakSiblingPct": 50, "peakOtherCpuPct": 50, "peakOffCpuPct": 15}
+        self.assertTrue(run.acceptable({**idle, **limits}))
+        for key, limit in limits.items():
+            self.assertFalse(run.acceptable({**idle, key: limit + 0.1}))
+
+    def test_off_cpu_uses_worst_long_pass_and_ignores_short_intervals(self):
+        lines = [
+            "diagnostic",
+            '{"seconds":0.1,"threadCpuSeconds":0.05}',
+            '{"seconds":12,"processCpuSeconds":10.8}',
+            '{"seconds":16,"threadCpuSeconds":8}',
+        ]
+        self.assertEqual(run.off_cpu_peak(lines[:2]), 0)
+        self.assertEqual(run.off_cpu_peak(lines[:3]), 10)
+        self.assertEqual(run.off_cpu_peak(lines), 50)
+
+    def test_cpu_monitor_subtracts_child_load_and_keeps_sibling_peak(self):
+        with (
+            patch.object(run, "affinity_cpus", return_value=({8, 10}, {9, 11})),
+            patch.object(run.time, "monotonic", side_effect=[0, 1, 2]),
+            patch.object(
+                run,
+                "processor_ticks",
+                side_effect=[
+                    dict.fromkeys(range(8, 12), (0, 0)),
+                    {8: (0, 100), 9: (5, 100), 10: (50, 100), 11: (100, 100)},
+                    {8: (0, 200), 9: (105, 200), 10: (70, 200), 11: (200, 200)},
+                ],
+            ),
+        ):
+            monitor = run.CpuMonitor()
+            monitor.sample(1.5)
+            self.assertEqual(monitor.results()["peakOtherCpuPct"], 0)
+            monitor.sample(2.5)
+            self.assertEqual(monitor.results()["peakOtherCpuPct"], 80)
+            self.assertEqual(monitor.results()["peakSiblingPct"], 95)
+
     def test_published_summary(self):
         actual = summarize.summary(DATA)
         expected = json.loads((DATA / "summary.json").read_text())
