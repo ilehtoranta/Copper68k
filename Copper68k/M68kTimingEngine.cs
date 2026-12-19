@@ -1137,6 +1137,7 @@ namespace Copper68k
         private long _lastFlatEndNativeCycle;
         private long _lastFlatPendingBusNativeCycle;
         private bool _lastTimingIsFlat;
+        private long _writeRetirementFloor;
 
         public M68kTimingEngine(M68020CpuProfile profile, M68kCpuState state)
         {
@@ -1180,6 +1181,7 @@ namespace Copper68k
         public void Reset()
         {
             Pipeline.Reset();
+            _writeRetirementFloor = 0;
             InstructionCache.Reset();
             DataCache?.Reset();
             _lastInstructionTiming = default;
@@ -1261,6 +1263,25 @@ namespace Copper68k
             }
         }
 
+        internal void RecordPostedWrite(long completedMachineCycle)
+        {
+            // The EC020 can leave the newest write on the bus. A subsequent
+            // write cannot retire before the preceding transfer completes.
+            // Apply this bound after internal work so the two can overlap.
+            if (ReferenceEquals(_profile, M68020CpuProfile.A1200Ec02014Mhz))
+                _writeRetirementFloor = Pipeline.BusControllerAvailableNativeCycle;
+            RecordPostedBusCompletion(completedMachineCycle);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private long RetireAt(long end)
+        {
+            if (_writeRetirementFloor == 0) return end;
+            var retirement = Math.Max(end, _writeRetirementFloor);
+            _writeRetirementFloor = 0;
+            return retirement;
+        }
+
         public void CompleteBlockingBusAccess(long completedMachineCycle)
         {
             RecordPostedBusCompletion(completedMachineCycle);
@@ -1311,7 +1332,7 @@ namespace Copper68k
             }
 
             var elapsed = Math.Max(0, plan.NativeCycles - overlap);
-            _state.NativeCycles += elapsed;
+            _state.NativeCycles = RetireAt(start + elapsed);
 
             if ((plan.Barriers & M68kTimingBarrier.SynchronizeBus) != 0)
             {
@@ -1378,7 +1399,7 @@ namespace Copper68k
                 elapsed = 0;
             }
 
-            var end = start + elapsed;
+            var end = RetireAt(start + elapsed);
             _state.NativeCycles = end;
             long machineCycles;
             if (_nativeCyclesPerMachineCycle == 1)
@@ -1977,7 +1998,7 @@ namespace Copper68k
                 _bus.WriteLong(address, value, ref cycle, M68kBusAccessKind.CpuDataWrite);
             }
 
-            _timing.RecordPostedBusCompletion(cycle);
+            _timing.RecordPostedWrite(cycle);
         }
 
         private ushort ReadInstructionFetchWord(
@@ -2053,7 +2074,7 @@ namespace Copper68k
                 ? _m68040LogicalBus.TransferMoves(address, size, fc, write, value, ref cycle)
                 : M68kFunctionCodeAccess.Transfer(_bus, address, size, fc, write, value, ref cycle);
             AddProfileWaitStates(address, (M68020BusWidth)size, ref cycle);
-            if (write) _timing.RecordPostedBusCompletion(cycle);
+            if (write) _timing.RecordPostedWrite(cycle);
             else _timing.CompleteBlockingBusAccess(cycle);
             return result;
         }
@@ -2160,7 +2181,7 @@ namespace Copper68k
             var cycle = GetBusRequestMachineCycle();
             _bus.WriteByte(address, value, ref cycle, accessKind);
             AddProfileWaitStates(address, M68020BusWidth.Byte, ref cycle);
-            _timing.RecordPostedBusCompletion(cycle);
+            _timing.RecordPostedWrite(cycle);
         }
 
         public void WriteWord(uint address, ushort value, M68kBusAccessKind accessKind)
@@ -2175,7 +2196,7 @@ namespace Copper68k
             var cycle = GetBusRequestMachineCycle();
             _bus.WriteWord(address, value, ref cycle, accessKind);
             AddProfileWaitStates(address, M68020BusWidth.Word, ref cycle);
-            _timing.RecordPostedBusCompletion(cycle);
+            _timing.RecordPostedWrite(cycle);
         }
 
         public void WriteLong(uint address, uint value, M68kBusAccessKind accessKind)
@@ -2190,7 +2211,7 @@ namespace Copper68k
             var cycle = GetBusRequestMachineCycle();
             _bus.WriteLong(address, value, ref cycle, accessKind);
             AddProfileWaitStates(address, M68020BusWidth.Long, ref cycle);
-            _timing.RecordPostedBusCompletion(cycle);
+            _timing.RecordPostedWrite(cycle);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

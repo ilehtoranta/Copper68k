@@ -2,7 +2,13 @@
 
 Standalone source: https://github.com/ilehtoranta/Copper68k
 
-## Standalone release 1.5.36
+## Standalone release 1.5.37
+
+The A1200 and CD32 EC020 profile now lets only the newest write remain
+outstanding at retirement. Cached store loops can no longer advance the bus
+by a second video field within one field of CPU time.
+
+## CPU checkpoints and instruction inspection
 
 The CPU owner can now capture and restore an instruction-boundary state, including
 the internal fetch pipeline. Stop execution before using either method. Capture
