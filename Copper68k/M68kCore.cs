@@ -902,6 +902,13 @@ namespace Copper68k
     {
     }
 
+    // Stronger than a timed bus batch: the host may also pass device edges
+    // that cannot make CPU-private RAM accesses or interrupt sampling visible.
+    internal interface IM68kUnobservedRamPollBoundary : IM68kBusAccessTraceBatchBoundary
+    {
+        bool TryBeginUnobservedRamPoll(M68kCpuState state, long targetCycle, out long deadline);
+    }
+
     internal interface IM68kDeferredCpuBusBatchBoundary
     {
         bool TryPrepareDeferredCpuBusBatch(M68kCpuState state);

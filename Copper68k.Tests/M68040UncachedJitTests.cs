@@ -40,8 +40,10 @@ public sealed class M68040UncachedJitTests
         Assert.Equal(peeksBefore, jitBus.HostWordPeeks);
     }
 
-    [Fact]
-    public void TransparentRomFallbackKeepsTimedAccessesWithoutWarmingGeneralTraces()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TransparentRomFallbackKeepsTimedAccessesWithoutWarmingGeneralTraces(bool attribution)
     {
         const uint code = 0x00F81A00;
         const uint stack = 0x00700000;
@@ -56,7 +58,7 @@ public sealed class M68040UncachedJitTests
 
         using var jit = M68kJitCore.CreateM68040ForTesting(jitBus, enableV2: true);
         var scalar = new M68040Interpreter(scalarBus, M68020CpuProfile.Ocs68040JitMaxSpeed);
-        jit.FallbackAttributionEnabled = true;
+        jit.FallbackAttributionEnabled = attribution;
         foreach (IM68kCore cpu in new IM68kCore[] { jit, scalar })
         {
             cpu.Reset(code, stack);
@@ -64,6 +66,7 @@ public sealed class M68040UncachedJitTests
             cpu.State.M68040Mmu.InstructionTransparentTranslation0 = 0x00FFC000;
         }
 
+        var peeksBefore = jitBus.HostWordPeeks;
         Assert.Equal(steps, jit.ExecuteInstructions(steps, 100000, new Boundary()));
         for (var step = 0; step < steps; step++)
             scalar.ExecuteInstruction();
@@ -75,7 +78,12 @@ public sealed class M68040UncachedJitTests
         Assert.Equal(scalarBus.Accesses, jitBus.Accesses);
         Assert.Equal(steps, jit.Counters.FallbackInstructions);
         Assert.Equal(0, jit.Counters.CompiledTraces);
-        Assert.Equal("040-translation:128", jit.Counters.FallbackReasonTop);
+        Assert.Equal(scalar.State.NativeCycles, jit.State.NativeCycles);
+        Assert.Equal(scalar.State.LastOpcode, jit.State.LastOpcode);
+        // Optional attribution decodes each distinct PC/opcode pair once.
+        Assert.Equal(peeksBefore + (attribution ? 2 : 0), jitBus.HostWordPeeks);
+        if (attribution)
+            Assert.Equal("040-translation:128", jit.Counters.FallbackReasonTop);
     }
 
     [Fact]
@@ -732,6 +740,48 @@ public sealed class M68040UncachedJitTests
         Assert.Contains(fastBus.TimedReads, x => x.Kind == M68kBusAccessKind.CpuInstructionFetch);
         Assert.Contains(fastBus.TimedReads, x => x.Kind == M68kBusAccessKind.CpuDataRead);
         Assert.Equal(0, fast.GetJitStatistics().CompiledInstructions);
+    }
+
+    [Theory]
+    [InlineData(0x6604, 1, 6)] // BNE.S
+    [InlineData(0x6600, 2, 6)] // BNE.W
+    [InlineData(0x66FF, 3, 0x40006)] // BNE.L
+    [InlineData(0x51C8, 2, 6)] // DBF D0
+    [InlineData(0x70FF, 1, 2)] // MOVEQ #-1,D0
+    [InlineData(0x3228, 2, 4)] // MOVE.W 4(A0),D1
+    [InlineData(0x2228, 2, 4)] // MOVE.L 4(A0),D1
+    public void TranslatedDispatchPreservesTimedFetchAndOperandOrder(int opcode, int words, int offset)
+    {
+        const uint code = 0x00500000, data = 0x00600000;
+        var bus = new TimedTtrBus(fixedMap: true);
+        bus.Initialize(code, (uint)opcode, 2);
+        bus.Initialize(code + 2, 4, 2);
+        bus.Initialize(code + 4, 4, 2);
+        bus.Initialize(data + 4, 0x12345678, 4);
+        var cpu = new M68040Interpreter(bus, M68020CpuProfile.Ocs68040JitMaxSpeed);
+        cpu.Reset(code, 0x00700000);
+        cpu.State.M68040Mmu.InstructionTransparentTranslation0 = 0x00FFC000;
+        cpu.State.CacheControlRegister = 0x80008000;
+        cpu.State.StatusRegister = 0x2700;
+        cpu.State.D[0] = 1;
+        cpu.State.A[0] = data;
+        bus.TimedReads.Clear();
+
+        cpu.ExecuteInstruction();
+
+        Assert.Equal(code + (uint)offset, cpu.State.ProgramCounter);
+        Assert.Equal((ushort)opcode, cpu.State.LastOpcode);
+        int size = opcode switch { 0x3228 => 2, 0x2228 => 4, _ => 0 };
+        Assert.Equal(words + (size == 0 ? 0 : 1), bus.TimedReads.Count);
+        for (int i = 0; i < words; i++)
+            Assert.Equal((code + 2u * (uint)i, 2, M68kBusAccessKind.CpuInstructionFetch, 4L * i), bus.TimedReads[i]);
+        if (size != 0)
+        {
+            Assert.Equal((data + 4, size, M68kBusAccessKind.CpuDataRead, 4L * words), bus.TimedReads[words]);
+            Assert.Equal(size == 2 ? 0x1234u : 0x12345678u, cpu.State.D[1]);
+        }
+        Assert.Equal(4L * words + 2L * size + 1, cpu.State.Cycles);
+        Assert.Equal(cpu.State.Cycles, cpu.State.NativeCycles);
     }
 
     private sealed class TimedTtrBus(bool fixedMap) : WritableCodeBus, IM68kBus, IM68kFixedPhysicalAddressMap

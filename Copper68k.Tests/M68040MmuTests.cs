@@ -4,6 +4,32 @@ namespace Copper68k.Tests;
 
 public sealed class M68040MmuTests
 {
+	[Fact]
+	public void DirectAccessTracksTranslationRegistersAndTemporaryBypass()
+	{
+		var mmu = new M68040MmuState();
+		Assert.True(mmu.DirectIdentityAccessEnabled);
+		mmu.InstructionTransparentTranslation1 = 0x8000;
+		Assert.False(mmu.DirectIdentityAccessEnabled);
+		mmu.DataTransparentTranslation0 = 0x8004;
+		mmu.InstructionTransparentTranslation1 = 0;
+		Assert.False(mmu.DirectIdentityAccessEnabled);
+		mmu.BypassTranslation = true;
+		Assert.True(mmu.DirectIdentityAccessEnabled);
+		mmu.DataTransparentTranslation0 = 0;
+		mmu.TranslationControl = 0x8000;
+		mmu.BypassTranslation = false;
+		Assert.False(mmu.DirectIdentityAccessEnabled);
+		mmu.TranslationControl = 0x20;
+		Assert.False(mmu.DirectIdentityAccessEnabled);
+		mmu.TranslationControl = 0x4000;
+		Assert.True(mmu.DirectIdentityAccessEnabled);
+		mmu.DataTransparentTranslation1 = 0x8000;
+		Assert.False(mmu.DirectIdentityAccessEnabled);
+		mmu.Reset();
+		Assert.True(mmu.DirectIdentityAccessEnabled);
+	}
+
 	private const uint CodeBase = 0x1000;
 	private const uint StackBase = 0x8000;
 

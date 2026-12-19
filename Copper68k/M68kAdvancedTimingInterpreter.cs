@@ -4529,7 +4529,10 @@ namespace Copper68k
             ExecutionBoundaryExceptionSequence = State.ExceptionSequence;
             try
             {
-                ExecuteInstructionWithTrace();
+                if ((State.StatusRegister & 0xC000) == 0 || State.Halted || State.Stopped)
+                    ExecuteInstructionBody();
+                else
+                    ExecuteTracedInstruction();
             }
             catch (M68040MmuFaultException ex)
             {
@@ -4539,10 +4542,8 @@ namespace Copper68k
 
         protected virtual bool TryHandleM68040ExecutionFault(M68040MmuFault fault) => false;
 
-        private void ExecuteInstructionWithTrace()
+        private void ExecuteTracedInstruction()
         {
-            if ((State.StatusRegister & 0xC000) == 0 || State.Halted || State.Stopped)
-            { ExecuteInstructionBody(); return; }
             var trace = State.StatusRegister & 0xC000;
             var serial = State.ExceptionSequence;
             var flow = false;
@@ -4627,14 +4628,21 @@ namespace Copper68k
                 if ((opcode & 0xFF00) == 0x6700 && (opcode & 0xFF) is not (0 or 0xFF))
                 { ExecuteByteBranch(opcode); return; }
             }
-            if (TryExecuteModule(opcode) || TryExecuteExtendedSystem(opcode) || TryExecutePackUnpack(opcode)) return;
 
-            if (TryExecuteFastInstruction(opcode))
+            // Under translation the direct-memory fast path is unavailable.
+            // MOVE, MOVEQ, Bcc/BSR and DBcc cannot be module, PACK, system
+            // or coprocessor opcodes. Keep the table's 040 exclusions and
+            // fall through to the normal slow handlers on a declined kind.
+            if (ReferenceEquals(_profile, M68020CpuProfile.Ocs68040JitMaxSpeed) &&
+                (opcode is >= 0x1000 and < 0x4000 or >= 0x6000 and < 0x7000 ||
+                 (opcode & 0xF100) == 0x7000 || (opcode & 0xF0F8) == 0x50C8) &&
+                !State.M68040Mmu.DirectIdentityAccessEnabled)
             {
-                return;
+                if (ExecuteDispatchedInstruction(opcode, _opcodeKinds[opcode])) return;
             }
-
-            if (TryExecuteM68020Instruction(opcode))
+            else if (TryExecuteModule(opcode) || TryExecuteExtendedSystem(opcode) ||
+                     TryExecutePackUnpack(opcode) || TryExecuteFastInstruction(opcode) ||
+                     TryExecuteM68020Instruction(opcode))
             {
                 return;
             }
@@ -5218,7 +5226,7 @@ namespace Copper68k
                 return false;
             }
 
-            var target = _profile.GetBusTimingRule(address).Target;
+            var target = _profile.GetBusTimingTarget(address);
             if (target is
                 M68020MemoryTarget.CustomRegisters or
                 M68020MemoryTarget.Cia or
@@ -19121,47 +19129,33 @@ namespace Copper68k
                 _instructionPipe.Reset(State.ProgramCounter);
             }
 
-            var canReadAhead = CanReadAheadInstructionWords();
-            if (_instructionPipe.IsEmpty)
+            // Without read-ahead the target depth is one, already satisfied
+            // by any nonempty pipe. Eligible reads stay on this four-byte line.
+            if (_instructionPipe.IsEmpty ||
+                _instructionPipe.Count >= M68kAdvancedInstructionPipe.Capacity ||
+                (_instructionPipe.NextAddress & ~3u) != (State.ProgramCounter & ~3u) ||
+                !CanReadAheadInstructionWords())
             {
                 return;
             }
 
-            var targetCount = canReadAhead ? M68kAdvancedInstructionPipe.Capacity : 1;
-            var constrainToCurrentCacheLine =
-                _timing.InstructionCache.Enabled &&
-                _profile.IsInstructionCacheableAddress(State.ProgramCounter);
-            var currentCacheLine = State.ProgramCounter & ~3u;
-            while (_instructionPipe.Count < targetCount)
-            {
-                if (constrainToCurrentCacheLine &&
-                    _instructionPipe.Count != 0 &&
-                    (_instructionPipe.NextAddress & ~3u) != currentCacheLine)
-                {
-                    break;
-                }
-
-                if (!TryPrefetchInstructionPipeWord(_instructionPipe.NextAddress))
-                {
-                    break;
-                }
-            }
+            // The head occupies at least one of the line's two words.
+            PrefetchInstructionPipeWord(_instructionPipe.NextAddress);
         }
 
-        private bool TryPrefetchInstructionPipeWord(uint address)
+        private void PrefetchInstructionPipeWord(uint address)
         {
             if (_instructionPipe.DeferredFaultAt(address) is not null)
-                return false;
+                return;
             try
             {
-                return AppendInstructionPipeWord(address);
+                AppendInstructionPipeWord(address);
             }
             catch (M68040MmuFaultException ex) when (_profile.Model == M68kAcceleratorModel.M68060)
             {
                 // Retain the failed fetch at the tail without advancing it.
                 // A demand consumes its fault and a taken branch discards it.
                 _instructionPipe.DeferFault(ex);
-                return false;
             }
         }
 
@@ -19180,19 +19174,18 @@ namespace Copper68k
             }
         }
 
-        private bool AppendInstructionPipeWord(uint address)
+        private void AppendInstructionPipeWord(uint address)
         {
             if ((address & 1) != 0)
             {
-                return false;
+                return;
             }
 
             var word = _timedBus.ReadInstructionFetchWordHot(
                 address,
-                out var cacheHit,
+                out _,
                 out var requiresSynchronization);
             _instructionPipe.Append(address, word, requiresSynchronization);
-            return cacheHit;
         }
 
         private bool CanReadAheadInstructionWords()
@@ -19204,16 +19197,7 @@ namespace Copper68k
                 return false;
             }
 
-            var target = _profile.GetBusTimingRule(State.ProgramCounter).Target;
-            if (target is
-                (M68020MemoryTarget.CustomRegisters or
-                 M68020MemoryTarget.Cia or
-                 M68020MemoryTarget.HostTrap or
-                 M68020MemoryTarget.Unmapped))
-            {
-                return false;
-            }
-
+            var target = _profile.GetBusTimingTarget(State.ProgramCounter);
             return target is not
                 (M68020MemoryTarget.CustomRegisters or
                  M68020MemoryTarget.Cia or
@@ -19293,7 +19277,7 @@ namespace Copper68k
         private void RecordEc020ChipReadOverlap(uint address, long readCycles)
         {
             if (!ReferenceEquals(_profile, M68020CpuProfile.A1200Ec02014Mhz) ||
-                !_timing.InstructionCache.Enabled || _profile.GetBusTimingRule(address).Target != M68020MemoryTarget.ChipRam)
+                !_timing.InstructionCache.Enabled || _profile.GetBusTimingTarget(address) != M68020MemoryTarget.ChipRam)
                 return;
 
             // A chip transfer can overlap instruction decode. Cap the credit at
@@ -19973,7 +19957,8 @@ namespace Copper68k
                 throw deferred;
             _instructionPipe.Reset(address);
             AppendInstructionPipeWord(address);
-            if (CanReadAheadInstructionWords())
+            // A speculative hot opcode at another PC must retain its head when read-ahead is off.
+            if (address == State.ProgramCounter || CanReadAheadInstructionWords())
             {
                 RefillInstructionPipe();
             }

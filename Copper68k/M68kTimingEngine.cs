@@ -1944,22 +1944,27 @@ namespace Copper68k
             out bool cacheHit,
             out bool requiresSynchronization)
         {
-            if ((_m68040LogicalBus is null || _state.M68040Mmu.DirectIdentityAccessEnabled) &&
-                _codeReader is not null && _timing.TryReadInstructionCacheWord(address, out var cachedValue))
+            // Both shortcuts require direct instruction access. Translated
+            // fetches still issue the timed read and recheck after the bus call.
+            if (_codeReader is not null &&
+                (_m68040LogicalBus is null || _state.M68040Mmu.DirectIdentityAccessEnabled))
             {
-                cacheHit = true;
-                requiresSynchronization = false;
-                return cachedValue;
-            }
+                if (_timing.TryReadInstructionCacheWord(address, out var cachedValue))
+                {
+                    cacheHit = true;
+                    requiresSynchronization = false;
+                    return cachedValue;
+                }
 
-            if (CanUseFastInstructionFetch(address, M68kBusAccessKind.CpuInstructionFetch) &&
-                _codeReader is not null)
-            {
-                cacheHit = false;
-                requiresSynchronization = false;
-                var directValue = _codeReader.ReadHostWord(address);
-                _timing.CaptureInstructionCacheLine(address, _codeReader);
-                return directValue;
+                if (_profile.FastInstructionFetch &&
+                    M68020CpuProfile.IsInstructionCacheableTarget(_profile.GetBusTimingTarget(address)))
+                {
+                    cacheHit = false;
+                    requiresSynchronization = false;
+                    var directValue = _codeReader.ReadHostWord(address);
+                    _timing.CaptureInstructionCacheLine(address, _codeReader);
+                    return directValue;
+                }
             }
 
             cacheHit = false;

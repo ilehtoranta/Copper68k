@@ -26,8 +26,10 @@ internal sealed class M68040MmuState
     public uint Generation { get; private set; }
     public bool Enabled => (_tc & 0x8000) != 0;
     private const uint DefaultWriteProtect = 0x20; // MC68060 TCR.DWO, masked by MC68040 MOVEC.
-    internal bool DirectIdentityAccessEnabled => BypassTranslation ||
-        ((_tc & (0x8000 | DefaultWriteProtect)) == 0 && !HasTransparentTranslation);
+    // TC and the TTRs change only through Set or Reset. Physical table
+    // walks temporarily bypass translation independently of those registers.
+    private bool _registersAllowIdentity = true;
+    internal bool DirectIdentityAccessEnabled => BypassTranslation | _registersAllowIdentity;
     internal bool CanSplitAtPageBoundary => !BypassTranslation && (Enabled || HasTransparentTranslation);
     internal bool CanGuardIdentityAtc => Enabled && !HasTransparentTranslation;
     private bool HasTransparentTranslation => ((_itt0 | _itt1 | _dtt0 | _dtt1) & 0x8000) != 0;
@@ -39,10 +41,12 @@ internal sealed class M68040MmuState
         // MOVEC changes the translation context, but software must PFLUSH the
         // ATCs. In particular, replacing SRP/URP does not evict old entries.
         field = value; Generation++;
+        _registersAllowIdentity = (_tc & (0x8000 | DefaultWriteProtect)) == 0 && !HasTransparentTranslation;
     }
     public void Reset()
     {
         _tc = _srp = _urp = _itt0 = _itt1 = _dtt0 = _dtt1 = Status = 0;
+        _registersAllowIdentity = true;
         BypassTranslation = false; Generation = 0; Flush();
     }
     public void Flush() { Array.Clear(_atc); Generation++; }
