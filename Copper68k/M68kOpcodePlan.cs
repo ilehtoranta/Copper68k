@@ -187,10 +187,6 @@ namespace Copper68k
             M68000CompiledMicrosequenceKind.MoveWordDisplacementToPredecrement or
             M68000CompiledMicrosequenceKind.MoveByteDisplacementToPredecrement;
 
-		public bool UsesPendingAwareMoveRetirement => Kind is
-			M68000CompiledMicrosequenceKind.MoveWordPostincrementToData or
-            M68000CompiledMicrosequenceKind.MoveBytePostincrementToData;
-
         public int MoveFinalPrefetchCount => Kind is
             M68000CompiledMicrosequenceKind.MoveWordImmediateToData or
             M68000CompiledMicrosequenceKind.MoveByteImmediateToData ? 2 : 1;

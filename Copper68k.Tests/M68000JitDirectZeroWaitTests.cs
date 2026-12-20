@@ -1386,7 +1386,110 @@ public sealed class M68000JitDirectZeroWaitTests
         }
     }
 
-    private sealed class DirectZeroWaitBus :
+    [Theory]
+    [InlineData(0x3218)] // MOVE.W (A0)+,D1
+    [InlineData(0x0800)] // BTST #0,D0
+    [InlineData(0x5280)] // ADDQ.L #1,D0
+    [InlineData(0x80C1)] // DIVU D1,D0
+    [InlineData(0xC0C1)] // MULU D1,D0
+    public void CompiledRefillWaitsMatchInterpreterAtEveryBoundary(int opcode)
+    {
+        ushort[] words = opcode == 0x0800 ? [0x0800, 0, 0x60FA] : [(ushort)opcode, 0x60FC];
+        var jitBus = new TimedBus();
+        var scalarBus = new TimedBus();
+        jitBus.WriteWords(0x1000, words);
+        scalarBus.WriteWords(0x1000, words);
+        using var jit = new M68kJitCore(jitBus);
+        using var scalar = new M68kInterpreter(scalarBus);
+        jit.Reset(0x1000, 0xF0000);
+        scalar.Reset(0x1000, 0xF0000);
+        jit.State.A[0] = scalar.State.A[0] = 0x2000;
+        jit.State.D[0] = scalar.State.D[0] = 6;
+        jit.State.D[1] = scalar.State.D[1] = 3;
+
+        for (var i = 0; i < 512; i++)
+        {
+            scalar.ExecuteInstruction();
+            jit.ExecuteInstruction();
+            Assert.Equal(scalar.State.ProgramCounter, jit.State.ProgramCounter);
+            Assert.Equal(scalar.State.Cycles, jit.State.Cycles);
+            Assert.Equal(scalar.State.StatusRegister, jit.State.StatusRegister);
+            Assert.Equal(scalar.State.A[0], jit.State.A[0]);
+            Assert.Equal(scalar.State.D, jit.State.D);
+        }
+        Assert.True(jit.Counters.TraceHits > 0);
+        Assert.True(jitBus.Waits > 0);
+    }
+
+    [Fact]
+    public void CompiledClrLeavesARefillBetweenOperandTransfers()
+    {
+        var jitBus = new TimedBus(fastCode: true);
+        var scalarBus = new TimedBus(fastCode: true);
+        ushort[] words = [0x4258, 0x60FC]; // CLR.W (A0)+; BRA.S start
+        jitBus.WriteWords(0x1000, words);
+        scalarBus.WriteWords(0x1000, words);
+        using var jit = new M68kJitCore(jitBus, enableV2: true, enableV2BusAccess: true);
+        using var scalar = new M68kInterpreter(scalarBus);
+        jit.Reset(0x1000, 0xF0000);
+        scalar.Reset(0x1000, 0xF0000);
+        jit.State.A[0] = scalar.State.A[0] = 0x2000;
+        var boundary = new BatchBoundary();
+        Assert.Equal(900, scalar.ExecuteInstructions(900, null, boundary));
+        Assert.Equal(900, jit.ExecuteInstructions(900, 500_000, boundary));
+        Assert.True(jit.Counters.V2BusAccessBatchExecutions > 0);
+        Assert.Equal(scalarBus.Transfers, jitBus.Transfers);
+        Assert.Equal(scalar.State.Cycles, jit.State.Cycles);
+    }
+
+    private sealed class TimedBus(bool fastCode = false) : DirectZeroWaitBus(realFastIsZeroWait: false), IM68000BusCycleTiming
+    {
+        public List<(uint Address, bool Write, long Cycle)> Transfers { get; } = new();
+        private int _reads;
+        public int Waits { get; private set; }
+        public int M68000BusCycleStartDelay => 2;
+        public bool RequiresExactM68000PipelineFallback => false;
+
+        public M68000BusAccessTiming GetM68000BusAccessTiming(
+            uint address, M68kOperandSize size, M68kBusAccessKind kind, bool write, long requested, long completed)
+            => new(completed, completed + (fastCode && kind == M68kBusAccessKind.CpuInstructionFetch ? 4 : 2));
+
+        public override bool TryWriteJitZeroWaitMemory(uint address, uint value, M68kOperandSize size) => false;
+
+        public override bool TryGetJitZeroWaitWriteMemory(uint address, int count,
+            out byte[] memory, out int offset, out M68kJitMemoryKind kind)
+        {
+            memory = [];
+            offset = 0;
+            kind = default;
+            return false;
+        }
+
+        public override void WriteWord(uint address, ushort value, ref long cycle, M68kBusAccessKind accessKind)
+        {
+            Transfers.Add((address, true, cycle));
+            cycle += 2;
+            base.WriteWord(address, value, ref cycle, accessKind);
+        }
+
+        public override ushort ReadWord(uint address, ref long cycle, M68kBusAccessKind accessKind)
+        {
+            if (fastCode && accessKind == M68kBusAccessKind.CpuInstructionFetch)
+                return base.ReadWord(address, ref cycle, accessKind);
+            if (accessKind == M68kBusAccessKind.CpuDataRead)
+                Transfers.Add((address, false, cycle));
+            // Periodic two-clock contention affects both operand and instruction reads.
+            if (++_reads % 17 == 0)
+            {
+                cycle += 2;
+                Waits++;
+            }
+            cycle += 2;
+            return base.ReadWord(address, ref cycle, accessKind);
+        }
+    }
+
+    private class DirectZeroWaitBus :
         IM68kBus,
         IM68kCodeReader,
         IM68kJitBus,
@@ -1432,7 +1535,7 @@ public sealed class M68000JitDirectZeroWaitTests
             return _memory[Offset(address, 1)];
         }
 
-        public ushort ReadWord(uint address, ref long cycle, M68kBusAccessKind accessKind)
+        public virtual ushort ReadWord(uint address, ref long cycle, M68kBusAccessKind accessKind)
         {
             if (accessKind == M68kBusAccessKind.CpuInstructionFetch)
                 cycle += _instructionFetchWaitCycles;
@@ -1460,7 +1563,7 @@ public sealed class M68000JitDirectZeroWaitTests
             Invalidate(address, 1);
         }
 
-        public void WriteWord(uint address, ushort value, ref long cycle, M68kBusAccessKind accessKind)
+        public virtual void WriteWord(uint address, ushort value, ref long cycle, M68kBusAccessKind accessKind)
         {
             WordWrites.Add((address, value));
             WriteWordValue(address, value);
@@ -1553,7 +1656,7 @@ public sealed class M68000JitDirectZeroWaitTests
             return true;
         }
 
-        public bool TryWriteJitZeroWaitMemory(uint physicalAddress, uint value, M68kOperandSize size)
+        public virtual bool TryWriteJitZeroWaitMemory(uint physicalAddress, uint value, M68kOperandSize size)
         {
             if (size == M68kOperandSize.Byte)
             {
@@ -1585,7 +1688,7 @@ public sealed class M68000JitDirectZeroWaitTests
             return true;
         }
 
-        public bool TryGetJitZeroWaitWriteMemory(
+        public virtual bool TryGetJitZeroWaitWriteMemory(
             uint physicalAddress,
             int byteCount,
             out byte[] memory,
