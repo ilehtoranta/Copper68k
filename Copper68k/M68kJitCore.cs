@@ -361,6 +361,9 @@ namespace Copper68k
                 new[] { typeof(long).MakeByRefType(), typeof(uint), typeof(M68kOperandSize) },
                 modifiers: null) ??
             throw new MissingMethodException(typeof(M68kJitCore).FullName, nameof(ReadMemoryValueForV2BatchSlowRef));
+        private static readonly MethodInfo ReadM68000ClrOperandMethod =
+            RequiredV2MemoryHelper(nameof(ReadM68000ClrOperand),
+                typeof(long).MakeByRefType(), typeof(uint), typeof(M68kOperandSize));
         private static readonly MethodInfo ReadM68000MemoryValueForV2BatchSlowRefByteMethod =
             RequiredV2MemoryHelper(
                 nameof(ReadM68000MemoryValueForV2BatchSlowRefByte),
@@ -636,6 +639,7 @@ namespace Copper68k
         private M68000PipelineState _m68000PipelineState;
         private bool _m68000PipelineStateValid;
         private bool _compiledM68000PipelineActive;
+        private ushort _compiledM68000Opcode;
         private M68000MicrosequenceDescriptor _compiledM68000Microsequence;
         private M68kInstructionFetchPublicationContext _compiledM68000PublicationContext;
 
@@ -7861,8 +7865,20 @@ namespace Copper68k
                 il.Emit(OpCodes.Stloc, address);
                 if (context.M68000MemoryHelpers)
                 {
-                    EmitV2ReadMemoryValueFromAddress(il, context, address, instruction.Size);
-                    il.Emit(OpCodes.Pop);
+                    if (context.MinimalCycleTiming)
+                    {
+                        EmitV2ReadMemoryValueFromAddress(il, context, address, instruction.Size);
+                        il.Emit(OpCodes.Pop);
+                    }
+                    else
+                    {
+                        context.EmitStoreInstructionContext();
+                        il.Emit(OpCodes.Ldarg_0);
+                        il.Emit(OpCodes.Ldloca, context.Cycles);
+                        il.Emit(OpCodes.Ldloc, address);
+                        il.Emit(OpCodes.Ldc_I4, (int)instruction.Size);
+                        il.Emit(OpCodes.Call, ReadM68000ClrOperandMethod);
+                    }
                 }
                 EmitV2StoreMemoryValue(il, context, address, value, instruction.Size);
                 if (deferPostincrement)
@@ -12050,6 +12066,7 @@ namespace Copper68k
 
                 _compiledM68000PipelineActive = true;
                 _compiledM68000Microsequence = microsequence;
+                _compiledM68000Opcode = expectedOpcode;
                 // Beginning the successor instruction consumes any DBcc-owned
                 // exception-entry barrier normally. If an interrupt had been
                 // accepted, RequestInterrupt would have imported and consumed
@@ -12088,6 +12105,19 @@ namespace Copper68k
         private void FinishCompiledM68000Pipeline()
             => State.Cycles = RetireM68000CompiledPipelineInstruction(State.ProgramCounter, State.Cycles);
 
+        private static long GetRegisterPrefetchTail(ushort opcode, long cycles)
+        {
+            // Register forms only. The immediate bit operations have two
+            // fetches, while MUL and eight-clock ADDQ/SUBQ have one.
+            if ((opcode & 0xFF38) == 0x0800)
+                return cycles - 8;
+            if ((opcode & 0xF1F8) == 0xC0C0)
+                return cycles - 4;
+            if ((opcode & 0xF030) == 0x5000 && cycles == 8)
+                return 4;
+            return 0;
+        }
+
         private long RetireM68000CompiledPipelineInstruction(uint programCounter, long cycle)
         {
             if (!_compiledM68000PipelineActive)
@@ -12095,10 +12125,37 @@ namespace Copper68k
                 return cycle;
             }
 
-            TopUpCompiledM68000PrefetchAtRetirement(
-                programCounter,
-                _compiledInstructionPreviousCycle,
-                cycle);
+            var opcode = _compiledM68000Opcode;
+            if (_m68000BusCycleTiming is { } timing && (opcode & 0xF1F8) == 0x80C0)
+            {
+                // Register DIVU/DIVS refills after the divide, at the beginning
+                // of the last four clocks. Wait for the physical transfer edge.
+                var delay = timing.M68000BusCycleStartDelay;
+                var operandReady = Math.Max(_m68000PipelineState.RetireBusCycle,
+                    _m68000PipelineState.NextBusTransferCycle - delay);
+                var divideStart = Math.Max(_compiledInstructionPreviousCycle, operandReady);
+                var internalCycles = cycle - _compiledInstructionPreviousCycle - 4;
+                _m68000PipelineState = TopUpCompiledM68000PrefetchOne(
+                    _m68000PipelineState, divideStart + internalCycles);
+                cycle = Math.Max(cycle, _m68000PipelineState.NextBusTransferCycle - delay);
+            }
+            else
+            {
+                var tail = _m68000BusCycleTiming is null ? 0 :
+                    GetRegisterPrefetchTail(opcode, cycle - _compiledInstructionPreviousCycle);
+                if (tail > 0)
+                {
+                    // A delayed refill cannot absorb the remaining internal work.
+                    _m68000PipelineState = TopUpCompiledM68000PrefetchOne(
+                        _m68000PipelineState, _compiledInstructionPreviousCycle);
+                    cycle = Math.Max(cycle, _m68000PipelineState.RetireBusCycle + tail);
+                }
+                else
+                {
+                    TopUpCompiledM68000PrefetchAtRetirement(
+                        programCounter, _compiledInstructionPreviousCycle, cycle);
+                }
+            }
 
             // Retirement owns every instruction fetch that was committed by
             // the compiled microsequence. Nominal opcode timing can end before
@@ -12232,13 +12289,6 @@ namespace Copper68k
                 if (_compiledM68000Microsequence.CompletesMoveWithoutFinalPrefetch)
                 {
                     // Destination predecrement performs its sole prefetch before the write.
-                }
-                else if (_compiledM68000Microsequence.UsesPendingAwareMoveRetirement)
-                {
-                    TopUpCompiledM68000PrefetchAtRetirement(
-                        State.ProgramCounter,
-                        _compiledInstructionPreviousCycle,
-                        _compiledInstructionPreviousCycle + cycles);
                 }
                 else
                 {
@@ -15744,6 +15794,27 @@ namespace Copper68k
             return size == M68kOperandSize.Word
                 ? _bus.ReadWord(address, ref cycles, M68kBusAccessKind.CpuDataRead)
                 : _bus.ReadLong(address, ref cycles, M68kBusAccessKind.CpuDataRead);
+        }
+
+        private void ReadM68000ClrOperand(ref long cycle, uint address, M68kOperandSize size)
+        {
+            // The zero-wait code batch omits instruction fetches. CLR still
+            // occupies one four-clock refill between its read and write.
+            var timing = _m68000BusCycleTiming;
+            cycle += timing?.M68000BusCycleStartDelay ?? 0;
+            var requested = cycle;
+            _ = size switch
+            {
+                M68kOperandSize.Byte => ReadM68000MemoryValueForV2BatchSlowRefByte(ref cycle, address),
+                M68kOperandSize.Word => ReadM68000MemoryValueForV2BatchSlowRefWord(ref cycle, address),
+                _ => ReadM68000MemoryValueForV2BatchSlowRefLong(ref cycle, address)
+            };
+            if (timing is not null)
+            {
+                var read = timing.GetM68000BusAccessTiming(Normalize(address), size,
+                    M68kBusAccessKind.CpuDataRead, false, requested, cycle);
+                cycle = read.NextBusCycle + 4;
+            }
         }
 
         private uint ReadM68000MemoryValueForV2BatchSlowRefByte(ref long cycles, uint address)
