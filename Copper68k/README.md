@@ -2,11 +2,11 @@
 
 Standalone source: https://github.com/ilehtoranta/Copper68k
 
-## Standalone release 1.5.37
+## Standalone release 1.5.38
 
-The A1200 and CD32 EC020 profile now lets only the newest write remain
-outstanding at retirement. Cached store loops can no longer advance the bus
-by a second video field within one field of CPU time.
+The MC68000 JIT now accounts for delayed instruction fetches and operand
+transfers in postincrement MOVE, register arithmetic and bit operations.
+Batched memory CLR includes the instruction refill between the read and write.
 
 ## CPU checkpoints and instruction inspection
 
