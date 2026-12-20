@@ -51,7 +51,8 @@ namespace Copper68k
             var priority = CalculateAsyncCompilePriority(source.Root, source.V2Tier,
                 M68kJitCompileReason.Promotion, hits, branchExits: 0, hasInternalLoop: false);
             var request = M68kJitCompileRequest.ForPromotion(_asyncCompileEpoch, priority,
-                branchPressurePromotion: false, input);
+                branchPressurePromotion: false, input,
+                new M68kJitCompileKey(source.Root, source.V2Tier, M68kJitCompileKind.FastRamFusion));
             var result = _asyncCompiler.Enqueue(request, out _);
             RecordAsyncQueueResult(result);
             if (result == M68kAsyncJitQueueResult.Dropped)

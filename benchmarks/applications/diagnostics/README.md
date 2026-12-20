@@ -1,5 +1,17 @@
 # Doom JIT comparison against 1.5.36
 
+The [round 12 sizing refinement](doom-jit-round12.md) reduced total worker and CLR compilation in all nine series against both previous builds. Tick 35–250 worker time fell 17.2% against round 9. The full cold playback result varied across pairs.
+
+The [round 11 isolation test](doom-jit-round11.md) found that adding scheduling slowed cold DEMO3 in six of eight pairs under each sizing policy. Sizing alone improved full cold time by 1.7% but took 8.7% longer to reach tick 250.
+
+The [round 10 queue experiment](doom-jit-round10.md) reached tick 35 sooner but slowed full cold DEMO3 by 2.9% and the third playback by 2.4%. The round 9 implementation remains in use.
+
+The [round 9 promotion comparison](doom-jit-round9.md) measured 1.8% less time for full cold DEMO3, similar warm DEMO3 times and 2.8% more time for warm DEMO1. Tick 250 varied across seven JIT pairs.
+
+The [round 8 native compilation profile](doom-jit-round8.md) attributes 87.8% of compiler time before tick 250 to Tier 0. It identifies promotions rejected after native compilation and measures use of individual versions across three playbacks.
+
+The [round 7 fault handling experiment](doom-jit-round7.md) cut time through tick 250 by 16.6% but slowed warm DEMO3 by 8.8%. The adaptive JIT remains unchanged.
+
 The [round 6 adaptive promotion comparison](doom-jit-round6.md) measured 8.1% less time on cold DEMO3 and 15.2% less on the third playback than round 5. It compares all three JIT builds and QEMU, including the slowdown between ticks 35 and 250.
 
 The [round 5 Doom comparison](doom-jit-round5.md) found an 11.2% improvement through tick 35 but 7.4% more time for cold DEMO3 and 11.2% more for the third playback. A separate control tested the effect of restoring the 32-instruction trace limit under backlog.

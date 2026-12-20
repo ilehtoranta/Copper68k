@@ -887,7 +887,8 @@ namespace Copper68k
             {
                 _asyncCompiler = new M68kAsyncJitCompiler(
                     GetAsyncJitWorkerCount(),
-                    AsyncCompileQueueCapacity);
+                    AsyncCompileQueueCapacity,
+                    prioritizeRecentDemand: _directHandoffs != null);
                 if (_directHandoffs != null)
                     _pendingDemand = new (uint, int)[DirectDemandSlots];
             }
@@ -5203,15 +5204,19 @@ namespace Copper68k
         }
 
         private static bool V2PromotionExpandsTrace(TraceEntry trace, V2TraceCompilation promoted)
-            => promoted.CodeStart != trace.CodeStart ||
-                promoted.ByteLength > trace.ByteLength ||
-                promoted.InstructionCount > trace.V2InstructionCount;
+            => V2PromotionExpandsTrace(trace, promoted.CodeStart, promoted.ByteLength, promoted.InstructionCount);
+
+        private static bool V2PromotionExpandsTrace(TraceEntry trace, uint start, int bytes, int instructions)
+            => start != trace.CodeStart || bytes > trace.ByteLength || instructions > trace.V2InstructionCount;
 
         private bool CanV2TierPromoteFurther(V2TraceTier tier)
+            => CanV2TierPromoteFurther(tier, _v2Tier3Enabled);
+
+        private static bool CanV2TierPromoteFurther(V2TraceTier tier, bool tier3Enabled)
             => tier switch
             {
                 V2TraceTier.Tier0 or V2TraceTier.Tier1 => true,
-                V2TraceTier.Tier2 => _v2Tier3Enabled,
+                V2TraceTier.Tier2 => tier3Enabled,
                 _ => false
             };
 
@@ -17320,7 +17325,8 @@ namespace Copper68k
                 return false;
             }
 
-            var key = new M68kJitCompileKey(trace.Root, tier, M68kJitCompileKind.Promotion);
+            var options = CreateTraceCompilationOptions(trace.Root, M68kJitCompileReason.Promotion);
+            var key = new M68kJitCompileKey(trace, tier, options, branchPressurePromotion);
             if (TryResolveAsyncRequest(key, priority, trace.CodeStart, out _))
                 return true;
 
@@ -17336,12 +17342,13 @@ namespace Copper68k
                 trace.CodeStart,
                 trace.ByteLength,
                 snapshot,
-                CreateTraceCompilationOptions(trace.Root, M68kJitCompileReason.Promotion));
+                options);
             var request = M68kJitCompileRequest.ForPromotion(
                 _asyncCompileEpoch,
                 priority,
                 branchPressurePromotion,
-                input);
+                input,
+                key);
             RecordAsyncQueueResult(_asyncCompiler.Enqueue(request, out var queueDepth));
             _counters.AsyncMaxQueueDepth = Math.Max(_counters.AsyncMaxQueueDepth, queueDepth);
             return true;
@@ -17649,6 +17656,19 @@ namespace Copper68k
             if (plan.M68040MmuGeneration != GetCurrentM68040MmuGeneration())
             {
                 _counters.AsyncCompletedDiscardedStale++;
+                return;
+            }
+
+            // A plan-only rejection applies exclusively to the version the
+            // worker examined. A replacement must remain eligible for growth.
+            if (promotion.Compiled.IsEmpty)
+            {
+                if (ReferenceEquals(current, result.Key.Source))
+                {
+                    BlockV2PromotionTier(plan.Root, plan.Tier);
+                    _counters.AsyncNonExpandingPromotionsSkipped++;
+                }
+                _counters.AsyncCompletedDiscardedSuperseded++;
                 return;
             }
 
@@ -19516,7 +19536,23 @@ namespace Copper68k
                 Root = root;
                 Tier = tier;
                 Kind = kind;
+                _collectionTier = tier;
             }
+
+            // Keep the requested tier for installation and blocking. Tier 2
+            // and 3 can collect the same graph from the same snapshot range.
+            public M68kJitCompileKey(TraceEntry source, V2TraceTier tier,
+                M68kTraceCompilationOptions options, bool pressure)
+                : this(source.Root, tier, M68kJitCompileKind.Promotion)
+            {
+                Source = source;
+                _collectionTier = pressure ? tier : GetWorkerGraphExpansionTier(tier, options);
+                _pressure = pressure;
+            }
+
+            public TraceEntry? Source { get; }
+            private readonly V2TraceTier _collectionTier;
+            private readonly bool _pressure;
 
             public uint Root { get; }
 
@@ -19525,13 +19561,14 @@ namespace Copper68k
             public M68kJitCompileKind Kind { get; }
 
             public bool Equals(M68kJitCompileKey other)
-                => Root == other.Root && Tier == other.Tier && Kind == other.Kind;
+                => Root == other.Root && _collectionTier == other._collectionTier && Kind == other.Kind &&
+                    ReferenceEquals(Source, other.Source) && _pressure == other._pressure;
 
             public override bool Equals(object? obj)
                 => obj is M68kJitCompileKey other && Equals(other);
 
             public override int GetHashCode()
-                => HashCode.Combine(Root, Tier, Kind);
+                => HashCode.Combine(Root, _collectionTier, Kind);
         }
 
         private readonly struct M68kTraceCompilationPlan
@@ -19667,9 +19704,9 @@ namespace Copper68k
 
             public bool V2BusGraphEnabled { get; }
 
-            public bool WorkerGraphExpansionEnabled { get; }
+            public bool WorkerGraphExpansionEnabled { get; init; }
 
-            public bool ShortInitialTrace { get; }
+            public bool ShortInitialTrace { get; init; }
 
             public bool M68040TranslationChecksEnabled { get; }
 
@@ -19708,7 +19745,7 @@ namespace Copper68k
 
             public M68kJitCodeSnapshot Snapshot { get; }
 
-            public M68kTraceCompilationOptions Options { get; }
+            public M68kTraceCompilationOptions Options { get; init; }
         }
 
         private readonly struct M68kV2PromotionCompilationInput
@@ -19876,18 +19913,19 @@ namespace Copper68k
                 int epoch,
                 int priority,
                 bool branchPressurePromotion,
-                M68kV2PromotionCompilationInput promotion)
+                M68kV2PromotionCompilationInput promotion,
+                M68kJitCompileKey promotionKey)
                 => new M68kJitCompileRequest(
                     epoch,
                     priority,
                     branchPressurePromotion,
                     M68kJitCompileKind.Promotion,
-                    new M68kJitCompileKey(promotion.Root, promotion.Tier, promotion.FusionEdge.HasValue
-                        ? M68kJitCompileKind.FastRamFusion : M68kJitCompileKind.Promotion),
+                    promotionKey,
                     default,
                     promotion);
 
             public long Sequence { get; init; }
+            public long LastDemand { get; init; }
 
             public int Epoch { get; }
 
@@ -19899,7 +19937,7 @@ namespace Copper68k
 
             public M68kJitCompileKey Key { get; }
 
-            public M68kTraceCompilationInput Trace { get; }
+            public M68kTraceCompilationInput Trace { get; init; }
 
             public M68kV2PromotionCompilationInput Promotion { get; }
 
@@ -19935,6 +19973,18 @@ namespace Copper68k
                     if (!TryCreateV2PromotionCompilationPlanFromSnapshot(Promotion, out var promotionPlan))
                     {
                         return M68kJitCompileResult.Failed(Epoch, BranchPressurePromotion, stopwatch, GetCompileAllocatedBytes(allocationStart), Key, M68kJitCompileReason.Promotion);
+                    }
+
+                    // The decoded range (not the merged invalidation range)
+                    // is exactly what the installer compares after emission.
+                    var graph = promotionPlan.V2Trace;
+                    if (Key.Source is { } source &&
+                        (!BranchPressurePromotion || !CanV2TierPromoteFurther(promotionPlan.Tier, Promotion.Options.V2Tier3Enabled)) &&
+                        !V2PromotionExpandsTrace(source, graph.CodeStart, graph.ByteLength, graph.InstructionCount))
+                    {
+                        return M68kJitCompileResult.ForPromotion(
+                            Epoch, BranchPressurePromotion, Key, stopwatch, GetCompileAllocatedBytes(allocationStart),
+                            new M68kPromotionCompileSuccess(promotionPlan, default));
                     }
 
                     var compiled = CompileV2FromPlan(
@@ -20078,14 +20128,19 @@ namespace Copper68k
             private bool _stopping;
             private int _compilingFastRamLoops;
             private long _nextSequence;
+            private readonly bool _prioritizeRecentDemand;
+            // Count new admissions rather than wall time. A slow host or a
+            // single expensive compilation shouldn't age an otherwise hot root.
+            private const int DemandWindow = 2 * DirectCompileBacklog;
             private int _maxQueueDepth;
             private int _pendingCount;
 
             // Advisory only. Admission and removal always use the locked queue.
             public int PendingCount => Volatile.Read(ref _pendingCount);
 
-            public M68kAsyncJitCompiler(int workerCount, int capacity)
+            public M68kAsyncJitCompiler(int workerCount, int capacity, bool prioritizeRecentDemand)
             {
+                _prioritizeRecentDemand = prioritizeRecentDemand;
                 _capacity = Math.Max(1, capacity);
                 _workers = new Thread[Math.Max(1, workerCount)];
                 for (var i = 0; i < _workers.Length; i++)
@@ -20146,7 +20201,8 @@ namespace Copper68k
                         RemovePendingAt(0, out _);
                     }
 
-                    request = request with { Sequence = ++_nextSequence };
+                    ++_nextSequence;
+                    request = request with { Sequence = _nextSequence };
                     _pending.Add(request.Key, request);
                     _pendingByPriority.Add((request.Priority, request.Sequence), request.Key);
                     queueDepth = _pending.Count;
@@ -20206,6 +20262,9 @@ namespace Copper68k
                 ref var pending = ref CollectionsMarshal.GetValueRefOrNullRef(_pending, key);
                 if (Unsafe.IsNullRef(ref pending))
                     return false;
+                // Refresh even when the new priority is below an earlier peak.
+                if (_prioritizeRecentDemand && pending.LastDemand != _nextSequence)
+                    pending = pending with { LastDemand = _nextSequence };
                 // Count repeated demand only while this particular snapshot is
                 // pending. An installation or invalidation discards its boost.
                 if (repeatedDemand && pending.Trace.Reason is M68kJitCompileReason.HotRoot or M68kJitCompileReason.Handoff &&
@@ -20226,6 +20285,30 @@ namespace Copper68k
                 _pendingByPriority.RemoveAt(index);
                 _pending.Remove(key, out request);
                 Volatile.Write(ref _pendingCount, _pending.Count);
+            }
+
+            private M68kJitCompileRequest SizeInitialTrace(M68kJitCompileRequest request)
+            {
+                if (!_prioritizeRecentDemand || _pending.Count == 0 ||
+                    request.Kind != M68kJitCompileKind.Trace || request.Trace.Tier != V2TraceTier.Tier0 ||
+                    request.Trace.Reason is not (M68kJitCompileReason.HotRoot or M68kJitCompileReason.Handoff))
+                    return request;
+
+                // The selected request has already left the pending list.
+                // Never widen a trace shortened at admission. Under heavy load
+                // stale roots use the short budget and can still promote later.
+                var options = request.Trace.Options;
+                if (options.ShortInitialTrace)
+                    return request;
+                long lastVisit = request.LastDemand == 0 ? request.Sequence : request.LastDemand;
+                bool stale = _pending.Count + 1 >= DirectCompileBacklog &&
+                    _nextSequence - lastVisit >= DemandWindow;
+                // With others waiting, use ordinary Tier 0 instead of expanding
+                // a fresh root. Count repeat visits even within one admission.
+                if (!stale && (!options.WorkerGraphExpansionEnabled || request.LastDemand != 0))
+                    return request;
+                options = options with { ShortInitialTrace = stale, WorkerGraphExpansionEnabled = false };
+                return request with { Trace = request.Trace with { Options = options } };
             }
 
             private int FindOldestHighestPriority()
@@ -20249,7 +20332,18 @@ namespace Copper68k
             public bool HasCompleted => !_completed.IsEmpty;
 
             public bool TryDequeueCompleted(out M68kJitCompileResult result)
-                => _completed.TryDequeue(out result);
+            {
+                if (!_completed.TryDequeue(out result))
+                    return false;
+                // Only the emulation owner drains results and issues requests.
+                // Keep promotions reserved until it takes the result.
+                if (result.Key.Kind == M68kJitCompileKind.Promotion)
+                {
+                    lock (_gate)
+                        _compiling.Remove(result.Key);
+                }
+                return true;
+            }
 
             public void Clear()
             {
@@ -20262,7 +20356,7 @@ namespace Copper68k
                     Monitor.PulseAll(_gate);
                 }
 
-                while (_completed.TryDequeue(out _))
+                while (TryDequeueCompleted(out _))
                 {
                 }
             }
@@ -20331,6 +20425,7 @@ namespace Copper68k
                         else
                         {
                             RemovePendingAt(FindOldestHighestPriority(), out request);
+                            request = SizeInitialTrace(request);
                             _compiling.Add(request.Key);
                         }
                     }
@@ -20348,7 +20443,8 @@ namespace Copper68k
                     var result = request.Compile();
                     lock (_gate)
                     {
-                        _compiling.Remove(request.Key);
+                        if (_stopping || request.Key.Kind != M68kJitCompileKind.Promotion)
+                            _compiling.Remove(request.Key);
                         if (!_stopping)
                         {
                             _completed.Enqueue(result);
@@ -20627,6 +20723,7 @@ namespace Copper68k
         public long V2TierPressurePromotions { get; set; }
 
         public long V2WorkerExpandedGraphs { get; set; }
+        public long AsyncNonExpandingPromotionsSkipped { get; set; }
 
         public long V2WorkerExpandedGraphInstructions { get; set; }
 

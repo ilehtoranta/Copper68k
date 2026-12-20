@@ -1,0 +1,214 @@
+--- a/Copper68k/M68kJitCore.cs
++++ b/Copper68k/M68kJitCore.cs
+@@ -883,7 +883,8 @@
+             {
+                 _asyncCompiler = new M68kAsyncJitCompiler(
+                     GetAsyncJitWorkerCount(),
+-                    AsyncCompileQueueCapacity);
++                    AsyncCompileQueueCapacity,
++                    prioritizeRecentDemand: _directHandoffs != null);
+                 if (_directHandoffs != null)
+                     _pendingDemand = new (uint, int)[DirectDemandSlots];
+             }
+@@ -19632,9 +19633,9 @@
+ 
+             public bool V2BusGraphEnabled { get; }
+ 
+-            public bool WorkerGraphExpansionEnabled { get; }
+-
+-            public bool ShortInitialTrace { get; }
++            public bool WorkerGraphExpansionEnabled { get; init; }
++
++            public bool ShortInitialTrace { get; init; }
+ 
+             public bool M68040TranslationChecksEnabled { get; }
+ 
+@@ -19673,7 +19674,7 @@
+ 
+             public M68kJitCodeSnapshot Snapshot { get; }
+ 
+-            public M68kTraceCompilationOptions Options { get; }
++            public M68kTraceCompilationOptions Options { get; init; }
+         }
+ 
+         private readonly struct M68kV2PromotionCompilationInput
+@@ -19853,6 +19854,7 @@
+                     promotion);
+ 
+             public long Sequence { get; init; }
++            public long LastDemand { get; init; }
+ 
+             public int Epoch { get; }
+ 
+@@ -19864,7 +19866,7 @@
+ 
+             public M68kJitCompileKey Key { get; }
+ 
+-            public M68kTraceCompilationInput Trace { get; }
++            public M68kTraceCompilationInput Trace { get; init; }
+ 
+             public M68kV2PromotionCompilationInput Promotion { get; }
+ 
+@@ -20055,14 +20057,19 @@
+             private bool _stopping;
+             private int _compilingFastRamLoops;
+             private long _nextSequence;
++            private readonly bool _prioritizeRecentDemand;
++            // Count new admissions rather than wall time. A slow host or a
++            // single expensive compilation shouldn't age an otherwise hot root.
++            private const int DemandWindow = 2 * DirectCompileBacklog;
+             private int _maxQueueDepth;
+             private int _pendingCount;
+ 
+             // Advisory only. Admission and removal always use the locked queue.
+             public int PendingCount => Volatile.Read(ref _pendingCount);
+ 
+-            public M68kAsyncJitCompiler(int workerCount, int capacity)
+-            {
++            public M68kAsyncJitCompiler(int workerCount, int capacity, bool prioritizeRecentDemand)
++            {
++                _prioritizeRecentDemand = prioritizeRecentDemand;
+                 _capacity = Math.Max(1, capacity);
+                 _workers = new Thread[Math.Max(1, workerCount)];
+                 for (var i = 0; i < _workers.Length; i++)
+@@ -20123,7 +20130,8 @@
+                         RemovePendingAt(0, out _);
+                     }
+ 
+-                    request = request with { Sequence = ++_nextSequence };
++                    ++_nextSequence;
++                    request = request with { Sequence = _nextSequence, LastDemand = _nextSequence };
+                     _pending.Add(request.Key, request);
+                     _pendingByPriority.Add((request.Priority, request.Sequence), request.Key);
+                     queueDepth = _pending.Count;
+@@ -20183,6 +20191,9 @@
+                 ref var pending = ref CollectionsMarshal.GetValueRefOrNullRef(_pending, key);
+                 if (Unsafe.IsNullRef(ref pending))
+                     return false;
++                // Refresh even when the new priority is below an earlier peak.
++                if (_prioritizeRecentDemand && pending.LastDemand != _nextSequence)
++                    pending = pending with { LastDemand = _nextSequence };
+                 // Count repeated demand only while this particular snapshot is
+                 // pending. An installation or invalidation discards its boost.
+                 if (repeatedDemand && pending.Trace.Reason is M68kJitCompileReason.HotRoot or M68kJitCompileReason.Handoff &&
+@@ -20203,6 +20214,31 @@
+                 _pendingByPriority.RemoveAt(index);
+                 _pending.Remove(key, out request);
+                 Volatile.Write(ref _pendingCount, _pending.Count);
++            }
++
++            private int SelectNextRequest()
++            {
++                int index = FindOldestHighestPriority();
++                if (!_prioritizeRecentDemand || _pending.Count < DirectCompileBacklog)
++                    return index;
++
++                // Age only the head of the queue. A deferred snapshot keeps its
++                // FIFO position at the lowest rank and can be boosted again.
++                while (true)
++                {
++                    var key = _pendingByPriority.GetValueAtIndex(index);
++                    ref var request = ref CollectionsMarshal.GetValueRefOrNullRef(_pending, key);
++                    if (key.Kind != M68kJitCompileKind.Trace || key.Tier != V2TraceTier.Tier0 ||
++                        request.Trace.Reason is not (M68kJitCompileReason.HotRoot or
++                            M68kJitCompileReason.Handoff or M68kJitCompileReason.GraphHole) ||
++                        request.Priority == 0 || _nextSequence - request.LastDemand < DemandWindow)
++                        return index;
++
++                    _pendingByPriority.RemoveAt(index);
++                    _pendingByPriority.Add((0, request.Sequence), key);
++                    request = request.WithPriority(0);
++                    index = FindOldestHighestPriority();
++                }
+             }
+ 
+             private int FindOldestHighestPriority()
+@@ -20318,7 +20354,21 @@
+                         }
+                         else
+                         {
+-                            RemovePendingAt(FindOldestHighestPriority(), out request);
++                            RemovePendingAt(SelectNextRequest(), out request);
++                            // A root captured while idle can be cold by dispatch.
++                            // Keep adaptive promotion available if it heats up later.
++                            if (_prioritizeRecentDemand && request.Kind == M68kJitCompileKind.Trace &&
++                                request.Trace.Tier == V2TraceTier.Tier0 && request.Priority == 0 &&
++                                request.Trace.Reason is M68kJitCompileReason.HotRoot or M68kJitCompileReason.Handoff &&
++                                _nextSequence - request.LastDemand >= DemandWindow)
++                            {
++                                var options = request.Trace.Options with
++                                {
++                                    ShortInitialTrace = true,
++                                    WorkerGraphExpansionEnabled = false
++                                };
++                                request = request with { Trace = request.Trace with { Options = options } };
++                            }
+                             _compiling.Add(request.Key);
+                         }
+                     }
+--- a/Copper68k.Tests/M68040UncachedJitTests.cs
++++ b/Copper68k.Tests/M68040UncachedJitTests.cs
+@@ -1656,6 +1656,63 @@
+     }
+ 
+     [Fact]
++    public void StaleInitialGraphsYieldToRecentDemandAndCanRegainPriority()
++    {
++        const uint code = 0x00500000;
++        var bus = new DirectSnapshotBus();
++        using var jit = M68kJitCore.CreateM68040(bus);
++        jit.Reset(code, 0x00700000);
++        jit.State.CacheControlRegister = 0x8000;
++        var boundary = new Boundary();
++        var (compiler, gate) = GetCompilerAndGate(jit);
++        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
++        uint NextRoot()
++        {
++            var index = compiler.GetType().GetMethod("SelectNextRequest", flags)!.Invoke(compiler, null);
++            var order = compiler.GetType().GetField("_pendingByPriority", flags)!.GetValue(compiler)!;
++            var key = order.GetType().GetMethod("GetValueAtIndex")!.Invoke(order, [index])!;
++            return (uint)key.GetType().GetProperty("Root")!.GetValue(key)!;
++        }
++        void Visit(uint root, int times)
++        {
++            for (int i = 0; i < times; i++)
++            {
++                jit.State.ProgramCounter = root;
++                jit.ExecuteInstructions(1, long.MaxValue, boundary);
++            }
++        }
++
++        lock (gate)
++        {
++            for (uint i = 0; i < 18; i++)
++            {
++                uint root = code + (i < 2 ? 64 * i : 128 + (i - 2) * 8);
++                uint adds = i < 2 ? 23u : 1u;
++                for (uint n = 0; n < adds; n++)
++                    bus.Initialize(root + 2 * n, 0x5280, 2);
++                bus.Initialize(root + 2 * adds, i < 2 ? 0x60D0u : 0x60FCu, 2);
++                // The first forward step can be skipped by sequential sampling.
++                Visit(root, 129);
++            }
++            Assert.Equal(18, bus.Captures);
++            Assert.Equal(code + 128, NextRoot());
++            Visit(code, 32);
++            Assert.Equal(code, NextRoot());
++            Assert.Equal(18, bus.Captures);
++        }
++        Assert.True(SpinWait.SpinUntil(() =>
++        {
++            jit.ExecuteInstructions(0, long.MaxValue, boundary);
++            return jit.AsyncCompilationIdle;
++        }, TimeSpan.FromSeconds(10)));
++        var traces = (System.Collections.IDictionary)typeof(M68kJitCore).GetField("_traces", flags)!.GetValue(jit)!;
++        int Size(uint pc) => (int)traces[pc]!.GetType().GetProperty("V2InstructionCount")!.GetValue(traces[pc])!;
++        Assert.Equal(24, Size(code));
++        Assert.Equal(16, Size(code + 64));
++        Assert.Equal(2, Size(code + 128));
++    }
++
++    [Fact]
+     public void BacklogShortensOnlyLaterInitialTracesAndPreservesFallthrough()
+     {
+         const uint code = 0x00500000;
