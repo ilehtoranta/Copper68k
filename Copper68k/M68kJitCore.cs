@@ -183,6 +183,8 @@ namespace Copper68k
         private readonly bool _uncachedFastRamTraces;
         private bool _uncachedCodeChanged;
         private bool _guardedBatchMustExit;
+        private uint _failedOperandPc = uint.MaxValue; // Set by emitted IL on probe failure.
+        private uint _failedOperandNextPc;
         private readonly bool _minimalCycleTiming;
         private readonly bool _v2Enabled;
         private readonly bool _v2Tier3Enabled;
@@ -624,6 +626,9 @@ namespace Copper68k
                 parameterTypes,
                 modifiers: null) ??
             throw new MissingMethodException(typeof(M68kJitCore).FullName, name);
+
+        private static readonly MethodInfo PhysicalAccessMappedMethod =
+            RequiredV2MemoryHelper(nameof(IsM68040PhysicalAddressMapped), typeof(uint), typeof(int), typeof(M68kBusAccessKind));
 
         private static readonly MethodInfo CanBypassM68040DataTranslationMethod =
             typeof(M68kJitCore).GetMethod(nameof(CanBypassM68040DataTranslation), BindingFlags.Instance | BindingFlags.NonPublic) ??
@@ -1122,21 +1127,222 @@ namespace Copper68k
         private bool UsesM68040TranslationDispatch =>
             _cpuModel == M68kJitCpuModel.M68040 && !State.M68040Mmu.DirectIdentityAccessEnabled;
 
+        // With paging off, transparent regions preserve addresses. Reject either
+        // enabled write-protected data region, including supervisor-only matches.
+        private bool CanTraceTransparentFastRam(uint pc)
+        {
+            var mmu = State.M68040Mmu;
+            return _canPromoteFastRamLoops && _minimalCycleTiming && InstructionCacheEnabled &&
+                mmu.TranslationControl == 0 &&
+                (mmu.DataTransparentTranslation0 & 0x8004) != 0x8004 &&
+                (mmu.DataTransparentTranslation1 & 0x8004) != 0x8004 &&
+                (pc & 1) == 0 && IsUncachedFastCode(pc) &&
+                _fastMemoryBus!.TryGetJitZeroWaitReadMemory(pc, 2, out _, out _, out var kind) &&
+                kind == M68kJitMemoryKind.FastRam;
+        }
+
+        // Forward edges and untaken branches are common even in cold code.
+        // Count visits without capturing a snapshot or observing a poll page.
+        private const int ForwardBlockThreshold = 2048;
+        private uint CurrentPhysicalMapGeneration =>
+            (_physicalAddressMap as IM68kStablePhysicalAddressMap)?.CpuPhysicalAddressMapGeneration ?? 0;
+
+        private void ObserveForwardBlock(uint root)
+        {
+            _hotCounters.TryGetValue(root, out int visits);
+            if (visits >= ForwardBlockThreshold) return;
+            _hotCounters[root] = visits + 1;
+            if (visits + 1 == ForwardBlockThreshold)
+                CompileForwardBlock(root);
+        }
+
+        private void CompileForwardBlock(uint root)
+        {
+            if (_amigaBus == null || _v2DisabledRoots.Contains(root) || !IsJitEligibleInstructionAddress(root))
+                return;
+
+            var reader = CreateTraceCodeReader();
+            Span<M68kDecodedInstruction> block = stackalloc M68kDecodedInstruction[V2Tier0TraceInstructions];
+            int count = 0;
+            uint pc = root;
+            while (count < block.Length && IsJitEligibleInstructionAddress(pc) &&
+                M68kDecoder.TryDecode(reader, pc, out var op, out _, _cpuModel) &&
+                !op.StopsTrace && IsForwardBlockInstruction(op) && IsV2Instruction(op, out _))
+            {
+                if (pc + op.Length - root > V2Tier0TraceBytes) break;
+                block[count++] = op;
+                pc += (uint)op.Length;
+            }
+
+            int length = (int)(pc - root);
+            // Short prefixes seldom amortize the batch boundary and register transfer.
+            if (count < 4 || !IsV2InlineZeroWaitMemoryEnabled() ||
+                !_fastMemoryBus!.TryGetJitZeroWaitReadMemory(root, length, out _, out _, out var kind) ||
+                kind != M68kJitMemoryKind.FastRam || !CanUsePhysicalV2TraceCompilation(root, length))
+                return;
+
+            var instructions = block[..count].ToArray();
+            GetV2RegisterMasks(instructions, out var loadD, out var loadA, out var dirtyD, out var dirtyA);
+            var compiled = CompileV2BusAccessBatch(root, V2TraceTier.Tier0, instructions, root, length,
+                useGraph: true, useM68000MemoryHelpers: false, loadD, loadA, dirtyD, dirtyA,
+                m68040TranslationChecksEnabled: false, m68040DirectRamEnabled: false,
+                guardCodeWrites: true, minimalCycleTiming: true, zeroWaitOnly: true);
+            AddTrace(new TraceEntry(root, root, length, _amigaBus.GetCodePageGeneration(root),
+                _amigaBus.GetCodePageGeneration(pc - 1), CaptureTraceWords(root, length),
+                CaptureTraceInstructionKindPrefixes(instructions), null, false, null, compiled,
+                V2TraceTier.Tier0, count, false, false, M68000V2PipelineMode.Discard, false,
+                GetCurrentM68040MmuGeneration()) { ForwardMapGeneration = CurrentPhysicalMapGeneration });
+            _hotCounters.Remove(root);
+            _counters.CompiledTraces++;
+        }
+
+        private static bool IsForwardBlockInstruction(M68kDecodedInstruction op)
+        {
+            if (IsV2RegisterRunInstruction(op) || op.Operation is M68kJitOperation.ShiftRegister or M68kJitOperation.Lea ||
+                (op.Operation is M68kJitOperation.Mulu or M68kJitOperation.Muls && !op.Source.IsMemory))
+                return true;
+
+            // A failed memory probe must precede all register and flag updates.
+            // Admit just one memory operand without pre/post address updates.
+            static bool Simple(M68kDecodedEa ea) =>
+                ea.Kind is M68kJitEaKind.AddressIndirect or M68kJitEaKind.AddressDisplacement;
+            if (op.Operation == M68kJitOperation.Move && Simple(op.Destination))
+                return op.Source.Kind == M68kJitEaKind.DataRegister;
+            if (op.Operation == M68kJitOperation.Move)
+                return Simple(op.Source) && op.Destination.Kind == M68kJitEaKind.DataRegister;
+            return Simple(op.Source) && (op.Variant == 0 || op.Operation == M68kJitOperation.Cmp) &&
+                op.Operation is M68kJitOperation.Or or M68kJitOperation.And or
+                    M68kJitOperation.Add or M68kJitOperation.Sub or M68kJitOperation.Cmp;
+        }
+
+        private int TryExecuteTransparentLoop(int remaining, long? target, IM68kInstructionBoundary boundary,
+            ref uint previousBackedge, out bool boundaryDeclined)
+        {
+            boundaryDeclined = false;
+            var opcode = State.LastOpcode;
+
+            var pc = State.ProgramCounter;
+            // Bcc and DBcc can fall through. BRA can only enter a forward
+            // block here. Preserve the existing conditional backedge policy.
+            bool branch = opcode is >= 0x6200 and < 0x7000 or >= 0x6000 and < 0x6100 ||
+                (opcode & 0xF0F8) == 0x50C8;
+            if (!branch || !target.HasValue ||
+                boundary is not IM68kBusAccessTraceBatchBoundary)
+                return 0;
+
+            bool forward = State.LastInstructionProgramCounter < pc;
+            if (forward)
+            {
+                if (_instructionFrequency.Enabled || (State.StatusRegister & _architecturalTraceMask) != 0)
+                    return 0;
+            }
+            else
+            {
+                if (State.LastInstructionProgramCounter == pc || (opcode & 0xFF00) == 0x6000) return 0;
+                if (previousBackedge != pc)
+                {
+                    previousBackedge = pc;
+                    return 0;
+                }
+            }
+
+            if (!CanTraceTransparentFastRam(pc) || _fallback is not M68040Interpreter cpu)
+                return 0;
+
+            if (!_traces.TryGetValue(pc, out var loop))
+            {
+                if (forward) ObserveForwardBlock(pc);
+                else ObserveHotRoot(pc);
+                return 0;
+            }
+
+            if (forward && !loop.ForwardBlock) return 0;
+
+            // Recheck the mapping at each new root. Compiled traces advance
+            // machine cycles, while the timed interpreter also uses native time.
+            if (loop.ForwardBlock) _failedOperandNextPc = 0;
+            int executed = TryExecuteTrace(remaining, target, boundary, allowV2TraceHandoff: false);
+            if (executed > 0)
+            {
+                cpu.Timing.SynchronizeNativeToMachine();
+                // A declined zero-wait probe rolls back the entire instruction.
+                // Retire it once through the ordinary timed path. A generic batch
+                // exit (DMA, invalidation, etc.) is never a continuation token.
+                while (loop.ForwardBlock && executed < remaining &&
+                       State.Cycles < target.Value && !State.Halted && !State.Stopped &&
+                       State.ProgramCounter > pc && State.ProgramCounter - pc < loop.ByteLength &&
+                       (State.StatusRegister & _architecturalTraceMask) == 0)
+                {
+                    if (_guardedBatchMustExit)
+                    {
+                        uint operand = _failedOperandPc;
+                        uint next = _failedOperandNextPc;
+                        if (next <= operand || next - pc >= loop.ByteLength || State.ProgramCounter != operand)
+                            break;
+
+                        uint sequence = State.ExceptionSequence;
+                        if (!ExecuteFallbackInstruction(boundary, translationDispatch: true))
+                        {
+                            boundaryDeclined = true;
+                            break;
+                        }
+                        executed++;
+                        if (State.ExceptionSequence != sequence || State.LastInstructionProgramCounter != operand ||
+                            State.ProgramCounter != next || executed >= remaining || State.Cycles >= target.Value ||
+                            State.Halted || State.Stopped || cpu.HasPendingM68040MovemContinuation ||
+                            // An outstanding posted write can stall the next fetch.
+                            cpu.Timing.NextBusRequestMachineCycle > State.Cycles || !UsesM68040TranslationDispatch ||
+                            (State.StatusRegister & _architecturalTraceMask) != 0 || !CanTraceTransparentFastRam(pc))
+                            break;
+                    }
+
+                    // Revalidate after the transfer and obtain a fresh device
+                    // deadline even if the previous batch had time left.
+                    if (!_traces.TryGetValue(pc, out var live) || !ReferenceEquals(live, loop) ||
+                        !TryValidateTraceGeneration(pc, ref loop))
+                        break;
+                    _failedOperandNextPc = 0;
+                    int count = TryExecuteV2BusAccessTraceBatch(loop, remaining - executed, target,
+                        boundary, out _, out _) ?? 0;
+                    if (count == 0)
+                    {
+                        if (_failedOperandNextPc == 0) break;
+                        continue;
+                    }
+                    _fallbackFetchSynchronized = false;
+                    executed += count;
+                    cpu.Timing.SynchronizeNativeToMachine();
+                }
+                if (loop.TimedContinuation is { } resume)
+                {
+                    while (executed < remaining && State.Cycles < target.Value && !State.Halted && !State.Stopped &&
+                           resume.Accepts(State.ProgramCounter, _guardedBatchMustExit))
+                    {
+                        int count = ResumeTimedLoop(loop, resume, remaining - executed, target.Value,
+                            (IM68kBusAccessTraceBatchBoundary)boundary, cpu);
+                        if (count == 0) break;
+                        executed += count;
+                        if (!resume.IsScan) break;
+                    }
+                }
+            }
+            return executed;
+        }
+
         public int ExecuteInstructions(int maxInstructions, long? targetCycle, IM68kInstructionBoundary boundary)
         {
             ArgumentNullException.ThrowIfNull(boundary);
             DrainAsyncCompileResults();
+            uint previousBackedge = uint.MaxValue;
             var instructions = 0;
             while (!State.Halted &&
                 instructions < maxInstructions &&
                 (!targetCycle.HasValue || State.Cycles < targetCycle.Value))
             {
                 var translationDispatch = UsesM68040TranslationDispatch;
-                var interpreterOnlyTranslation = translationDispatch && !State.M68040Mmu.CanGuardIdentityAtc;
-                // This mapping cannot run translated compiled loops, and it
-                // queues no new hot roots. Publish completions at slice entry
-                // or when the guest returns to an eligible context.
-                if (!interpreterOnlyTranslation)
+                var withoutAtcGuard = translationDispatch && !State.M68040Mmu.CanGuardIdentityAtc;
+                // Publish transparent loop compilations at slice entry and exit.
+                if (!withoutAtcGuard)
                     DrainAsyncCompileResults();
                 if (State.Stopped)
                 {
@@ -1155,13 +1361,16 @@ namespace Copper68k
                     continue;
                 }
 
+                bool boundaryDeclined = false;
                 int traced;
                 try
                 {
-                    // Only the Fast RAM loop tier can prove that every access
-                    // in the slice is already covered by an identity ATC entry.
+                    // Paged loops need ready identity ATC entries. Transparent
+                    // loops prove eligibility separately with paging disabled.
                     traced = translationDispatch
-                        ? (interpreterOnlyTranslation ? 0 : TryExecuteMappedFastRamLoop(maxInstructions - instructions, targetCycle, boundary))
+                        ? (withoutAtcGuard
+                            ? TryExecuteTransparentLoop(maxInstructions - instructions, targetCycle, boundary, ref previousBackedge, out boundaryDeclined)
+                            : TryExecuteMappedFastRamLoop(maxInstructions - instructions, targetCycle, boundary))
                         : TryExecuteTrace(maxInstructions - instructions, targetCycle, boundary);
                 }
                 catch (M68040MmuFaultException ex) when (_cpuModel == M68kJitCpuModel.M68040)
@@ -1178,6 +1387,7 @@ namespace Copper68k
                 if (traced > 0)
                 {
                     instructions += traced;
+                    if (boundaryDeclined) break;
                     continue;
                 }
 
@@ -1435,6 +1645,11 @@ namespace Copper68k
 
         private bool TryValidateTraceGeneration(uint pc, ref TraceEntry trace)
         {
+            if (trace.ForwardMapGeneration is uint generation && generation != CurrentPhysicalMapGeneration)
+            {
+                RemoveTrace(pc);
+                return false;
+            }
             if (_cpuModel == M68kJitCpuModel.M68040 &&
                 trace.M68040MmuGeneration != GetCurrentM68040MmuGeneration() &&
                 (!trace.M68040TranslationChecksEnabled || !State.M68040Mmu.Enabled))
@@ -2317,8 +2532,15 @@ namespace Copper68k
                 _uncachedCodeChanged = false;
                 _guardedBatchMustExit = false;
             }
+            var entryPc = State.ProgramCounter;
             if (!batchBoundary.TryBeginBusAccessTraceBatch(State, targetCycle.Value, out var batchTargetCycle) ||
-                _guardedBatchMustExit)
+                _guardedBatchMustExit ||
+                (trace.ForwardMapGeneration is uint generation &&
+                    (generation != CurrentPhysicalMapGeneration || State.ProgramCounter != entryPc ||
+                     trace.M68040MmuGeneration != GetCurrentM68040MmuGeneration() ||
+                     !InstructionCacheEnabled || State.Halted || State.Stopped ||
+                     (State.StatusRegister & _architecturalTraceMask) != 0 ||
+                     !_traces.TryGetValue(trace.Root, out var current) || !ReferenceEquals(current, trace))))
             {
                 unavailableReason = "boundary-refused";
                 return null;
@@ -2347,7 +2569,10 @@ namespace Copper68k
                 _counters.SideExits++;
                 _counters.V2SideExits++;
                 _counters.V2SideExitEntryMismatch++;
-                RecordV2ZeroInstructionExit(trace.Root);
+                // An interior timed operand can decline on every visit while
+                // the prefix remains profitable at the real entry point.
+                if (!trace.ForwardBlock || State.ProgramCounter == trace.Root)
+                    RecordV2ZeroInstructionExit(trace.Root);
                 return 0;
             }
 
@@ -2739,7 +2964,8 @@ namespace Copper68k
 
             // These opcodes always stop decoding. Use the observed opcode
             // instead of periodically snapshotting and compiling the same root.
-            if (_cpuModel != M68kJitCpuModel.M68040 || !opcodeAvailable || !M68kDecoder.IsInterpreterOnlySystemOpcode(opcode))
+            if (!translationDispatch &&
+                (_cpuModel != M68kJitCpuModel.M68040 || !opcodeAvailable || !M68kDecoder.IsInterpreterOnlySystemOpcode(opcode)))
                 ObserveHotRoot(root);
             return true;
         }
@@ -3541,7 +3767,7 @@ namespace Copper68k
 
             // General traces cannot dispatch in this translation context.
             // Mapped Fast RAM loop promotion observes its own backedges.
-            if (UsesM68040TranslationDispatch || _amigaBus == null ||
+            if (_amigaBus == null ||
                 !CanUseJitForCacheState(pc) ||
                 _traces.ContainsKey(pc) ||
                 !IsJitEligibleInstructionAddress(pc))
@@ -3799,7 +4025,10 @@ namespace Copper68k
                     plan.V2Trace.PureCpuBatchEligible,
                     plan.V2Trace.HasInternalLoop) : M68000V2PipelineMode.Discard,
                 plan.M68040TranslationChecksEnabled,
-                plan.M68040MmuGeneration);
+                plan.M68040MmuGeneration)
+            {
+                TimedContinuation = CompileTimedContinuation(plan)
+            };
         }
 
         private void SeedTraceSuccessorHotCounters(M68kTraceCompilationPlan plan)
@@ -3907,6 +4136,8 @@ namespace Copper68k
             {
                 PrepareCompiledTrace(trace.V2Compiled);
             }
+            if (trace.TimedContinuation != null)
+                PrepareCompiledTrace(trace.TimedContinuation.Code);
         }
 
         private static void PrepareCompiledTrace(CompiledTrace trace)
@@ -7030,7 +7261,8 @@ namespace Copper68k
             bool m68040TranslationChecksEnabled,
             bool m68040DirectRamEnabled,
             bool guardCodeWrites,
-            bool minimalCycleTiming)
+            bool minimalCycleTiming,
+            bool terminalFixedWordRead = false, bool zeroWaitOnly = false)
         {
             var method = new DynamicMethod(
                 "M68kV2BusAccessTrace_" + tier + "_" + root.ToString("X6"),
@@ -7053,10 +7285,12 @@ namespace Copper68k
             context.SetM68000MemoryHelpers(useM68000MemoryHelpers);
             context.SetM68040DirectRamEnabled(m68040DirectRamEnabled);
             context.ReportM68040MemoryFaults = !useM68000MemoryHelpers;
+            context.ZeroWaitOnly = zeroWaitOnly;
+            context.TerminalFixedWordRead = terminalFixedWordRead;
             context.DeferOperandReadAddressUpdates = !useM68000MemoryHelpers;
             context.GuardCodeWrites = guardCodeWrites;
             context.SetFpuExceptionRegisterWriteback(dirtyDataRegisters, dirtyAddressRegisters);
-            context.EmitLoadState(root, returnZero, loadDataRegisters, loadAddressRegisters);
+            context.EmitLoadState(root, returnZero, loadDataRegisters, loadAddressRegisters, checkEntry: !zeroWaitOnly);
 
             if (useGraph)
             {
@@ -7086,12 +7320,15 @@ namespace Copper68k
                     context.CallGraphReturns = [.. returns];
                 }
 
-                var entryPoints = (guardCodeWrites || m68040DirectRamEnabled) && minimalCycleTiming
+                var entryPoints = (guardCodeWrites || m68040DirectRamEnabled) && minimalCycleTiming && !zeroWaitOnly
                     ? CollectV2RegisterRunEntries(instructions, root, context.CallGraphReturns)
                     : null;
                 List<(Label Label, M68kDecodedInstruction Last, int Count)>? partialRuns = null;
                 var registerBudget = entryPoints != null ? il.DeclareLocal(typeof(long)) : null;
-                il.Emit(OpCodes.Br, labels[addressToIndex[root]]);
+                if (zeroWaitOnly)
+                    EmitFastRamFusionEntry(il, context, root, labels, addressToIndex, returnZero);
+                else
+                    il.Emit(OpCodes.Br, labels[addressToIndex[root]]);
                 for (var i = 0; i < instructions.Length; i++)
                 {
                     var instruction = instructions[i];
@@ -7191,6 +7428,13 @@ namespace Copper68k
                     {
                         context.EmitM68000AlignmentGuard(instruction, exit);
                     }
+                    bool probe = zeroWaitOnly && (instruction.Source.IsMemory || instruction.Destination.IsMemory);
+                    var failed = probe ? il.DefineLabel() : default;
+                    if (probe)
+                    {
+                        context.SetFastReadOnlyFailure(true, failed);
+                        context.EmitSaveFastReadFailureBookkeeping();
+                    }
                     context.EmitStartInstruction(instruction);
                     EmitV2Instruction(
                         il,
@@ -7203,6 +7447,25 @@ namespace Copper68k
                         codeStart,
                         byteLength,
                         recordOutOfBlockSideExit: false);
+                    if (probe)
+                    {
+                        context.SetFastReadOnlyFailure(false, default);
+                        var success = il.DefineLabel();
+                        il.Emit(OpCodes.Br, success);
+                        il.MarkLabel(failed);
+                        il.Emit(OpCodes.Ldarg_0);
+                        il.Emit(OpCodes.Ldc_I4_1);
+                        il.Emit(OpCodes.Stfld, V2EmitContext.GuardedBatchMustExitField);
+                        il.Emit(OpCodes.Ldarg_0);
+                        EmitLoadUIntConstant(il, instruction.ProgramCounter);
+                        il.Emit(OpCodes.Stfld, V2EmitContext.FailedOperandPcField);
+                        il.Emit(OpCodes.Ldarg_0);
+                        EmitLoadUIntConstant(il, GetInstructionFallthrough(instruction));
+                        il.Emit(OpCodes.Stfld, V2EmitContext.FailedOperandNextPcField);
+                        context.EmitRollbackFastReadFailure(instruction.ProgramCounter, returnZero);
+                        il.Emit(OpCodes.Br, exit);
+                        il.MarkLabel(success);
+                    }
                     if (instruction.Operation is M68kJitOperation.Bcc or M68kJitOperation.Dbcc or
                         M68kJitOperation.M68040Fbcc or M68kJitOperation.M68040Fdbcc)
                     {
@@ -7626,7 +7889,13 @@ namespace Copper68k
             }
 
             context.EmitSetPendingLogic(value, instruction.Size);
-            context.EmitAddCycles(EstimateMoveCycles(instruction.Source, instruction.Destination, instruction.Size));
+            // The fixed 040 interpreter retires MOVE (An),Dn one cycle after
+            // a blocking read completes. A zero-wait read leaves Cycles unchanged.
+            var blockingLoad = context.MinimalCycleTiming &&
+                instruction.Source.Kind == M68kJitEaKind.AddressIndirect &&
+                instruction.Destination.Kind == M68kJitEaKind.DataRegister;
+            context.EmitAddCycles(EstimateMoveCycles(instruction.Source, instruction.Destination, instruction.Size),
+                afterBlockingRead: blockingLoad);
             context.EmitCompleteM68000SlowWriteRetirement();
         }
 
@@ -9879,6 +10148,19 @@ namespace Copper68k
             context.EmitStoreAddressRegister(ea.Register, updated);
         }
 
+        private static void EmitForwardOperandGuard(ILGenerator il, LocalBuilder address,
+            M68kOperandSize size, M68kBusAccessKind kind, Label fail)
+        {
+            // A buffer binding alone does not establish that the CPU can
+            // transfer this width. Decline before the first side effect.
+            il.Emit(OpCodes.Ldarg_0);
+            il.Emit(OpCodes.Ldloc, address);
+            il.Emit(OpCodes.Ldc_I4, (int)size);
+            il.Emit(OpCodes.Ldc_I4, (int)kind);
+            il.Emit(OpCodes.Call, PhysicalAccessMappedMethod);
+            il.Emit(OpCodes.Brfalse, fail);
+        }
+
         private static void EmitM68040LongwordAlignmentGuard(
             ILGenerator il, V2EmitContext context, LocalBuilder address, M68kOperandSize size, Label slowPath)
         {
@@ -9938,10 +10220,12 @@ namespace Copper68k
         {
             var slowRead = il.DefineLabel();
             var done = il.DefineLabel();
-            if (context.ZeroWaitProbeEnabled)
+            if (context.ZeroWaitProbeEnabled && !context.TerminalFixedWordRead)
             {
                 context.EmitBranchToSlowForM68040Translation(address, write: false, slowRead);
                 EmitM68040LongwordAlignmentGuard(il, context, address, size, slowRead);
+                if (context.ZeroWaitOnly)
+                    EmitForwardOperandGuard(il, address, size, M68kBusAccessKind.CpuDataRead, slowRead);
                 if (context.M68040DirectRamEnabled)
                 {
                     var directValue = il.DeclareLocal(typeof(uint));
@@ -10076,9 +10360,11 @@ namespace Copper68k
                 il.BeginExceptionBlock();
             }
             il.Emit(OpCodes.Ldarg_0);
-            il.Emit(OpCodes.Ldloca, context.Cycles);
+            il.Emit(context.TerminalFixedWordRead ? OpCodes.Ldloc : OpCodes.Ldloca, context.Cycles);
             il.Emit(OpCodes.Ldloc, address);
-            if (context.M68000MemoryHelpers)
+            if (context.TerminalFixedWordRead)
+                il.Emit(OpCodes.Call, ReadFixedWordMethod);
+            else if (context.M68000MemoryHelpers)
             {
                 il.Emit(OpCodes.Call, GetM68000V2ReadMemorySlowRefMethod(size));
             }
@@ -10110,6 +10396,8 @@ namespace Copper68k
             {
                 context.EmitBranchToSlowForM68040Translation(address, write: true, slowWrite);
                 EmitM68040LongwordAlignmentGuard(il, context, address, size, slowWrite);
+                if (context.ZeroWaitOnly)
+                    EmitForwardOperandGuard(il, address, size, M68kBusAccessKind.CpuDataWrite, slowWrite);
                 if (context.M68040DirectRamEnabled)
                 {
                     var directMiss = il.DefineLabel();
@@ -10219,6 +10507,12 @@ namespace Copper68k
             }
 
             il.MarkLabel(slowWrite);
+            if (context.ZeroWaitOnly)
+            {
+                il.Emit(OpCodes.Br, context.FastReadOnlyFailureLabel);
+                il.MarkLabel(done);
+                return;
+            }
             if (context.M68040DirectRamEnabled)
             {
                 il.Emit(OpCodes.Ldarg_0);
@@ -18314,6 +18608,8 @@ namespace Copper68k
 
             public bool M68040TranslationChecksEnabled { get; private set; }
             public bool ReportM68040MemoryFaults { get; set; }
+            public bool ZeroWaitOnly { get; set; }
+            public bool TerminalFixedWordRead { get; set; }
             public bool DeferOperandReadAddressUpdates { get; set; }
 
             public bool M68040DirectRamEnabled { get; private set; }
@@ -18321,7 +18617,11 @@ namespace Copper68k
             public bool GuardCodeWrites { get; set; }
             public uint[]? CallGraphReturns { get; set; }
 
-            private static readonly FieldInfo GuardedBatchMustExitField = typeof(M68kJitCore)
+            internal static readonly FieldInfo FailedOperandPcField = typeof(M68kJitCore)
+                .GetField(nameof(_failedOperandPc), BindingFlags.Instance | BindingFlags.NonPublic)!;
+            internal static readonly FieldInfo FailedOperandNextPcField = typeof(M68kJitCore)
+                .GetField(nameof(_failedOperandNextPc), BindingFlags.Instance | BindingFlags.NonPublic)!;
+            internal static readonly FieldInfo GuardedBatchMustExitField = typeof(M68kJitCore)
                 .GetField(nameof(_guardedBatchMustExit), BindingFlags.Instance | BindingFlags.NonPublic)!;
 
             public bool UseM68020BriefIndexedAddressing { get; private set; }
@@ -19121,7 +19421,7 @@ namespace Copper68k
                 _il.Emit(OpCodes.Stloc, Executed);
             }
 
-            public void EmitAddCycles(int cycles)
+            public void EmitAddCycles(int cycles, bool afterBlockingRead = false)
             {
                 if (EmitRegisterRun)
                     return;
@@ -19140,7 +19440,7 @@ namespace Copper68k
                 }
 
                 var done = _il.DefineLabel();
-                _il.Emit(OpCodes.Ldloc, InstructionStartCycles);
+                _il.Emit(OpCodes.Ldloc, afterBlockingRead ? Cycles : InstructionStartCycles);
                 _il.Emit(OpCodes.Ldc_I8, MinimalCycleTiming ? 1L : cycles);
                 _il.Emit(OpCodes.Add);
                 _il.Emit(OpCodes.Stloc, InstructionCycleFloor);
@@ -20471,6 +20771,10 @@ namespace Copper68k
 
         private sealed class TraceEntry
         {
+            // Present only on straight-line blocks with guarded interior entries.
+            public uint? ForwardMapGeneration { get; init; }
+            public bool ForwardBlock => ForwardMapGeneration.HasValue;
+
             public static readonly TraceEntry Empty = new(0, 0, 0, 0, 0, [], [], null, false, null, null,
                 V2TraceTier.None, 0, false, false, M68000V2PipelineMode.Discard, false, 0);
 
@@ -20537,6 +20841,7 @@ namespace Copper68k
             public CompiledTrace? PureCompiled { get; }
 
             public CompiledTrace? V2Compiled { get; }
+            public TimedLoopEntry? TimedContinuation { get; init; }
 
             public bool HasFastRamFusionEntries { get; }
             public V2TraceTier V2Tier { get; }
@@ -20579,6 +20884,7 @@ namespace Copper68k
                     HasFastRamFusionEntries)
                 {
                     ReachedShortTraceLimit = ReachedShortTraceLimit,
+                    ForwardMapGeneration = ForwardMapGeneration,
                     PromotionCheckAt = PromotionCheckAt
                 };
 

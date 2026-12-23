@@ -918,17 +918,390 @@ public sealed class M68040FastRamLoopTests
         Assert.Equal(controlBus.Memory, compiledBus.Memory);
     }
 
+    [Theory]
+    [InlineData(0x0000C040u, true)]
+    [InlineData(0x0000C044u, false)]
+    [InlineData(0x0000C040u, true, 1)]
+    [InlineData(0x0000C040u, true, 2)]
+    [InlineData(0x0000C040u, true, 3)]
+    [InlineData(0x0000C040u, true, 4)]
+    [InlineData(0x0000C040u, true, 1, true, false)]
+    [InlineData(0x0000C040u, true, 1, false, true)]
+    public void TransparentFastRamScanHonorsTranslationAndInstructionCutoffs(uint dataTtr, bool compile, int edge = 0,
+        bool timed = false, bool refuse = false)
+    {
+        var controlBus = new FastRamBus { PollPrivateRam = true, TimedTransfers = timed };
+        var jitBus = new FastRamBus { PollPrivateRam = true, TimedTransfers = timed };
+        foreach (var bus in new[] { controlBus, jitBus })
+        {
+            bus.PatchWord(Code, 0x2240);      // MOVEA.L D0,A1
+            bus.PatchWord(Code + 2, 0xB269);  // CMP.W 4(A1),D1
+            bus.PatchWord(Code + 4, 4);
+            bus.PatchWord(Code + 6, 0x670A);  // BEQ.S found
+            bus.PatchWord(Code + 8, 0x2029);  // MOVE.L 0(A1),D0
+            bus.PatchWord(Code + 10, 0);
+            bus.PatchWord(Code + 12, 0x66F2); // BNE.S loop
+            bus.PatchWord(Operand, (ushort)(Operand >> 16));
+            bus.PatchWord(Operand + 2, unchecked((ushort)Operand));
+            bus.PatchWord(Operand + 4, 123);
+        }
+        using var jit = M68kJitCore.CreateM68040ForTesting(jitBus, enableV2: true, enableUncachedFastRamTraces: true);
+        var control = new M68040Interpreter(controlBus, M68020CpuProfile.Ocs68040JitMaxSpeed);
+        foreach (var cpu in new IM68kCore[] { control, jit })
+        {
+            cpu.Reset(Code, Stack);
+            cpu.State.D[0] = Operand;
+            cpu.State.CacheControlRegister = 0x8000_8000;
+            cpu.State.M68040Mmu.InstructionTransparentTranslation0 = 0x00FF_C000;
+            cpu.State.M68040Mmu.DataTransparentTranslation0 = dataTtr;
+        }
+        if (timed) jitBus.RequestBoundary = jit.GetTimedBusBoundaryRequest();
+        var boundary = new SliceBoundary { ScanInterval = edge, RefuseScan = refuse };
+        foreach (int count in new[] { 2000, 1, 2, 3, 4, 5, 37, 98 })
+        {
+            for (int step = 0; step < count; step++)
+                control.ExecuteInstruction();
+            Assert.Equal(count, jit.ExecuteInstructions(count, 100000, boundary));
+            if (edge != 0 && count == 2000)
+            {
+                // A fresh device budget must pick up the interrupted lap without
+                // interpreting the suffix. The first two laps establish the loop.
+                Assert.True(boundary.LargestBusBatch <= edge);
+                Assert.True(boundary.ScanResumes > 0);
+                if (!timed && !refuse)
+                    Assert.Equal(0L, jit.GetJitStatistics().CompiledInstructions % 5);
+                if (refuse)
+                    Assert.True(jit.GetJitStatistics().CompiledInstructions <= count / 5);
+                if (timed)
+                {
+                    Assert.NotEmpty(controlBus.Transfers);
+                    Assert.Equal(controlBus.Transfers, jitBus.Transfers);
+                }
+            }
+            Assert.Equal(control.State.ProgramCounter, jit.State.ProgramCounter);
+            Assert.Equal(control.State.StatusRegister, jit.State.StatusRegister);
+            Assert.Equal(control.State.Cycles, jit.State.Cycles);
+            Assert.Equal(control.State.NativeCycles, jit.State.NativeCycles);
+            Assert.Equal(control.State.LastOpcode, jit.State.LastOpcode);
+            Assert.Equal(control.State.D, jit.State.D);
+            Assert.Equal(control.State.A, jit.State.A);
+        }
+        Assert.Equal(compile, jit.GetJitStatistics().CompiledInstructions > 0);
+
+        if (timed) return;
+
+        // A live comparison hit must leave the loop through its forward branch.
+        control.State.D[1] = jit.State.D[1] = 123;
+        for (var step = 0; step < 3; step++)
+            control.ExecuteInstruction();
+        Assert.Equal(3, jit.ExecuteInstructions(100, jit.State.Cycles + 3, boundary));
+        Assert.Equal(Code + 18, jit.State.ProgramCounter);
+        Assert.Equal(control.State.ProgramCounter, jit.State.ProgramCounter);
+        Assert.Equal(control.State.StatusRegister, jit.State.StatusRegister);
+        Assert.Equal(control.State.NativeCycles, jit.State.NativeCycles);
+    }
+
+    [Fact]
+    public void ForwardDrawingBlockResumesAfterBothTimedReads()
+    {
+        // Drawing sequence with private scratch words and two timed source
+        // reads. The second MOVE uses an extension word for d16(A1).
+        ushort[] words = [0x6700, 0x0038, 0xE14A, 0xE94A, 0x3942, 0, 0x846C, 2,
+            0x3942, 4, 0x3811, 0xE34C, 0x3604, 0x3A29, 2, 0x3404, 0xC4C5,
+            0x3942, 6, 0xD445, 0xD445, 0x3942, 8, 0x3405, 0xD441, 0xB46C, 10, 0x4E75];
+        var controlBus = new FastRamBus { TimedTransfers = true };
+        var jitBus = new FastRamBus { TimedTransfers = true };
+        foreach (var bus in new[] { controlBus, jitBus })
+        {
+            for (int i = 0; i < words.Length; i++)
+                bus.PatchWord(Code + 2u * (uint)i, words[i]);
+            bus.PatchWord(Operand, 0x9273);
+            bus.PatchWord(Operand + 2, 0xA72D);
+        }
+
+        using var jit = M68kJitCore.CreateM68040ForTesting(jitBus, enableV2: true, enableUncachedFastRamTraces: true);
+        jitBus.RequestBoundary = jit.GetTimedBusBoundaryRequest();
+        var control = new M68040Interpreter(controlBus, M68020CpuProfile.Ocs68040JitMaxSpeed);
+        foreach (var cpu in new IM68kCore[] { control, jit })
+        {
+            cpu.Reset(Code, Stack);
+            cpu.State.A[1] = Operand;
+            cpu.State.A[4] = Operand - 32;
+            cpu.State.CacheControlRegister = 0x8000_8000;
+            cpu.State.M68040Mmu.InstructionTransparentTranslation0 = 0x00FF_C000;
+        }
+
+        var boundary = new SliceBoundary { ScanInterval = 2 };
+        for (int visit = 0; visit < 2100; visit++)
+        {
+            control.State.ProgramCounter = jit.State.ProgramCounter = Code;
+            control.State.StatusRegister = jit.State.StatusRegister = 0x2700;
+            int steps = visit < 2080 ? 19 : 1 + visit % 19;
+            for (int i = 0; i < steps; i++) control.ExecuteInstruction();
+            long before = jit.GetJitStatistics().CompiledInstructions;
+            Assert.Equal(steps, jit.ExecuteInstructions(steps, jit.State.Cycles + 100, boundary));
+            if (visit == 2079)
+                Assert.Equal(16, jit.GetJitStatistics().CompiledInstructions - before);
+            Assert.Equal(control.State.ProgramCounter, jit.State.ProgramCounter);
+            Assert.Equal(control.State.LastInstructionProgramCounter, jit.State.LastInstructionProgramCounter);
+            Assert.Equal(control.State.LastOpcode, jit.State.LastOpcode);
+            Assert.Equal(control.State.StatusRegister, jit.State.StatusRegister);
+            Assert.Equal(control.State.D, jit.State.D);
+            Assert.Equal(control.State.A, jit.State.A);
+            Assert.Equal(control.State.Cycles, jit.State.Cycles);
+            Assert.Equal(control.State.NativeCycles, jit.State.NativeCycles);
+        }
+        Assert.Equal(controlBus.Memory, jitBus.Memory);
+        Assert.Equal(controlBus.Transfers, jitBus.Transfers);
+    }
+
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(true, true, false)]
+    [InlineData(true, true, true)]
+    [InlineData(false, true, true)]
+    [InlineData(true, false, false, 0x6002)]
+    public void TransparentHotBranchSuccessorMatchesInterpreter(bool taken, bool timed, bool timedWriteOnly,
+        ushort branch = 0x6702)
+    {
+        var controlBus = new FastRamBus { TimedTransfers = timed };
+        var jitBus = new FastRamBus { TimedTransfers = timed };
+        // BEQ.S skips the first ADDQ on the taken path. There is no backedge.
+        ushort[] words = [branch, 0x5287, 0x5280, 0xD280, 0xB382, 0x5481, 0xB181, 0x5282,
+            0x3610, 0x5243, 0x3283, 0x4A43, 0x4E75];
+        foreach (var bus in new[] { controlBus, jitBus })
+            for (int i = 0; i < words.Length; i++)
+                bus.PatchWord(Code + 2u * (uint)i, words[i]);
+
+        using var jit = M68kJitCore.CreateM68040ForTesting(jitBus, enableV2: true, enableUncachedFastRamTraces: true);
+        var control = new M68040Interpreter(controlBus, M68020CpuProfile.Ocs68040JitMaxSpeed);
+        foreach (var cpu in new IM68kCore[] { control, jit })
+        {
+            cpu.Reset(Code, Stack);
+            cpu.State.A[0] = timedWriteOnly ? Operand - 4 : Operand;
+            cpu.State.A[1] = Timer;
+            cpu.State.CacheControlRegister = 0x8000_8000;
+            cpu.State.M68040Mmu.InstructionTransparentTranslation0 = 0x00FF_C000;
+        }
+        if (timed) jitBus.RequestBoundary = jit.GetTimedBusBoundaryRequest();
+        var boundary = new SliceBoundary { ScanInterval = 2 };
+        for (int visit = 0; visit < 2400; visit++)
+        {
+            control.State.ProgramCounter = jit.State.ProgramCounter = Code;
+            control.State.StatusRegister = jit.State.StatusRegister = (ushort)(taken ? 0x2704 : 0x2700);
+            long compiledBefore = jit.GetJitStatistics().CompiledInstructions;
+            if (visit == 2349 && branch == 0x6002)
+            {
+                // A mapping change while opening the batch invalidates the block.
+                boundary = new SliceBoundary { AtBatchEntry = () =>
+                    jitBus.DenyTransfer(Stack, 2, M68kBusAccessKind.CpuDataRead) };
+            }
+            if (visit == 2350)
+            {
+                Assert.True(jit.GetJitStatistics().CompiledInstructions > 0);
+                if (branch != 0x6002) Assert.True(boundary.ScanResumes > 300);
+                // The cached 040 profile only observes direct code patches with the cache off.
+                control.State.CacheControlRegister = jit.State.CacheControlRegister = 0;
+                controlBus.PatchWord(Code + 4, 0x5480);
+                jitBus.PatchWord(Code + 4, 0x5480);
+                control.State.CacheControlRegister = jit.State.CacheControlRegister = 0x8000_8000;
+            }
+            int count = taken ? 11 : 12;
+            if (visit == 2201 && timed && !timedWriteOnly)
+            {
+                // Refuse the rolled-back read once. Retrying in the same
+                // slice would execute the transfer and overrun the boundary.
+                count -= 4;
+                boundary.AllowInstruction = () => jit.State.ProgramCounter != Code + 16;
+            }
+            long deadline = control.State.Cycles + (visit is >= 2250 and < 2350 ? 1 + visit % 18 : 100);
+            int steps = 0;
+            while (steps < count && control.State.Cycles < deadline)
+            {
+                control.ExecuteInstruction();
+                steps++;
+            }
+            Assert.Equal(steps, jit.ExecuteInstructions(taken ? 11 : 12, deadline, boundary));
+            if (visit == 2201 && timed && !timedWriteOnly)
+            {
+                Assert.Equal(1, boundary.Declines);
+                boundary.AllowInstruction = null;
+            }
+            if (visit == 2200)
+            {
+                // Resume ADDQ after the blocking read. A posted write leaves
+                // the final TST scalar until the bus is available again.
+                int scalar = !timed ? 1 : timedWriteOnly ? 3 : 4;
+                Assert.Equal(count - scalar, jit.GetJitStatistics().CompiledInstructions - compiledBefore);
+            }
+            if (visit == 2349 && branch == 0x6002)
+            {
+                Assert.Null(boundary.AtBatchEntry);
+                Assert.Equal(compiledBefore, jit.GetJitStatistics().CompiledInstructions);
+            }
+            Assert.Equal(control.State.ProgramCounter, jit.State.ProgramCounter);
+            Assert.Equal(control.State.LastInstructionProgramCounter, jit.State.LastInstructionProgramCounter);
+            Assert.Equal(control.State.LastOpcode, jit.State.LastOpcode);
+            Assert.Equal(control.State.D, jit.State.D);
+            Assert.Equal(control.State.A, jit.State.A);
+            Assert.Equal(control.State.StatusRegister, jit.State.StatusRegister);
+            Assert.Equal(control.State.Cycles, jit.State.Cycles);
+            Assert.Equal(control.State.NativeCycles, jit.State.NativeCycles);
+        }
+        Assert.Equal(controlBus.Memory, jitBus.Memory);
+        Assert.Equal(timed, jitBus.Transfers.Count != 0);
+        Assert.Equal(controlBus.Transfers, jitBus.Transfers);
+    }
+
+    [Fact]
+    public void TransparentCountedLoopRetiresThroughCounterExpiry()
+    {
+        var controlBus = new FastRamBus();
+        var jitBus = new FastRamBus();
+        foreach (var bus in new[] { controlBus, jitBus })
+        {
+            bus.PatchWord(Code, 0xE28C);     // LSR.L #1,D4
+            bus.PatchWord(Code + 2, 0xB883); // CMP.L D3,D4
+            bus.PatchWord(Code + 4, 0x55C8); // DBCS D0,loop
+            bus.PatchWord(Code + 6, 0xFFFA);
+        }
+        using var jit = M68kJitCore.CreateM68040ForTesting(jitBus, enableV2: true, enableUncachedFastRamTraces: true);
+        var control = new M68040Interpreter(controlBus, M68020CpuProfile.Ocs68040JitMaxSpeed);
+        foreach (var cpu in new IM68kCore[] { control, jit })
+        {
+            cpu.Reset(Code, Stack);
+            cpu.State.D[0] = 127;
+            cpu.State.D[4] = uint.MaxValue;
+            cpu.State.CacheControlRegister = 0x8000_8000;
+            cpu.State.M68040Mmu.InstructionTransparentTranslation0 = 0x00FF_C000;
+        }
+        for (int step = 0; step < 384; step++)
+            control.ExecuteInstruction();
+        Assert.Equal(384, jit.ExecuteInstructions(384, 100000, new SliceBoundary()));
+        Assert.Equal(Code + 8, jit.State.ProgramCounter);
+        Assert.Equal(control.State.ProgramCounter, jit.State.ProgramCounter);
+        Assert.Equal(control.State.D, jit.State.D);
+        Assert.Equal(control.State.StatusRegister, jit.State.StatusRegister);
+        Assert.Equal(control.State.Cycles, jit.State.Cycles);
+        Assert.Equal(control.State.NativeCycles, jit.State.NativeCycles);
+        Assert.True(jit.GetJitStatistics().CompiledInstructions > 0);
+    }
+
+    [Theory]
+    [InlineData(0, 0x8050, false)]
+    [InlineData(2, 0x8050, false)]
+    [InlineData(0, 0xC050, false)]
+    [InlineData(0, 0x8050, true)]
+    [InlineData(0, 0x8050, true, 0)]
+    [InlineData(0, 0x8050, true, 1)]
+    [InlineData(0, 0x8050, true, 3)]
+    [InlineData(0, 0x8050, true, 3, true)]
+    [InlineData(0, 0x8050, true, 4)]
+    [InlineData(0, 0x8050, true, 4, true)]
+    [InlineData(0, 0x8050, true, 12, true, true)]
+    public void TransparentWordReductionMatchesInterpreter(int innerCount, ushort logicalOpcode, bool timed,
+        int resumeBudget = -1, bool deviceDeadline = false, bool stopAfterRead = false)
+    {
+        var controlBus = new FastRamBus { TimedSource = timed, TimedTransfers = resumeBudget >= 0 };
+        var jitBus = new FastRamBus { TimedSource = timed, TimedTransfers = resumeBudget >= 0 };
+        ushort[] words =
+        [
+            0x2049, 0x3010, 0x3604, 0x6B08, // MOVEA.L A1,A0 / MOVE.W (A0),D0 / MOVE.W D4,D3 / BMI.S store
+            0xD1C2, logicalOpcode, 0x51CB, 0xFFFA, // ADDA.L D2,A0 / OR.W or AND.W (A0),D0 / DBRA D3,reduce
+            0x34C0, 0x5489, 0x51CD, 0xFFEA  // MOVE.W D0,(A2)+ / ADDQ.L #2,A1 / DBRA D5,loop
+        ];
+        foreach (var bus in new[] { controlBus, jitBus })
+        {
+            for (int i = 0; i < words.Length; i++)
+                bus.PatchWord(Code + 2u * (uint)i, words[i]);
+            for (uint i = 0; i < 384; i++)
+                bus.PatchWord(Operand + 2 * i, (ushort)(i * 197));
+        }
+        using var jit = M68kJitCore.CreateM68040ForTesting(jitBus, enableV2: true, enableUncachedFastRamTraces: true);
+        var control = new M68040Interpreter(controlBus, M68020CpuProfile.Ocs68040JitMaxSpeed);
+        foreach (var cpu in new IM68kCore[] { control, jit })
+        {
+            cpu.Reset(Code, Stack);
+            cpu.State.A[1] = Operand;
+            cpu.State.A[2] = Code + 0x700;
+            cpu.State.D[2] = 256;
+            cpu.State.D[4] = (uint)innerCount;
+            cpu.State.D[5] = 127;
+            cpu.State.CacheControlRegister = 0x8000_8000;
+            cpu.State.M68040Mmu.InstructionTransparentTranslation0 = 0x00FF_C000;
+            cpu.State.M68040Mmu.DataTransparentTranslation0 = 0x0000_C040;
+        }
+        if (resumeBudget >= 0 && !deviceDeadline)
+            jitBus.RequestBoundary = jit.GetTimedBusBoundaryRequest();
+        // Stop before DBRA to check OR flags, last opcode and clocks before the store.
+        var count = 128 * (10 + 3 * innerCount) - (stopAfterRead ? 4 : 0);
+        for (int step = 0; step < count; step++)
+            control.ExecuteInstruction();
+        var boundary = new SliceBoundary { ResumeBudget = resumeBudget, DeviceDeadline = deviceDeadline };
+        Assert.Equal(count, jit.ExecuteInstructions(count, 100000, boundary));
+        if (resumeBudget >= 0)
+        {
+            Assert.Equal(controlBus.Transfers, jitBus.Transfers);
+            Assert.Equal(stopAfterRead ? 383 : 384, jitBus.Transfers.Count);
+            Assert.True(boundary.ResumeAttempts > 0);
+            Assert.Equal((long)boundary.ResumeAttempts * (2 + Math.Min(resumeBudget, 4)), jit.GetJitStatistics().CompiledInstructions);
+        }
+        Assert.Equal(Code + (stopAfterRead ? 12u : 24u), jit.State.ProgramCounter);
+        Assert.Equal(control.State.LastInstructionProgramCounter, jit.State.LastInstructionProgramCounter);
+        Assert.Equal(control.State.ProgramCounter, jit.State.ProgramCounter);
+        Assert.Equal(control.State.StatusRegister, jit.State.StatusRegister);
+        Assert.Equal(control.State.Cycles, jit.State.Cycles);
+        Assert.Equal(control.State.NativeCycles, jit.State.NativeCycles);
+        Assert.Equal(control.State.LastOpcode, jit.State.LastOpcode);
+        Assert.Equal(control.State.D, jit.State.D);
+        Assert.Equal(control.State.A, jit.State.A);
+        Assert.Equal(controlBus.Memory, jitBus.Memory);
+        Assert.True(jit.GetJitStatistics().CompiledInstructions > 0);
+    }
+
     private sealed class SliceBoundary(bool fixedDeadline = false) :
         IM68kBusAccessTraceBatchBoundary, IM68kPureCpuTraceBatchBoundary
     {
         public bool PreservesBusDeadlineOnEarlyReturn => fixedDeadline;
+        internal bool RefuseScan { get; init; }
+        internal int ScanInterval { get; init; }
+        internal int ScanResumes { get; private set; }
         internal int LargestBusBatch { get; private set; }
         internal Action? AtBatchEntry { get; set; }
+        internal bool DeviceDeadline { get; init; }
+        internal int ResumeBudget { get; init; } = -1;
+        internal int ResumeAttempts { get; private set; }
 
-        public bool BeforeInstruction() => true;
+        internal Func<bool>? AllowInstruction { get; set; }
+        internal int Declines { get; private set; }
+        public bool BeforeInstruction()
+        {
+            if (AllowInstruction?.Invoke() != false) return true;
+            Declines++;
+            return false;
+        }
         public void AfterInstruction(long previousCycle, long currentCycle) { }
         public bool TryBeginBusAccessTraceBatch(M68kCpuState state, long target, out long deadline)
         {
+            if (ScanInterval != 0)
+            {
+                if (state.ProgramCounter != Code) ScanResumes++;
+                deadline = Math.Min(target, state.Cycles + ScanInterval);
+                return !RefuseScan || state.ProgramCounter == Code;
+            }
+            if (DeviceDeadline && state.ProgramCounter == Code)
+            {
+                deadline = Math.Min(target, state.Cycles + 2);
+                return true;
+            }
+            if (ResumeBudget >= 0 && state.ProgramCounter == Code + 4)
+            {
+                ResumeAttempts++;
+                deadline = Math.Min(target, state.Cycles + ResumeBudget);
+                return ResumeBudget > 0;
+            }
             var onEntry = AtBatchEntry;
             AtBatchEntry = null;
             onEntry?.Invoke();
@@ -963,6 +1336,12 @@ public sealed class M68040FastRamLoopTests
                 unchecked(denied.Address - address) >= (uint)byteCount ||
                 (byteCount != denied.Width && byteCount < 256);
         internal bool StackObserved { get; set; }
+        internal bool TimedSource { get; init; }
+        internal bool TimedTransfers { get; init; }
+        internal Action? RequestBoundary { get; set; }
+        internal List<(uint Address, long Cycle, ushort? Value)> Transfers { get; } = new();
+        internal bool PollPrivateRam { get; init; }
+        internal uint PollObservedAddress { get; init; }
         private readonly uint[] _generations = new uint[16];
         public event Action<uint, int>? JitCodeRangeWritten;
 
@@ -1036,7 +1415,18 @@ public sealed class M68040FastRamLoopTests
         }
 
         public byte ReadByte(uint address, ref long cycle, M68kBusAccessKind kind) => At(address, 1)[0];
-        public ushort ReadWord(uint address, ref long cycle, M68kBusAccessKind kind) => ReadJitCodeWord(address);
+        public ushort ReadWord(uint address, ref long cycle, M68kBusAccessKind kind)
+        {
+            if (TimedTransfers && address >= Operand)
+            {
+                Transfers.Add((address, cycle, null));
+                RequestBoundary?.Invoke();
+                cycle += 8;
+            }
+            else if (TimedSource && address >= Operand && address < Operand + 256)
+                cycle += 8;
+            return ReadJitCodeWord(address);
+        }
         public uint ReadLong(uint address, ref long cycle, M68kBusAccessKind kind)
             => BinaryPrimitives.ReadUInt32BigEndian(At(address, 4));
 
@@ -1047,7 +1437,15 @@ public sealed class M68040FastRamLoopTests
         }
 
         public void WriteWord(uint address, ushort value, ref long cycle, M68kBusAccessKind kind)
-            => PatchWord(address, value);
+        {
+            if (TimedTransfers && address >= Operand)
+            {
+                Transfers.Add((address, cycle, value));
+                RequestBoundary?.Invoke();
+                cycle += 8;
+            }
+            PatchWord(address, value);
+        }
 
         public void WriteLong(uint address, uint value, ref long cycle, M68kBusAccessKind kind)
         {
@@ -1104,6 +1502,8 @@ public sealed class M68040FastRamLoopTests
             memory = Memory;
             offset = (int)(address - Code);
             kind = M68kJitMemoryKind.FastRam;
+            if (address >= Operand && (TimedTransfers || TimedSource && address < Operand + 256))
+                return false;
             return size > 0 && address >= Code && (ulong)address + (uint)size <= Code + (uint)Memory.Length;
         }
 
@@ -1116,6 +1516,8 @@ public sealed class M68040FastRamLoopTests
         public bool TryGetJitUnwatchedFastRam(uint address, int size, out byte[] memory, out int offset)
         {
             var mapped = TryGetJitZeroWaitWriteMemory(address, size, out memory, out offset, out _);
+            if (PollPrivateRam)
+                return mapped && unchecked(PollObservedAddress - address) >= (uint)size;
             return mapped && !StackObserved && address >= _stack - 32 && (ulong)address + (uint)size <= _stack;
         }
 
